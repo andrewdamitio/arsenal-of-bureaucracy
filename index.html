@@ -2026,6 +2026,26 @@ details.dtl>summary{cursor:pointer;color:#8a6a2a;font:600 12px "Segoe UI",system
 .sect.bsect>span:first-child{font:700 15px/1.2 var(--f-head),Georgia,serif;letter-spacing:.01em;color:var(--brass2,#e0c27a)}
 .sect.bsect>span:last-child{font:600 11px var(--f-body);color:#a8996e;letter-spacing:0}
 .basetab tr.bgrp td{padding:16px 8px 5px;font-size:15px;border-bottom:2px solid #8a7440}
+.mpwaived{margin:8px 0 4px;border:1px solid #e0d4b4;border-radius:4px;background:#fbf6e8}.mpwh{display:flex;align-items:baseline;gap:8px;padding:6px 10px;border-bottom:1px solid #e0d4b4;font-size:12.5px}
+.wvt{display:table!important}.wvt td{padding:4px 10px;border-bottom:1px dotted #e0d4b4;font-size:12.5px}.wvt tr:last-child td{border-bottom:0}.wvt td.mini{color:#7a6a48;white-space:nowrap}
+/* visual sweep fixes: grids that never ask for more than the screen, rows that wrap instead of spilling */
+.stgrid,.fgrid{grid-template-columns:repeat(auto-fill,minmax(min(360px,100%),1fr))}
+.alcards{grid-template-columns:repeat(auto-fill,minmax(min(330px,100%),1fr))}
+.ald{flex-wrap:wrap}.ald>*{min-width:0}
+.pmcols>*,.trcol,.acard{min-width:0}
+@media (max-width:700px){
+ .vhead .vsubbar{display:grid;grid-template-columns:1fr 1fr}
+ .sbm{grid-template-columns:1fr;gap:4px}
+ .pdrow{grid-template-columns:20px minmax(0,1fr) auto}.pdrow>:nth-child(4){grid-column:2/4;text-align:left}
+ .pdnel ul{columns:1}
+ .trcol table{display:block;overflow-x:auto}
+ .dks span{white-space:normal}
+}
+@media (max-width:700px){
+ .pdrow .pdw.nil{display:none}
+ .sbtl{height:88px}.sbtl-pt{white-space:normal;width:66px}.sbtl-pt b{font-size:12px}.sbtl-pt span{font-size:11px;line-height:1.25}
+ .sbtl-pt.now{transform:translateX(-8px);align-items:flex-start;text-align:left}
+}
 </style>
 </head>
 <body>
@@ -6520,7 +6540,7 @@ function permitDocket(p,live,pl){
   const row=(n,i)=>{const x=i.x,b=i.ph==='b',dates=b&&i.start!=null?(i.st==='issued'?` · ${fmtDate(i.start)} to ${fmtDate(i.when)}`:` · since ${fmtDate(i.start)}`):'';
     const sub=b?`${x.ag} · ${x.law}${dates}${i.odds>0?` · ${pct(i.odds)} delay risk`:''}`:`${x.ag} · ${x.law} · renewed every ${x.yrs===1?'year':x.yrs+' years'}${i.r?.last?` · last renewed ${fmtDate(i.r.last)}`:''} · ${pct(i.risk)} odds a renewal is contested`;
     const wk=b?(D?`${i.weeks} wk${i.extra?` <span class="mini">(+${i.extra})</span>`:''}`:'—'):`${x.yrs} yr`;
-    return `<div class="pdrow"><span class="pdn">${n}</span><div><b>${x.n}</b><div class="mini">${sub}</div></div><span class="${i.cls}">${i.t}</span><span class="pdw ${i.extra?'redt':''}">${wk}</span></div>`};
+    return `<div class="pdrow"><span class="pdn">${n}</span><div><b>${x.n}</b><div class="mini">${sub}</div></div><span class="${i.cls}">${i.t}</span><span class="pdw ${i.extra?'redt':''}${wk==='—'?' nil':''}">${wk}</span></div>`};
   return `${B.length?`<div class="pdg">Before construction · ${B.length} permit${B.length>1?'s':''}${D?` · ${D} wk planned`:''}</div>${B.map((i,k)=>row(k+1,i)).join('')}`:''}${O.length?`<div class="pdg">To operate · ${O.length} permit${O.length>1?'s':''}, renewed for the life of the plant</div>${O.map((i,k)=>row(B.length+k+1,i)).join('')}`:''}`}
 /* ---------- the Permits view: every permit across every program, by agency and status ---------- */
 const PST=[['stalled','Stalled'],['site','Held by the site'],['contested','Renewal contested'],['review','In review'],['due','Renewal due within a year'],['notstarted','Not started'],['issued','Issued'],['valid','Valid'],['needed','Needed to operate']];
@@ -6558,7 +6578,7 @@ function leverEffect(d,P){const id=d.t.node,p=P[id],s=S.nodes[id],den=Math.max(p
 function leverDone(d){const f=S.nflags[d.t.node]||{};return d.kind&&d.kind!=='cap'&&f[d.kind]}
 /* ---------- supply web: one item’s inputs, where each comes from, and what the item feeds; a local slice of the Flows diagram ---------- */
 const SRC_C={dom:'#5f9e4a',ally:'#5f8fc4',neut:'#c2a04e',spot:'#8a7cc0',prc:'#b0453a'},ST_C={ok:'#6a8f5a',idle:'#9a8f70',tight:'#c9a227',short:'#c0503f',cut:'#8a1f15'};
-const tipQ=s=>String(s).replace(/"/g,'&quot;');
+const tipQ=s=>String(s).replace(/\[c:[^\]]*\]/g,'').replace(/"/g,'&quot;');
 function srcSplit(id,P){const p=P[id],dom=Math.min(p.dom,Math.max(0,p.avail0-p.ext-(S.stock[id]||0)));return {dom,ally:p.ally,neut:p.neut,spot:p.spot+p.div,prc:p.prc,lost:p.lost,need:p.need,stock:S.stock[id]||0}}
 function srcTip(id,P){const p=P[id],s=srcSplit(id,P),d=Math.max(s.need,1e-9),src=S.nodes[id].ally.src,nsrc=S.nodes[id].neut.src;
   return tipQ(`<b>${ND[id].n}</b><br>${s.need>1e-6?`Covers ${pct(Math.min(p.cover,9.99))} of demand`:'No demand now'}<br>US-made ${pct(s.dom/d)} · allied ${pct(s.ally/d)}${s.neut/d>.005?` · neutral ${pct(s.neut/d)}`:''}${s.spot>0?` · spot ${pct(s.spot/d)}`:''} · PRC/Russia ${pct(s.prc/d)}${s.lost>.005?`<br>Cut off: ${pct(s.lost/d)}`:''}${src?`<br>Allied: ${src}`:''}${nsrc&&s.neut/d>.005?`<br>Neutral: ${nsrc}`:''}`)}
@@ -6818,7 +6838,7 @@ function dossierHTML(id,P){
         :spotKind(id)==='ally'?`<tr><td><b>🤝 Emergency buy from allied producers</b><div class="mini">No civilian market, but allied defense plants make it. They sell from their own orders at a premium, as Poland and Korea have with TNT and shells.${S.nodes[id].ally.src?' '+S.nodes[id].ally.src+'.':''}</div></td><td>+25% of normal supply for 26 weeks${spotLine(id)}</td><td>${money(spotCost(id))}</td><td>now</td><td><button class="pbtn sm" data-a="spot" data-n="${id}" ${spotKind(id)==='ally'?`data-tip="${tipQ(allyDivTxt(id))}"`:''} ${S.budget>=spotCost(id)?'':'disabled'}>${spotAct(id).length?'Buy more':'Buy'}</button></td></tr>`
         :`<tr><td><b>🚫 No emergency purchase</b><div class="mini">${spotNone(id)}</div></td><td>—</td><td>—</td><td>—</td><td></td></tr>`}
        ${n.civ?`<tr><td><b>🏭 Defense priority (DPA ratings)</b><div class="mini">${CIV[n.cv||'general']}</div></td><td>${prioOff(id)?'Waived: civilian buyers keep their supply':p.div>1e-9?`Taking ${pct(p.div/Math.max(p.need,1e-9))} of need from civilian buyers now`:`Automatic when short: up to ${pct(p.civPool/Math.max(p.need,s.scale*.5))} of need from civilian buyers of US and allied output`}</td><td>free</td><td>now</td><td><button class="pbtn sm" data-a="prio" data-n="${id}">${prioOff(id)?'Restore':'Waive'}</button></td></tr>`:''}
-       ${S.fac==='US'?(ndsOk(id)?(()=>{const q=ndsReqs().find(x=>x.id===id),wk=(S.stock[id]||0)/Math.max(s.scale,1e-9);return `<tr><td><b>📦 Stockpile buy</b><div class="mini">Requested in the annual NDAA: about ${NDS_WK} weeks of demand, held in the National Defense Stockpile and drawn down only when supply falls short.${wk>0?` Holds ${fmt(wk,0)} weeks now.`:''}</div></td><td>+${NDS_WK} weeks of demand</td><td>${money(NDS_C)}, paid by Congress</td><td>Congress, ~${fmtDate(pkgWhen())}</td><td>${q?`<span class="lbu" data-a="bill"><b>✓ In the FY${pkgFY()} request</b><span>Work the bill →</span></span>`:`<button class="pbtn sm" data-a="ndsadd" data-n="${id}" ${S.pc>=REQ_PC(NDS_C)?'':'disabled'}>Request in the FY${pkgFY()} NDAA · ${REQ_PC(NDS_C)} PC</button>`}</td></tr>`})():''):`<tr><td><b>📦 Stockpile</b><div class="mini">Strategic Stockpiling Strategy reform buys buffers of gallium, germanium, heavy REEs, antimony, tungsten.</div></td><td>${S.stock[id]>0?'Buffer held':'—'}</td><td colspan="3">${passed('nds')?'Enacted':'Via the legislative agenda'}</td></tr>`}</table></div>
+       ${S.fac==='US'?(ndsOk(id)?(()=>{const q=ndsReqs().find(x=>x.id===id),wk=(S.stock[id]||0)/Math.max(s.scale,1e-9);return `<tr><td><b>📦 Stockpile buy</b><div class="mini">Requested in the annual NDAA: about ${NDS_WK} weeks of demand, held in the National Defense Stockpile and drawn down only when supply falls short.${wk>0?` Holds ${fmt(wk,0)} weeks now.`:''}</div></td><td>+${NDS_WK} weeks of demand</td><td>${money(NDS_C)}, paid by Congress</td><td>Congress, ~${fmtDate(pkgWhen())}</td><td>${q?`<span class="lbu" data-a="bill"><b>✓ In the FY${pkgFY()} request</b><span>Work the bill →</span></span>`:`<button class="pbtn sm" data-a="ndsadd" data-n="${id}" ${S.pc>=REQ_PC(NDS_C)?'':'disabled'} data-tip="Request it in the FY${pkgFY()} NDAA.">NDAA · ${REQ_PC(NDS_C)} PC</button>`}</td></tr>`})():''):`<tr><td><b>📦 Stockpile</b><div class="mini">Strategic Stockpiling Strategy reform buys buffers of gallium, germanium, heavy REEs, antimony, tungsten.</div></td><td>${S.stock[id]>0?'Buffer held':'—'}</td><td colspan="3">${passed('nds')?'Enacted':'Via the legislative agenda'}</td></tr>`}</table></div>
      <!--/AO--><div class="dsec"><h4>Capacity pipeline — domestic, as share of demand from your lines</h4>${(()=>{const np=nodePipe(id,P);return stackBar(np.seg,v=>pct(v),1,'Demand')+(np.blocked>0?`<p class="mini redt">${pct(np.blocked)} of demand is stuck behind an obstacle.</p>`:'')})()}
       ${act.length?`<div class="lgrp">Projects</div>${projTable(act)}`:''}${plants.length?`<div class="lgrp">Plants</div>${plantsTable(plants)}`:''}</div>
      ${Object.keys(fl).length?`<div class="dsec"><h4>Improvements in place</h4><p>${Object.keys(fl).map(k=>({mod:'Modernized',know:'Workforce trained',power:'Firm power secured',test:'Qualification capacity'}[k])).join(' · ')}</p></div>`:''}`;
@@ -9045,7 +9065,7 @@ const waitingToStart=()=>(S.replay?S.w===0:S.w===PLAY0)&&!S.speed&&!S.modal&&!S.
 let logKey='';
 function railHTML(){const dp=decisionsPending(),n=S.projects.filter(p=>!p.inh||p.stage<STAGES.length).length,f=S.plants.length,tr=S.plants.filter(p=>p.issue).length;
   const b=(t,ic,l,c,warn)=>`<button class="railb" data-a="rail" data-t="${t}" data-tip="${tipQ('<b>'+l+'</b><br>Open the side panel.')}"><span class="ri">${ic}</span><span class="rl">${l}</span>${c!=null?`<span class="rc${warn?' warn':''}">${c}</span>`:''}</button>`;
-  return `<div class="rail">${b('prog','🏗','Development Pipeline',n)}${b('fac','🏭','Factories',f,tr)}${b('home','🏛','Home Front',null)}${dp?`<button class="railb" data-a="view" data-v="cmd" data-tip="Decisions waiting on Command"><span class="ri">⚠</span><span class="rl">Decide</span><span class="rc warn">${dp}</span></button>`:''}</div>`}
+  return `<div class="rail">${b('prog','🏗','Pipeline',n)}${b('fac','🏭','Factories',f,tr)}${b('home','🏛','Home Front',null)}${dp?`<button class="railb" data-a="view" data-v="cmd" data-tip="Decisions waiting on Command"><span class="ri">⚠</span><span class="rl">Decide</span><span class="rc warn">${dp}</span></button>`:''}</div>`}
 function mountLog(html){const box=document.getElementById('logbox'),sel=window.getSelection();
   if(sel&&!sel.isCollapsed&&box.contains(sel.anchorNode))return;
   const k=(UIP.log?'o':'c')+S.log.length+'|'+(S.log[0]?.w)+(S.log[0]?.m)+'|'+(S.projects.length+S.done.length+S.gone.length)+'|'+html.includes('data-a="watch"');
@@ -9307,7 +9327,7 @@ const MPAGE={
      <tr class="sftot"><td colspan="2">Net, at today’s pace</td><td class="num ${net>0?'redt':'okt'}"><b>${sgn(net)} a year</b></td></tr></table></div>`;
    const jumps=MP.ledger(S.mlog?.strain,f1,false);
    const chart=(S.mh||[]).length>=3?MP.card('History','since January 2027 · dots are one-time additions; hover for the cause',MP.chart(MP.series('strain',v),{lo:0,hi:Math.max(40,...(S.mh||[]).map(r=>r[3]),v+10),f:x=>fmt(x,0),marks:[{v:30,l:'30'},{v:50,l:'50',col:'#a3261c'},{v:70,l:'70',col:'#a3261c'}],dots:(S.mlog?.strain||[]).map(x=>({w:x.w,t:`${x.d>0?'+':''}${fmt(x.d,1)}: ${x.why}`,good:x.d<0}))})):'';
-   const lower=`<div class="mpdo">Strain falls on its own, a little each week, once defense orders stop taking supply from civilian buyers. To get there sooner:</div>${(()=>{const open=ids.filter(id=>!prioOff(id)),off=Object.keys(S.noPrio||{}).filter(id=>prioOff(id)&&ND[id]);return `${open.length?`<div class="mpdo"><b>Give civilian buyers their supply back</b> for a year: strain stops building from that item, and defense goes short of it.</div><div class="mplv">${open.map(id=>`<button class="pbtn sm" data-a="prio" data-n="${id}">Waive for ${lc(ND[id].n)}</button>`).join('')}</div>`:''}${off.length?`<div class="mpdo mpwaived"><b>Waived:</b> ${off.map(id=>`${lc(ND[id].n)} <span class="mini">until ${monYr(S.noPrio[id])}</span> <span class="linkn mini" data-a="prio" data-n="${id}" data-tip="Give defense orders priority for it again.">Restore</span>`).join(' · ')}</div>`:''}`})()}
+   const lower=`<div class="mpdo">Strain falls on its own, a little each week, once defense orders stop taking supply from civilian buyers. To get there sooner:</div>${(()=>{const open=ids.filter(id=>!prioOff(id)),off=Object.keys(S.noPrio||{}).filter(id=>prioOff(id)&&ND[id]);return `${open.length?`<div class="mpdo"><b>Give civilian buyers their supply back</b> for a year: strain stops building from that item, and defense goes short of it.</div><div class="mplv">${open.map(id=>`<button class="pbtn sm" data-a="prio" data-n="${id}">Waive for ${lc(ND[id].n)}</button>`).join('')}</div>`:''}${off.length?`<div class="mpwaived"><div class="mpwh"><b>Waived (${off.length})</b><span class="dsp"></span>${off.length>1?`<span class="linkn" data-a="prioall" data-tip="Give defense orders priority again for every item waived.">Restore all</span>`:''}</div><table class="ctable wvt">${off.slice().sort((a,b)=>S.noPrio[a]-S.noPrio[b]||ND[a].n.localeCompare(ND[b].n)).map(id=>`<tr><td>${ND[id].n}</td><td class="mini">until ${monYr(S.noPrio[id])}</td><td class="num"><span class="linkn" data-a="prio" data-n="${id}" data-tip="Give defense orders priority for it again.">Restore</span></td></tr>`).join('')}</table></div>`:''}`})()}
      <div class="mpdo"><b>Add supply</b> so defense no longer needs to divert: the item’s page shows new plants, allied supply and stockpiles.</div>
      <div class="mpdo"><b>Hold off</b> on the executive actions that add strain while it is high. The <span class="linkn" data-a="rtab" data-t="home">Home Front panel</span> shows it week by week.</div>`;
    return {t:'Civilian Strain',ic:'🛒',body:`${head}${tiles}${MP.card('Thresholds','what happens as it rises',stages)}${MP.card('What Feeds It','a year, at today’s pace',tbl)}<div class="trgrid">${MP.card('One-Time Additions','from executive actions',jumps+'<p class="mini sfnote">Each adds strain once: DPA priority ratings +4, a national emergency +5, a Taft-Hartley injunction +8, deferring civilian megaprojects +10, drone bans up to +20.</p>')}${MP.card('How to Lower Civilian Strain','',lower)}</div>${chart}`}},
@@ -9855,6 +9875,7 @@ if(S.modal==='prog'&&S.progBack){S.modal=S.progBack.m;S.sel=S.progBack.sel||S.se
     case 'xf':xfAct(b.dataset.k);break;
     case 'aid':setAid(+b.dataset.v);break;
     case 'prio':togglePrio(b.dataset.n);break;
+    case 'prioall':{const ids=Object.keys(S.noPrio||{}).filter(prioOff);for(const id of ids)delete S.noPrio[id];S._prC=null;if(ids.length)log(`🏭 Defense priority restored for ${ids.length} item${ids.length===1?'':'s'}.`,'ev');break}
     case 'spot':spotBuy(b.dataset.n);break;
     case 'repro':reprogram();break;
     case 'ic':toggleIC(b.dataset.c);break;
