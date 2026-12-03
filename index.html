@@ -2046,6 +2046,9 @@ details.dtl>summary{cursor:pointer;color:#8a6a2a;font:600 12px "Segoe UI",system
  .sbtl{height:88px}.sbtl-pt{white-space:normal;width:66px}.sbtl-pt b{font-size:12px}.sbtl-pt span{font-size:11px;line-height:1.25}
  .sbtl-pt.now{transform:translateX(-8px);align-items:flex-start;text-align:left}
 }
+.cm-figs{display:flex;flex-direction:column;gap:8px;flex:0 0 auto}.cm-test{border-top:1px solid #4a4230!important;padding-top:8px!important}
+@media (max-width:760px){.cm-figs{flex-direction:column;gap:10px}}.cm-test i{color:#c9b98a!important}
+.sct-note td{padding:4px 8px 12px;font:12.5px/1.45 var(--f-body);color:#b9ae90;border-bottom:0}
 </style>
 </head>
 <body>
@@ -8562,8 +8565,9 @@ function scenCard(){
   const row=(m,mi,ms)=>{const x=mandVal(m),tm=res?null:trkMand(m,x),t=x.t??m.tgt,f=m.low?Math.min(1,t/Math.max(x.v,1e-9)):Math.min(1,x.v/Math.max(t,1e-9));
     const fl=m.kind==='expo'?(S.rec0?.expo||S.exposure)*x.fl:x.fl,flF=m.low?Math.min(1,fl===0?0:t/fl):Math.min(1,fl/Math.max(t,1e-9)),u=m.c?'/yr':'';
     const tr=tm?.s==='track',col=x.ok?'#76b357':tr?'#4f8fd0':x.half?'#d9a441':'#d0503f';
-    const st=x.ok?'<b class="okt">Met</b>':tr?`<b class="sct-on">On track</b> <span>by ~${dateOf(tm.w).getFullYear()}</span>`:x.half?'<b class="amber">Halfway floor met</b>':'<b class="redt">Below floor</b>';
-    const out=tm&&tm.v!=null&&!x.ok?`<span class="sct-out">2035: ${mFmt(m,tm.v)}${u}</span>`:'';
+    const flTip=`The 2030 floor is halfway from where this stood in January 2027 to the 2035 target. It is judged in January 2030.`;
+    const st=x.ok?'<b class="okt">Met</b>':tr?`<b class="sct-on" data-tip="${tipQ('Everything under way would bring this to the target before January 2035.')}">On track</b> <span>by ~${dateOf(tm.w).getFullYear()}</span>`:x.half?`<b class="amber" data-tip="${tipQ('Today’s figure has passed the 2030 floor, but what is under way would not reach the 2035 target. '+flTip)}">Past the 2030 floor</b>`:`<b class="redt" data-tip="${tipQ('Today’s figure has not reached the 2030 floor yet. '+flTip)}">Short of the 2030 floor</b>`;
+    const out=tm&&tm.v!=null&&!x.ok?`<span class="sct-out" data-tip="${tipQ('Where this is headed by January 2035 if every program and deal under way finishes on its current schedule.')}">Heading for ${mFmt(m,tm.v)}${u} by 2035</span>`:'';
     const nm=m.c?`<span class="linkn" data-a="node" data-n="L:${m.c}">${m.n}</span>`:m.kind==='magnets'?`<span class="linkn" data-a="node" data-n="magnets">${m.n}</span>`:m.n;
     const bar=`<div class="nb" data-tip="Tick: the halfway floor, judged January 2030. End: the target, judged January 2035."><i style="width:${f*100}%;background:${col}"></i>${m.c&&!res?idleSegs(m.c,f,t,m):''}${tm&&tm.v!=null&&tm.v/t>f+.005?`<i class="sc-out" style="width:${Math.min(1,tm.v/t)*100}%"></i>`:''}<span class="mk" style="left:${(flF*100).toFixed(1)}%"></span></div>`;
     return `<tr class="${m.c?'trc':''}"${m.c?` data-n="L:${m.c}"`:''}><td class="sct-n">${mark(x.ok,tr,x.half)}${m.src?`<span class="xph" data-tip="${tipQ((m.src||'').split('[c:').map((y,i)=>i?y.slice(y.indexOf(']')+1):y).join(''))}">${nm}</span>`:nm}</td>
@@ -8585,8 +8589,10 @@ function scenCard(){
     const bar=`<div class="nb"><i style="width:${Math.min(1,v)*100}%;background:${col}"></i>${lo!=null?`<i class="rdyband" style="left:${Math.min(1,lo)*100}%;width:${Math.max(0,Math.min(1,hi)-Math.min(1,lo))*100}%"></i>`:''}<span class="mk" style="left:${pass*100}%"></span></div>`;
     return grp(info(cut?'If China cut you off today':'If the fight came today',long),l?`weak link: ${lc(LINES[l.c].n)}`:'')+`<tr class="sct-rdy" data-a="view" data-v="arsenal"><td class="sct-n">${mark(v>=pass,false,v>=CRISIS_TENSE)}${cut?'Output kept, all lines':sc.test.n[0].toUpperCase()+sc.test.n.slice(1)+' (estimate)'}</td><td class="num sct-now"><b>${pct(v)}</b></td><td class="sct-bar">${bar}</td><td class="num">${pct(pass)}</td><td class="num">${pct(pass)}</td><td class="sct-st">${v>=pass?'<b class="okt">Would hold</b>':`<b class="${v>=CRISIS_TENSE?'amber':'redt'}">Would fall short</b>`}${lo!=null?`<span class="sct-out">likely ${pct(lo)}–${pct(hi)}</span>`:''}</td></tr>`})();
   body+=rd;
+  if(rd){const cut=!!sc.test.cut,wk=Math.round(S._sc?.[sc.test.t]?.est?.wk||0);
+    body+=`<tr class="sct-note"><td colspan="6">${cut?'':`Unlike the targets above, this counts what you hold: weapons in service plus what your lines make during a ${wk}-week fight, against what the fight would use. Higher output raises it mostly as the extra weapons pile up, so a line that reaches its rate in 2034 adds little by 2035. `}<b>Fail this test in January 2035 and the verdict is Shortfall</b>, however many targets you meet.</td></tr>`}
   return `<div class="sc-card ${res?'done':''}"><table class="sct"><thead><tr><th>Target</th><th class="num">Today</th><th></th><th class="num">2030 floor</th><th class="num">2035 target</th><th>Status</th></tr></thead><tbody>${body}</tbody></table>
-    ${prod.length&&!res?scLeg():''}<div class="sc-test">${res?`Test: ${res.test.txt}`:`<span class="sck"><b>✓</b> met</span><span class="sck"><b>↗</b> on track</span><span class="sck"><b>◐</b> halfway floor met</span><span class="sck"><b>○</b> not yet</span><span class="linkn sck" data-a="sbrief">How you are judged →</span>`}</div></div>`}
+    ${prod.length&&!res?scLeg():''}<div class="sc-test">${res?`Test: ${res.test.txt}`:`<span class="sck"><b>✓</b> met</span><span class="sck"><b>↗</b> on track</span><span class="sck"><b>◐</b> past the 2030 floor</span><span class="sck"><b>○</b> short of the 2030 floor</span><span class="linkn sck" data-a="sbrief">How you are judged →</span>`}</div></div>`}
 function scenPickHTML(){return `<div class="paper wide sc-modal"><div class="hd"><span class="ic">🎯</span>January 2027: choose your mandate</div><div class="bd">
   <p>Each scenario hands you targets drawn from real public goals. In January 2030 you are judged on whether you are halfway there and whether what you hold would be enough that day. In January 2035 you are judged on the real targets. Under today’s rules the United States is not on track for most of them.</p>
   <div class="sc-opts">${SCENS.map(sc=>`<button class="sc-opt" data-a="scen" data-s="${sc.id}"><span class="sc-ic">${sc.ic}</span><b>${sc.n}</b><span class="sc-dl">Halfway by ${dateOf(sc.mid).getFullYear()} · ${sc.open?'verdict':'targets'} by ${dateOf(sc.dl).getFullYear()} · ${sc.open?'against the rival you choose':'vs. '+RIVALS[sc.rival].n}</span><span class="sc-th">${sc.threat.replace(/You have until.*$/,'')}</span><span class="sc-m">${sc.mand.map(m=>'• '+m.n+(m.c?`: ${m.dec?fmt(m.tgt,1):fmtN(m.tgt)}/yr`:'')).join('<br>')}</span></button>`).join('')}</div></div>
@@ -8874,11 +8880,18 @@ function cmMast(R,pick){const sc=S.scen?SCD[S.scen]:null,idx=raceIdx(R.out),o=S.
   const title=sc?sc.n:'The Open Race';
   return `<section class="cmast"><div class="cm-k"><span>${sc&&!sc.open?'Your mandate':'Your own race'}</span><span class="cm-rv">Arming against ${pick}</span>${sc?'<span class="linkn cm-how" data-a="sbrief">How you are judged →</span>':''}</div>
    <div class="cm-row"><div class="cm-tt"><h1>${title}</h1><div class="cm-sub">${res?`<b>${res.verdict}</b> in January 2035`:`${until} to the ${nextW===mw?'halfway check':'final verdict'}, ${MON[dateOf(nextW).getMonth()]} ${dateOf(nextW).getFullYear()}${mid?` · 2030: ${mid.verdict}`:''}`}</div></div>
-    <div class="cm-big" data-a="why" data-k="suff" data-tip="How the share is worked out"><b class="${idx>=1?'okt':idx>=.6?'':'redt'}">${pct(idx)}</b><span>of the requirement<br>you and your allies</span>${o?`<i>2035 outlook ${pct(o.end)}</i>`:''}</div></div>
+    <div class="cm-figs"><div class="cm-big" data-a="why" data-k="suff" data-tip="How the share is worked out"><b class="${idx>=1?'okt':idx>=.6?'':'redt'}">${pct(idx)}</b><span>of the yearly requirement<br>you and your allies make</span>${o?`<i>2035 outlook ${pct(o.end)}</i>`:''}</div>${sc?cmTest(sc,res):''}</div></div>
    <div class="cm-tl"><div class="cm-line"><i style="width:${X(S.w)}%"></i></div>
     <span class="cm-pt cm-now" style="left:${X(S.w)}%"><b>Today</b><em>${fmtDate(S.w)}</em></span>
     <span class="cm-pt ${S.w>=mw?'done':''}" style="left:${X(mw)}%"><b>January 2030</b><em>halfway check</em></span>
     <span class="cm-pt cm-end ${S.w>=dw?'done':''}" style="left:${X(dw)}%"><b>January 2035</b><em>final verdict</em></span></div></section>`}
+// the masthead's second figure: the test that can overrule the targets, next to the production share
+function cmTest(sc,res){const cut=!!sc.test.cut,pass=cut?.8:CRISIS_WIN,o=cut?null:S._sc?.[sc.test.t]?.est;
+  const v=res?res.test?.v:cut?cutDet()?.score:o?.score;if(v==null)return '';
+  const lab=cut?'of 2027 output you would keep<br>if China cut you off':`of ${/^[aeiou]/i.test(sc.test.n)?'an':'a'} ${sc.test.n}<br>your stocks and forces cover`;
+  const tip=cut?`<b>The test: if China cut you off</b><br>What your lines would still build with every Chinese and Russian input cut, against January 2027 output. Judged in January 2030 and 2035. Fail it in 2035 and the verdict is Shortfall, however many targets you meet.`
+    :`<b>The test: if the fight came today</b><br>The share on the left counts what you make each year. This counts what you hold: weapons in service, plus what your lines would make during a ${Math.round(o?.wk||0)}-week fight, against what the fight would use. Higher output raises it mostly as the extra weapons pile up.<br>Judged in January 2030 and 2035. Fail it in 2035 and the verdict is Shortfall, however many targets you meet. This is your intelligence estimate; the true figure can differ. Click for Stocks & Needs.`;
+  return `<div class="cm-big cm-test" data-a="view" data-v="arsenal" data-tip="${tipQ(tip)}"><b class="${v>=pass?'okt':v>=CRISIS_TENSE?'':'redt'}">${pct(v)}</b><span>${lab}</span><i>${res?'the test, January 2035':'the test'} · pass ${pct(pass)}</i></div>`}
 function raceHTML(R){const out=R.out,cs=Object.keys(LINES),idx=raceIdx(out),yr=w=>dateOf(w).getFullYear(),sl=slipF().f,A=AL();
   const ago=S.hist.filter(h=>h.prod&&h.w<=S.w-52).at(-1),d=ago?(idx-raceIdx(null,ago.w,c=>ago.prod[c]))*100:null;
   const enough=cs.filter(c=>suffLine(c,out[c].yr)>=.999).length;
