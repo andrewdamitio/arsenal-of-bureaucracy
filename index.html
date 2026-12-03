@@ -8168,7 +8168,7 @@ const SCENS=[
   mand:[{n:'155mm artillery shells',c:'shells',tgt:1.2e6,src:'The Army’s goal: 100,000 shells a month.[c:dodig]'},
         {n:'Army precision fires (GMLRS, PrSM)',c:'fires',tgt:16000,src:'The US share of the Army’s planned 19,002 rockets a year.[c:gmlrs19k]'},
         {n:'Drones',c:'drones',tgt:330000,src:'The Army plans to buy a million drones over two to three years; Ukraine and Russia each build about 4 million a year.[c:army1m]'}],
-  test:{t:'eu',n:'eastern-flank campaign'},midN:'the year Russia could be ready',
+  test:{t:'eu',n:'eastern-flank campaign'},midN:'the year Russia could be ready',order:['shells','fires','drones'],
   world:'Russia is the rival. China still sells under a trade truce, though it can tighten its export controls, so the challenge is volume: more than a million shells a year. In January 2030 an eastern-flank campaign test asks whether your forces would cover a fight.',
   lesson:'A long war is won by volume: energetics, shell bodies, rocket motors and cheap drones, most of whose parts come from China.'},
  {id:'cutoff',n:'The Rare-Earth Cutoff',rival:'pac',ic:'🧲',art:'art/rare-earth-mine.webp',artAlt:'Pen-and-ink drawing of an open-pit mine in a desert valley, with a mountain range behind',artPos:'62% 50%',mid:weekOf(2030,0,7),dl:weekOf(2035,0,8),
@@ -8193,7 +8193,7 @@ const SCENS=[
 const SCD=Object.fromEntries(SCENS.map(x=>[x.id,x]));
 /* Where each target stands in January 2027, for the new-game screen, which comes before a game exists. The same for every
    game number. tools/smoke.js recomputes them and reports a drift. */
-const SC_START={taiwan:[600,892.5,1.16,6,19951,.9236],flank:[408000,9000,19951],cutoff:[.3489,.2281,1],open:[.5256,0,0,.2281]};
+const SC_START={taiwan:[600,892.5,1.16,6,19951,.9236],flank:[408000,12000,19951],cutoff:[.3489,.2281,1],open:[.5256,0,0,.2281]};
 // a target's January 2027 level and what it must reach, as two short strings, and the stretch for weapon counts
 function scStartRow(sc,m,i){const v=SC_START[sc.id]?.[i];if(v==null)return null;
   if(m.c){const f=x=>m.dec?fmt(x,1):fmtN(x);return {a:f(v),b:f(m.tgt),x:v>0?`×${fmt(m.tgt/v,1)}`:''}}
@@ -8231,7 +8231,7 @@ function scenTest(sc){const T=sc.test;
 function setTheater(t){if(S.fac!=='US')return;S.theaters=[t];scenUpdate();PJC.clear();S.trk=null;S.trk0=null;S._trkT=null} // a new yardstick is not progress: the outlooks start fresh
 // verdicts are kept as codes (FAR BEHIND, SHORTFALL); shown in title case
 const vT=v=>String(v||'').toLowerCase().replace(/(^|[\s-])([a-z])/g,(m,a,b)=>a+b.toUpperCase()).replace(/, But /,', but ');
-function chooseScen(id){const sc=SCD[id];if(!sc||S.scen||S.w!==PLAY0)return;S.scen=id;if(S.modal==='scenPick')S.modal=null;S.rival=sc.rival;setTheater(sc.rival);S.resH=[];sc.setup?.();log(`🎯 Scenario: ${sc.n}. Halfway floors judged ${fmtDate(sc.mid)}; real targets ${fmtDate(sc.dl)}.`,'ev')}
+function chooseScen(id){const sc=SCD[id];if(!sc||S.scen||S.w!==PLAY0)return;S.scen=id;if(S.modal==='scenPick')S.modal=null;S.rival=sc.rival;setTheater(sc.rival);S.resH=[];if(sc.order){S.order=[...sc.order,...S.order.filter(c=>!sc.order.includes(c))];S._R=null;log(`⇅ Scarce parts go first to ${sc.order.map(c=>lc(LINES[c].n)).join(", ").replace(/, ([^,]*)$/," and $1")}, the lines your mandate measures. You can change the order under Which lines get scarce parts first.`,"ev")}sc.setup?.();log(`🎯 Scenario: ${sc.n}. Halfway floors judged ${fmtDate(sc.mid)}; real targets ${fmtDate(sc.dl)}.`,'ev')}
 function mandWhy(m){const R=S._R||production(false);
   if(m.c){const o=R.out[m.c],lim=limOf(o,m.c);return lim.startsWith('L:')?'Line capacity: more lines needed':'Short of '+o.chain.map(i=>ND[i].n).join(' ← ')}
   if(m.kind==='magnets'){const P=R.P.magnets;return P.starvedBy?'Short of '+chainOf(R.P,'magnets').slice(1).map(i=>lc(ND[i].n)).join(' ← '):'Not enough non-Chinese magnet capacity yet'}
