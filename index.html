@@ -2049,6 +2049,7 @@ details.dtl>summary{cursor:pointer;color:#8a6a2a;font:600 12px "Segoe UI",system
 .cm-figs{display:flex;flex-direction:column;gap:8px;flex:0 0 auto}.cm-test{border-top:1px solid #4a4230!important;padding-top:8px!important}
 @media (max-width:760px){.cm-figs{flex-direction:column;gap:10px}}.cm-test i{color:#c9b98a!important}
 .sct-note td{padding:4px 8px 12px;font:12.5px/1.45 var(--f-body);color:#b9ae90;border-bottom:0}
+#needs .sct td.sct-n{white-space:normal}@media(min-width:761px){#needs .sct td.sct-n{min-width:240px}}@media(max-width:760px){#needs .sct .sct-st b{white-space:normal}}
 </style>
 </head>
 <body>
@@ -5950,7 +5951,7 @@ function endHTML(L,tot){const out=S.lastOut||production(false).out,idx=raceIdx(o
   const cleared=Object.values(S.limH||{}).flat().filter(x=>x.up&&x.w1>=PLAY0).length,suff=cs.filter(c=>suffLine(c,out[c]?.yr||0,S.w)>=1).length,r0=S.race0??0;
   const tiles=`<div class="trts n4">${tile('Share of the requirement',pct(idx),idx-r0>=.005?`<i class="trd up">▲ ${fmt((idx-r0)*100,0)} pt from January 2027</i>`:idx-r0<=-.005?`<i class="trd dn">▼ ${fmt((r0-idx)*100,0)} pt from January 2027</i>`:sub('same as January 2027'),`You and ${AL().n}, against what the plan requires across the end-item lines.`)}
     ${tile('Lines sufficient',`${suff}/${n}`,sub('at 100% of their requirement'))}${tile('Plants built',S.plants.filter(p=>!p.inh).length||S.plants.length,sub(`${S.plants.filter(p=>p.full).length} at full rate`))}${tile('Bottlenecks cleared',cleared,sub('since January 2027'))}</div>`;
-  const lead=`${S.gameNo?`<p class="endp endno">Game number <b>${S.gameNo}</b>: type it on the new-game screen to play the same world again.</p>`:''}${S.verdict?`<div class="stamp endst">${S.verdict}</div>`:''}${S.overWhy?`<p class="endp">${S.overWhy}</p>`:''}${S.scenRes?`<p class="endp"><b>${SCD[S.scen].n}:</b> ${S.scenRes.verdict} in January 2035 (${S.scenRes.met} of ${S.scenRes.ms.length} targets met; the test ${S.scenRes.test.ok?'passed':'failed'}).</p>`:''}`;
+  const lead=`${S.gameNo?`<p class="endp endno">Game number <b>${S.gameNo}</b>: type it on the new-game screen to play the same world again.</p>`:''}${S.verdict?`<div class="stamp endst">${vT(S.verdict)}</div>`:''}${S.overWhy?`<p class="endp">${S.overWhy}</p>`:''}${S.scenRes?`<p class="endp"><b>${SCD[S.scen].n}:</b> ${vT(S.scenRes.verdict)} in January 2035 (${S.scenRes.met} of ${S.scenRes.ms.length} targets met; the test ${S.scenRes.test.ok?'passed':'failed'}).</p>`:''}`;
   const rows=S.order.map(c=>{const y=out[c]?.yr||0,rv=cnOut(c),vs=rv>0?y/rv:null;return `<tr><td>${LINES[c].n}</td><td class="num"><b>${fmtN(y)}</b></td><td class="num">~${fmtN(rv)}</td><td class="num">${fmtN(S.inv[c])}</td><td class="num">${S.theaters.map(t=>'~'+fmtN(S.enemy[t].inv[c])).join(' · ')}</td><td class="num">${vs==null?'—':`<span class="whys"><span class="yrvb"><i class="${vs>=1?'ok':'pt'}" style="width:${(Math.min(1,vs)*100).toFixed(1)}%"></i></span><b>${pct(vs)}</b></span>`}</td></tr>`}).join('');
   const outT=card('Output and stocks',`against ${RV().n}`,`<table class="whyt"><tr><th>Line</th><th class="num">You, a year</th><th class="num">${RV().n}, a year</th><th class="num">You, in service</th><th class="num">${S.theaters.length>1?S.theaters.map(t=>S.enemy[t].n).join(' · '):RV().n}, in service</th><th class="num">Your output vs. ${RV().n}</th></tr>${rows}</table>`,'yrout');
   const kv=(k,v)=>`<div class="endkv"><span>${k}</span><b>${v}</b></div>`;
@@ -6923,7 +6924,7 @@ function stockBody(){
   const st0=S._sc[S.theaters[0]],t0=S.theaters[0],end0=pj[pj.length-1][t0],endC0=pc[pc.length-1][t0],nx0=cr.find(c=>c[2]===t0&&c[1]>S.w);
   const ln0=Object.keys(LINES).map(c=>stockRow(c,R,pj,pc,cr,prodCap)),onT=ln0.filter(x=>x.status[1]==='ok').length,fall=ln0.filter(x=>x.status[1]==='short').length;
   const tl=(lab,v,d,tip,cls='')=>`<div class="trt ${cls}"${tip?` data-tip="${tipQ(tip)}"`:''}><span>${lab}</span><b>${v}</b><i class="trd">${d}</i></div>`;
-  let html=`<div class="sthead"><p class="stlede">Whether what you hold, and what you make, would carry ${SCEN[t0].short.replace(/^an? /,'the ')} against ${RV().f} ${RV().n}${S.scen?`, the theater of your mandate, <b>${SCD[S.scen].n.replace(/^The /,'the ')}</b>`:''}.${S.scen||S.fac!=='US'?'':' Switch the rival on Command to see the other theater.'}</p>
+  let html=`<div class="sthead"><p class="stlede">Whether what you hold, and what you make, would carry ${SCEN[t0].short.replace(/^an? /,'the ')} against ${RV().f} ${RV().n}.${S.scen?(SCD[S.scen].test.cut?` <b>${SCD[S.scen].n}</b> is not judged on a fight: its test is a full Chinese cutoff, shown on Command. This page is for reference.`:` This is the test ${SCD[S.scen].open?'the Open Race':`your mandate, <b>${SCD[S.scen].n.replace(/^The /,'the ')}</b>,`} judges in January 2030 and 2035.`):''}${S.scen||S.fac!=='US'?'':' Switch the rival on Command to see the other theater.'}</p>
    <div class="trts n4">${tl('Campaign covered today',pct(st0.est.score),`estimate; 80% range ${pct(st0.pes.score)}–${pct(st0.opt.score)}`,'Your stocks and forces against what the campaign needs, on your central intelligence estimate. 100% means fully covered.')}${tl('Covered in 2035',pct(end0),`at today’s output; ${pct(endC0)} if every line ran at capacity`)}${tl('Lines on track',`${onT}/${ln0.length}`,fall?`${fall} falling behind the need`:'none falling behind')}${tl('Weakest link now',st0.est.bind?LINES[st0.est.bind].n:'None',nx0?`next test: ${nx0[3]}, ${fmtDate(nx0[1])}`:'judged in January 2035','','trtx')}</div>
    <div class="aleg"><span class="alk">Key</span>${legI('you','You (history)','<i style="background:#2f62a0"></i>')}${legI('proj','You, projected at current output','<i class="dsh" style="border-color:#2f62a0"></i>')}${legI('cap','You, if every line ran at capacity','<i class="dot2" style="border-color:#7fa3cc"></i>')}${legI('need','Need (scenario)','<i style="background:#b8860b"></i>')}${legI('band','80% range','<i class="dot2" style="border-color:#9a9a9a"></i>')}${legI('enemy','Enemy in service','<i style="background:#b0453a"></i>')}<span><i style="background:#a03a30;width:2px"></i>Crisis</span></div></div>
    <div class="ogrid">`;
@@ -8159,7 +8160,7 @@ const SCENS=[
         {n:'Surface combatants',c:'surface',tgt:9,dec:1,src:'Growing the fleet takes about 11 battle-force ships a year, roughly 9 of them surface ships; the FY2027 plan funds 7 destroyers and 4 frigates over five years.[c:crsnavy]'},
         {n:'Drones',c:'drones',tgt:330000,src:'INDOPACOM’s “hellscape” plan would fill the Strait with thousands of uncrewed systems; the Army plans to buy a million drones in two to three years.[c:hellscape,army1m]'},
         {n:'Output kept without China',kind:'keep',plain:'If China stopped selling, the share of these five lines’ output you could still build. New output that depends on Chinese parts lowers it: keep it at 80% or more.',lines:['interceptors','strike','subs','surface','drones'],tgt:.8,pct:1,src:'A war over Taiwan ends Chinese exports to the US on day one. Measured across the five lines above: the share of today’s output (or January 2027’s, if higher) you would still build with no Chinese or Russian inputs, before stocks run down. Beijing’s 2023–25 bans on gallium, germanium, antimony and rare earths were the preview.[c:truce]'}],
-  test:{t:'pac',n:'Taiwan Strait campaign'},
+  test:{t:'pac',n:'Taiwan Strait campaign'},midN:'the window opens',
   world:'Beijing still sells under a trade truce, so Chinese parts keep your lines running for now, but it can tighten its export controls step by step as tensions rise. In January 2030 a Taiwan Strait campaign test asks whether your forces would cover a fight.',
   lesson:'Interceptors, strike missiles and air-to-air missiles all wait on the same solid rocket motors and seekers; ships and submarines on yards that take a decade to grow; drones on cells, magnets and boards that come from China. Whatever still needs China stops the day the fighting starts.'},
  {id:'flank',n:'The Eastern Flank',rival:'eu',ic:FLAGS.ru,art:'art/eastern-flank.webp',artAlt:'Pen-and-ink relief map of NATO’s eastern flank, from the Baltic states and Poland to Romania and Bulgaria, the frontline members shaded',artPos:'58% 45%',mid:weekOf(2030,0,7),dl:weekOf(2035,0,8),
@@ -8167,7 +8168,7 @@ const SCENS=[
   mand:[{n:'155mm artillery shells',c:'shells',tgt:1.2e6,src:'The Army’s goal: 100,000 shells a month.[c:dodig]'},
         {n:'Army precision fires (GMLRS, PrSM)',c:'fires',tgt:16000,src:'The US share of the Army’s planned 19,002 rockets a year.[c:gmlrs19k]'},
         {n:'Drones',c:'drones',tgt:330000,src:'The Army plans to buy a million drones over two to three years; Ukraine and Russia each build about 4 million a year.[c:army1m]'}],
-  test:{t:'eu',n:'eastern-flank campaign'},
+  test:{t:'eu',n:'eastern-flank campaign'},midN:'the year Russia could be ready',
   world:'Russia is the rival. China still sells under a trade truce, though it can tighten its export controls, so the challenge is volume: more than a million shells a year. In January 2030 an eastern-flank campaign test asks whether your forces would cover a fight.',
   lesson:'A long war is won by volume: energetics, shell bodies, rocket motors and cheap drones, most of whose parts come from China.'},
  {id:'cutoff',n:'The Rare-Earth Cutoff',rival:'pac',ic:'🧲',art:'art/rare-earth-mine.webp',artAlt:'Pen-and-ink drawing of an open-pit mine in a desert valley, with a mountain range behind',artPos:'62% 50%',mid:weekOf(2030,0,7),dl:weekOf(2035,0,8),
@@ -8186,6 +8187,7 @@ const SCENS=[
         {n:'What your decisions add, against doing nothing',kind:'margin',plain:'The same game, with the same luck, replayed with no decisions at all: your choices must add eight points of sufficiency.',tgt:.08,pct:1,top:.16,src:'The same game, with the same luck, played again with no decisions at all. Your choices should be worth eight points of sufficiency.'},
         {n:'Chinese and Russian content cut by a third',kind:'expo',plain:'Of everything your lines use, the share that comes from China or Russia. Lower is better.',tgt:2/3,low:1,pct:1,src:'The share of what your lines use that comes from China or Russia, measured against January 2027.'}],
   world:'Nothing is cut off at the start: China still sells under a trade truce, though it can tighten its export controls. The rival you choose sets the requirement and the January 2030 campaign test. No single weapon line has a target of its own.',
+  recap:'No crisis was assigned to you. China and Russia both out-produce the United States, and the gap widens every year: you chose what mattered most, against the rival you picked.',
   test:{get t(){return S?.rival==='eu'?'eu':'pac'},get n(){return S?.rival==='eu'?'eastern-flank campaign':'Taiwan Strait campaign'}},
   lesson:'Nothing forces a focus, which is the trap. The lines share motors, seekers, yards and Chinese inputs: spread money thin and no line reaches its requirement; fix the shared parts and several lines rise at once.'}];
 const SCD=Object.fromEntries(SCENS.map(x=>[x.id,x]));
@@ -8227,6 +8229,8 @@ function scenTest(sc){const T=sc.test;
   scenUpdate();const tr=trueScore(T.t),es=ratio(T.t);
   return {d:{...testDet(T.t,S._sc[T.t].true),est:es},v:tr,ok:tr>=CRISIS_WIN,txt:`Your forces would cover ${pct(tr)} of what a ${T.n} needs (pass: ${pct(CRISIS_WIN)}). Your own estimate was ${pct(es)}: intelligence is never exact.`}}
 function setTheater(t){if(S.fac!=='US')return;S.theaters=[t];scenUpdate();PJC.clear();S.trk=null;S.trk0=null;S._trkT=null} // a new yardstick is not progress: the outlooks start fresh
+// verdicts are kept as codes (FAR BEHIND, SHORTFALL); shown in title case
+const vT=v=>String(v||'').toLowerCase().replace(/(^|[\s-])([a-z])/g,(m,a,b)=>a+b.toUpperCase()).replace(/, But /,', but ');
 function chooseScen(id){const sc=SCD[id];if(!sc||S.scen||S.w!==PLAY0)return;S.scen=id;if(S.modal==='scenPick')S.modal=null;S.rival=sc.rival;setTheater(sc.rival);S.resH=[];sc.setup?.();log(`🎯 Scenario: ${sc.n}. Halfway floors judged ${fmtDate(sc.mid)}; real targets ${fmtDate(sc.dl)}.`,'ev')}
 function mandWhy(m){const R=S._R||production(false);
   if(m.c){const o=R.out[m.c],lim=limOf(o,m.c);return lim.startsWith('L:')?'Line capacity: more lines needed':'Short of '+o.chain.map(i=>ND[i].n).join(' ← ')}
@@ -8284,7 +8288,7 @@ function ckTiles(sc,r,mid){const R=S._R||production(false),race=raceIdx(R.out),r
   const good=mid?r.floors===r.of&&T.ok:r.verdict==='MANDATE MET',bad=mid?r.verdict.startsWith('FAR')||!T.ok&&r.floors<r.of/2:r.verdict==='SHORTFALL'||r.verdict==='TARGETS MISSED',vc=good?'ok':bad?'no':'mid';
   const tile=(lab,v,d,cls='',tip)=>`<div class="trt ${cls}"${tip?` data-tip="${tipQ(tip)}"`:''}><span>${lab}</span><b>${v}</b>${d}</div>`;
   const atT=r.ms.filter(x=>x.ok).length,dr=race0==null?'':Math.abs(race-race0)<.0005?'<i class="trd">no change since 2027</i>':`<i class="trd ${race>race0?'up':'dn'}">${race>race0?'▲':'▼'} ${fmt(Math.abs(race-race0)*100,0)} pt since January 2027</i>`;
-  return `<div class="trts">${tile(mid?'The 2030 checkpoint':'The 2035 verdict',r.verdict,`<i class="trd">${mid?(SCD[S.scen]?.open?'Targets judged January 2035':'Real targets judged January 2035'):S.scenMid?`In 2030: ${S.scenMid.verdict.toLowerCase()}`:'Final'}</i>`,'ckvt '+vc)}${
+  return `<div class="trts">${tile(mid?'The 2030 checkpoint':'The 2035 verdict',vT(r.verdict),`<i class="trd">${mid?(SCD[S.scen]?.open?'Targets judged January 2035':'Real targets judged January 2035'):S.scenMid?`In 2030: ${vT(S.scenMid.verdict).toLowerCase()}`:'Final'}</i>`,'ckvt '+vc)}${
     mid?tile('Halfway floors met',`${r.floors}/${r.of}`,`<i class="trd">${atT?`${atT} already at the real target`:'none at the real target yet'}</i>`)
        :tile(SCD[S.scen]?.open?'Targets met':'Real targets met',`${r.met}/${r.ms.length}`,`<i class="trd">${r.half} of ${r.ms.length} halfway floors met${S.scenMid?` (${S.scenMid.floors} in 2030)`:''}</i>`)}${
     tile(sc.test.cut?'If China cut you off':'If the fight came',pct(v),`<i class="trd ${T.ok?'up':'dn'}">${T.ok?'✓ passed':'✗ failed'} · pass ${pct(pass)}</i>`,'',sc.test.cut?'What your lines would still build with every Chinese and Russian input cut, against January 2027.':`How far your stocks and forces would cover ${SCEN[sc.test.t].short}.`)}${
@@ -8303,16 +8307,16 @@ function rdyRow(sc){if(S.scenRes||!S.rec0)return '';const cut=!!sc.test.cut,pass
 function scenMidJudge(){const sc=SCD[S.scen],ms=sc.mand.map(m=>({n:m.n,...mandVal(m),m})),t=scenTest(sc),fl=ms.filter(x=>x.half).length;
   const verdict=fl===ms.length?(t.ok?'ON TRACK':'ON TRACK, BUT EXPOSED'):fl>=ms.length/2?'BEHIND':'FAR BEHIND';
   S.scenMid={w:S.w,verdict,floors:fl,of:ms.length,ms:ms.map(x=>({why:x.half?'':mandWhy(x.m),n:x.n,v:x.v,ok:x.ok,half:x.half,fl:x.m.kind==='expo'?(S.rec0?.expo||0)*x.fl:x.fl,t:x.t??x.m.tgt,pct:!!x.m.pct,dec:!!x.m.dec,low:x.m.kind==='expo',kind:x.m.kind})),test:{v:t.v,ok:t.ok,txt:t.txt,worst:t.worst,d:t.d}};
-  log(`🎯 ${sc.n}, ${fmtDate(S.w)}: ${verdict} (${fl} of ${ms.length} floors; test ${t.ok?'passed':'failed'}). Real targets are judged ${fmtDate(sc.dl)}.`,fl===ms.length?'good':'bad');if(!S.sim){S.modal='scenMid';S.speed=0}}
+  log(`🎯 ${sc.n}, ${fmtDate(S.w)}: ${vT(verdict)} (${fl} of ${ms.length} floors; test ${t.ok?'passed':'failed'}). Real targets are judged ${fmtDate(sc.dl)}.`,fl===ms.length?'good':'bad');if(!S.sim){S.modal='scenMid';S.speed=0}}
 function scenMidHTML(){const sc=SCD[S.scen],r=S.scenMid;
-  return `<div class="paper wide ckp trp"><div class="hd"><span class="ic">${sc.ic}</span>${sc.n}: January 2030, ${sc.open?'the halfway check':'the window opens'}</div><div class="bd">
+  return `<div class="paper wide ckp trp"><div class="hd"><span class="ic">${sc.ic}</span>${sc.n}: January 2030, ${sc.midN||'the halfway check'}</div><div class="bd">
     ${ckTiles(sc,r,true)}<p class="ckintro">The first checkpoint asks whether you are halfway from where you started in January 2027 to each ${sc.open?'target. The targets are':'real target. The real targets are'} judged in January 2035.</p>
     ${ckGrid(sc,r,true)}</div>
     <div class="ft trft"><button class="pbtn" data-a="yrrec">${vic('rec')}The full record</button><button class="pbtn primary" data-a="close">Keep building ▸ January 2035</button></div></div>`}
 function scenJudge(){const sc=SCD[S.scen],ms=sc.mand.map(m=>({n:m.n,...mandVal(m),m})),t=scenTest(sc),met=ms.filter(x=>x.ok).length;
   const half=ms.filter(x=>x.half).length,verdict=sc.open?(!t.ok?'SHORTFALL':met===ms.length?'ARSENAL RESTORED':met>=ms.length/2?'GAINED GROUND':'OUT-BUILT'):!t.ok?'SHORTFALL':met===ms.length?'MANDATE MET':half===ms.length?'ENOUGH, BARELY':'TARGETS MISSED';
   S.scenRes={w:S.w,verdict,met,half:ms.filter(x=>x.half).length,ms:ms.map(x=>({why:x.ok?'':mandWhy(x.m),n:x.n,v:x.v,ok:x.ok,half:x.half,fl:x.m.kind==='expo'?(S.rec0?.expo||0)*x.fl:x.fl,t:x.t??x.m.tgt,pct:!!x.m.pct,dec:!!x.m.dec,low:x.m.kind==='expo',kind:x.m.kind})),test:{v:t.v,ok:t.ok,txt:t.txt,worst:t.worst,d:t.d}};
-  log(`🎯 ${sc.n}: ${verdict} (${met} of ${ms.length} mandates; test ${t.ok?'passed':'failed'}).`,t.ok?'good':'bad');S.modal='scenEnd';S.speed=0;S.over=true;S.verdict=verdict;S.overWhy=''}
+  log(`🎯 ${sc.n}: ${vT(verdict)} (${met} of ${ms.length} ${sc.open?'targets':'mandates'}; test ${t.ok?'passed':'failed'}).`,t.ok?'good':'bad');S.modal='scenEnd';S.speed=0;S.over=true;S.verdict=verdict;S.overWhy=''}
 const mFmt=(x,v)=>x.kind==='margin'?`${v>=0?'+':'−'}${fmt(Math.abs(v)*100,1)} pt`:x.kind==='lines'?`${Math.round(v)} of ${Object.keys(LINES).length}`:x.pct?pct(v):x.dec?(Math.abs(v-Math.round(v))<1e-6?Math.round(v)+'':fmt(v,1)):fmtN(v);
 // the picker before play starts, then the mandate card
 
@@ -8576,7 +8580,9 @@ function scenCard(){
   const grp=(t,sub)=>`<tr class="sct-g"><td colspan="6">${t}${sub?` <span>${sub}</span>`:''}</td></tr>`;
   let body='';
   if(prod.length)body+=grp('Production','a year, you and your allies')+prod.map(row).join('');
-  if(other.length)body+=grp('Supply and exposure')+other.map(row).join('');
+  const race=other.filter(m=>['suff','lines','margin'].includes(m.kind)),sup=other.filter(m=>!race.includes(m));
+  if(race.length)body+=grp('The race','all nine lines, you and your allies')+race.map(row).join('');
+  if(sup.length)body+=grp('Supply and exposure')+sup.map(row).join('');
   for(const m of keep){const K=keepOf(m.lines),x=mandVal(m),t=x.t??m.tgt,weak=m.lines.slice().sort((a,b)=>K.by[a]-K.by[b]).filter(c=>K.by[c]<.995).slice(0,2).map(c=>`${lc(LINES[c].n)} ${pct(K.by[c])}`);
     const how=[K.div.length?`defense orders would take ${K.div.length} item${K.div.length>1?'s’':'’s'} supply from civilian buyers (${K.div.length>3?K.div.slice(0,3).map(id=>lc(ND[id].n)).join(', ')+' and more':lst(K.div.map(id=>lc(ND[id].n)))}), which raises Civilian Strain`:'',K.stk.length?`stockpiles of ${lst(K.stk.slice(0,3).map(id=>lc(ND[id].n)))} would be drawn down`:''].filter(Boolean);
     const long=`<b>Cutoff test: if China stopped selling</b><br>The share of these five lines’ output you would keep in the first months after China cut off its exports, counting US, allied and neutral supply, stockpiles, and supply taken from civilian buyers. ${K.v>=.995?`Today they keep all of it${how.length?': '+how.join(', and '):', because other suppliers already cover what China sends'}.`:`Weakest: ${weak.join(', ')}.${how.length?' Even so, '+how.join(', and ')+'.':''}`}`;
@@ -8601,7 +8607,7 @@ const DEBC=[['cfopen','🔁','What it would have taken','Your plan replayed from
 function debCards(){return `<div class="debc">${DEBC.map(([a,ic,t,d])=>`<button class="pbtn debcard" data-a="${a}"><span class="debic">${ic}</span><span class="debtx"><b>${t}</b><span>${d}</span></span></button>`).join('')}</div>`}
 function scenEndHTML(){const sc=SCD[S.scen],r=S.scenRes;
   return `<div class="paper wide ckp trp"><div class="hd"><span class="ic">${sc.ic}</span>${sc.n}: January 2035, ${sc.open?'the verdict':'the real targets'}</div><div class="bd">
-    ${ckTiles(sc,r,false)}<p class="ckintro">${sc.threat.replace(/You have until.*$/,'')}</p>
+    ${ckTiles(sc,r,false)}<p class="ckintro">${sc.recap||sc.threat.replace(/You have until.*$/,'')}</p>
     ${ckGrid(sc,r,false)}
     <div class="tra cklesson"><span class="trlab">What it comes down to</span>${sc.lesson}</div>
     <div class="trcol ckdeb"><div class="trh"><b>Debrief</b><span>How the result came about</span></div>${debCards()}</div></div>
@@ -8879,7 +8885,7 @@ function cmMast(R,pick){const sc=S.scen?SCD[S.scen]:null,idx=raceIdx(R.out),o=S.
   const nextW=S.w<mw?mw:dw,left=Math.max(0,nextW-S.w),until=left>52?`${fmt(left/52,1)} years`:`${left} weeks`;
   const title=sc?sc.n:'The Open Race';
   return `<section class="cmast"><div class="cm-k"><span>${sc&&!sc.open?'Your mandate':'Your own race'}</span><span class="cm-rv">Arming against ${pick}</span>${sc?'<span class="linkn cm-how" data-a="sbrief">How you are judged →</span>':''}</div>
-   <div class="cm-row"><div class="cm-tt"><h1>${title}</h1><div class="cm-sub">${res?`<b>${res.verdict}</b> in January 2035`:`${until} to the ${nextW===mw?'halfway check':'final verdict'}, ${MON[dateOf(nextW).getMonth()]} ${dateOf(nextW).getFullYear()}${mid?` · 2030: ${mid.verdict}`:''}`}</div></div>
+   <div class="cm-row"><div class="cm-tt"><h1>${title}</h1><div class="cm-sub">${res?`<b>${vT(res.verdict)}</b> in January 2035`:`${until} to the ${nextW===mw?'halfway check':'final verdict'}, ${MON[dateOf(nextW).getMonth()]} ${dateOf(nextW).getFullYear()}${mid?` · 2030: ${vT(mid.verdict)}`:''}`}</div></div>
     <div class="cm-figs"><div class="cm-big" data-a="why" data-k="suff" data-tip="How the share is worked out"><b class="${idx>=1?'okt':idx>=.6?'':'redt'}">${pct(idx)}</b><span>of the yearly requirement<br>you and your allies make</span>${o?`<i>2035 outlook ${pct(o.end)}</i>`:''}</div>${sc?cmTest(sc,res):''}</div></div>
    <div class="cm-tl"><div class="cm-line"><i style="width:${X(S.w)}%"></i></div>
     <span class="cm-pt cm-now" style="left:${X(S.w)}%"><b>Today</b><em>${fmtDate(S.w)}</em></span>
@@ -9261,7 +9267,7 @@ function briefHTML(){const R=S._R||production(false),sc=S.scen&&SCD[S.scen],d=ti
   lessons.push(`Chinese and Russian content in what you build: <b>${pct(S.exposure)}</b>${r0.expo!=null?` (${pct(r0.expo)} in January 2027)`:''}.`);
   return `<div class="paper wide brief"><div class="hd noprint"><span class="ic">🖨</span>One-page brief<button class="pbtn sm" data-a="briefprint" style="display:none">Print or save as PDF</button></div><div class="bd">
    <div class="bfh"><b>Arsenal of Bureaucracy</b> · ${sc?sc.n:'Open race'} against ${RV().n} · ${fmtDate(S.w)}</div>
-   <div class="bfk"><div><b>${pct(now)}</b><span>of the requirement, you + allies${start!=null?` (${pct(start)} in January 2027)`:''}</span></div>${out?`<div><b>${pct(out.end)}</b><span>January 2035 outlook</span></div>`:''}${S.scenRes?`<div><b>${S.scenRes.verdict}</b><span>${S.scenRes.met} of ${S.scenRes.ms.length} targets met</span></div>`:sc?`<div><b>${ms.filter(x=>x.x.ok).length} of ${ms.length}</b><span>mandate targets met now · ${ms.filter(x=>x.x.half).length} floor${ms.filter(x=>x.x.half).length===1?'':'s'}</span></div>`:''}<div><b>${money(spent)}</b><span>spent</span></div><div><b>${S.plants.filter(p=>p.nm).length}</b><span>plants built</span></div></div>
+   <div class="bfk"><div><b>${pct(now)}</b><span>of the requirement, you + allies${start!=null?` (${pct(start)} in January 2027)`:''}</span></div>${out?`<div><b>${pct(out.end)}</b><span>January 2035 outlook</span></div>`:''}${S.scenRes?`<div><b>${vT(S.scenRes.verdict)}</b><span>${S.scenRes.met} of ${S.scenRes.ms.length} targets met</span></div>`:sc?`<div><b>${ms.filter(x=>x.x.ok).length} of ${ms.length}</b><span>mandate targets met now · ${ms.filter(x=>x.x.half).length} floor${ms.filter(x=>x.x.half).length===1?'':'s'}</span></div>`:''}<div><b>${money(spent)}</b><span>spent</span></div><div><b>${S.plants.filter(p=>p.nm).length}</b><span>plants built</span></div></div>
    <div class="bfc"><div><h5 class="th5">What you did</h5><ul>
      <li>${d.ps.length} programs started, ${d.fin.length} finished, ${d.ps.filter(x=>x.st==='gone').length} cancelled.</li>
      <li>${refs.length?`Reforms passed: ${refs.join('; ')}.`:'No reforms passed.'}</li>${rules.length?`<li>Executive actions: ${rules.join('; ')}.</li>`:''}${deals?`<li>${deals} allied deal${deals>1?'s':''}.</li>`:''}</ul>

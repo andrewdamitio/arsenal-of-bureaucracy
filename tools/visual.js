@@ -16,6 +16,12 @@ const setup=`localStorage.clear();NEXT_GNO=314159;newGame('US');NEXT_GNO=null;ch
   window._play=(n,keep)=>{S.trn0=S.trn0||trnSnap();for(let i=0;i<n;i++){tick();if(keep&&S.queue.some(keep))return true;S.queue=[];S.inbox=[];S.modal=null;for(const q of S.projects){const o=q.obs[0];if(o&&!o.wait){const j=defOpt(OD[o.id]);if(j>=0)chooseOpt(q.uid,j)}}}return false};`;
 // the game states the screens are taken in
 const ST={S30:setup+'_play(30);',brief:setup,report:setup+'_play(30);S.trn0=trnSnap();_play(8);turnDone();',markup:setup+"_play(60,q=>q.sys==='mk');",end:setup+'_play(400);gameOver();'};
+// every scenario, not only the Taiwan Window: its brief, Command, Stocks & Needs, and the January 2030 and 2035 judgments
+const SCN=['taiwan','flank','cutoff','open'];
+for(const s of SCN){const su=setup.replace("chooseScen('taiwan')",`chooseScen('${s}')`);
+  Object.assign(ST,{[s+':brief']:su,[s+':S30']:su+'_play(30);',[s+':mid']:su+'_play(SCD[S.scen].mid-S.w+1);',[s+':end']:su+'_play(SCD[S.scen].dl-S.w+1);'})}
+const scenShots=s=>[...(s==='taiwan'?[]:[[s+'-brief','d',s+':brief',"S.modal='sbrief';render()"],[s+'-cmd','d',s+':S30',v('cmd')],[s+'-stocks','d',s+':S30',v('arsenal')]]),
+  [s+'-2030','d',s+':mid',"S.view='cmd';S.modal='scenMid';render()"],[s+'-2035','d',s+':end',"S.view='cmd';S.modal='scenEnd';render()"]];
 // background work (the do-nothing comparison, value for money) is finished before each screenshot, so every run draws the same thing
 const settle=`if(typeof S==='object'&&S){for(let i=0;i<800&&!(S.base&&S.base.done)&&S.w>=PLAY0;i++)baseTick();for(let k=0;k<6;k++){render();let n=0;while(VFM.q.length&&n<400){vfmWork();n++}VFM.busy=false}S._vdirty=true;render()}`;
 const quiet=`if(typeof S==='object'&&S)S._rcpt=null;{const t=document.getElementById('toasts');if(t)t.innerHTML='';document.getElementById('receipt')?.remove()}`;
@@ -37,6 +43,7 @@ const SCREENS=[
  ['end','d','end',"S.view='cmd';S.modal='end';render()"],
  ['p-cmd','p','S30',v('cmd')],['p-lines','p','S30',v('cmd'),'.rcsort'],['p-ndaa','p','S30',v('ndaa',"S.ndTab='cong';")],
  ['p-markup','p','markup',"S.view='cmd';S.queue=S.queue.filter(q=>q.sys==='mk');S.modal=null;render()"],['p-report','p','report',"S.view='cmd';S.modal='turn';render()"],
+ ...SCN.flatMap(scenShots),
 ];
 const VP={d:{viewport:{width:1500,height:950}},p:{viewport:{width:390,height:844},deviceScaleFactor:2,isMobile:true,hasTouch:true}};
 (async()=>{const b=await chromium.launch({executablePath:CHROME});const errs=[];const ctx={};
