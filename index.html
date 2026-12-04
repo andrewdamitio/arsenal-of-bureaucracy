@@ -2051,6 +2051,26 @@ details.dtl>summary{cursor:pointer;color:#8a6a2a;font:600 12px "Segoe UI",system
 .sct-note td{padding:4px 8px 12px;font:12.5px/1.45 var(--f-body);color:#b9ae90;border-bottom:0}
 #needs .sct td.sct-n{white-space:normal}@media(min-width:761px){#needs .sct td.sct-n{min-width:240px}}@media(max-width:760px){#needs .sct .sct-st b{white-space:normal}}
 .sct.nf th:nth-child(4),.sct.nf td:nth-child(4){display:none}
+/* Sufficiency: share bars (you, then allies, against the requirement), the legend, and the ranked moves */
+.sfshh{min-width:190px}
+.sfshw{display:grid;grid-template-columns:1fr 40px;align-items:center;gap:8px;min-width:180px}
+.sfshw>span{text-align:right;font-variant-numeric:tabular-nums}
+.sfb{display:flex;gap:2px;height:10px;background:#e6dcc0;border-radius:0 2px 2px 0;overflow:hidden}
+.sfb i,.sfk i{display:block;height:100%}
+.sfb i:last-child{border-radius:0 4px 4px 0}
+.sfb .u,.sfk .u{background:#2f62a0}.sfb .a,.sfk .a{background:#3a9e8f}
+.sfk{display:inline-flex;align-items:center;gap:5px;margin-right:10px;color:#4a3d22}
+.sfk i{width:12px;height:8px;border-radius:2px}
+.sfmvs{display:flex;flex-direction:column;margin:2px 0 6px}
+.sfmv{display:grid;grid-template-columns:110px 1fr auto;gap:10px;align-items:baseline;padding:6px 0;border-bottom:1px solid #e6dbbd}
+.sfmv .k{font:600 11.5px var(--f-body);color:#7a6a48}
+.sfmv b{white-space:nowrap;font-variant-numeric:tabular-nums}
+.sfmv b em{font-style:normal;font-weight:400;color:#7a6a48;font-size:11.5px}
+.sfoth{color:#5a4a26}
+.sflook{font-size:12px;color:#5a4a26}
+.mpend{font:600 11px var(--f-body);fill:#2f62a0}
+.mphit{cursor:crosshair}.mphit:hover{fill:#2f62a014}
+@media (max-width:700px){.sfmv{grid-template-columns:1fr auto}.sfmv .k{grid-column:1/3}.sfshh,.sfshw{min-width:120px}}
 </style>
 </head>
 <body>
@@ -9349,6 +9369,11 @@ const MP={tile:(lab,v,d='',tip)=>`<div class="trt"${tip?` data-tip="${tipQ(tip)}
     if(o.alt&&o.alt.length>1)g+=`<path d="${o.alt.map((p,i)=>(i?'L':'M')+X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)).join('')}" fill="none" stroke="#9a968a" stroke-width="1.6" stroke-dasharray="5 4"/><text x="${X(o.alt.at(-1)[0])-4}" y="${Y(o.alt.at(-1)[1])+12}" text-anchor="end" fill="#7a7466">${o.altL||''}</text>`;
     g+=`<path d="${pts.map((p,i)=>(i?'L':'M')+X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)).join('')}" fill="none" stroke="#2f62a0" stroke-width="2.2"/>`;
     const at=w=>{let r=pts[0];for(const p of pts){if(p[0]<=w)r=p;else break}return r[1]};
+    // today's value, labeled at the end of the line
+    if(o.endL){const p=pts.at(-1);g+=`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="3.5" fill="#2f62a0" stroke="#f7f1e1" stroke-width="2"/><text x="${X(p[0])-6}" y="${Y(p[1])-7}" text-anchor="end" class="mpend">${o.endL(p[1])}</text>`}
+    // hover: one band per point, reading the value (and the comparison line) for that date
+    if(o.tipF){const altAt=w=>{if(!o.alt?.length)return null;let r=null;for(const p of o.alt){if(p[0]<=w)r=p[1];else break}return r};
+      g+=pts.map((p,i)=>{const xa=i?(X(pts[i-1][0])+X(p[0]))/2:L,xb=i<pts.length-1?(X(p[0])+X(pts[i+1][0]))/2:W-R;return `<rect x="${xa.toFixed(1)}" y="${T}" width="${Math.max(1,xb-xa).toFixed(1)}" height="${H-T-B}" fill="transparent" class="mphit" data-tip="${tipQ(o.tipF(p[0],p[1],altAt(p[0])))}"/>`}).join('')}
     for(const d of (o.dots||[]).slice(0,40))g+=`<circle cx="${X(d.w)}" cy="${Y(at(d.w))}" r="3.5" fill="${d.good?'#4f8a3e':'#a3261c'}" stroke="#f7f1e1"><title>${fmtDate(d.w)}: ${d.t}</title></circle>`;
     return `<svg class="mpch" viewBox="0 0 ${W} ${H}">${g}</svg>`},
   // a measure’s series from the four-weekly history, with today’s value at the end
@@ -9528,21 +9553,26 @@ Object.assign(MPAGE,{
    const reqTip=r=>tipQ(`<b>Requirement: ${fmtN(r.rq)} ${LINES[r.c].u} a year</b><br>US goal: ${src(r.c)}${AL().lines[r.c]?.tgt?`<br>Plus what allies are expected to build for the same fight.`:''}${r.g>.005?`<br>Raised ${pct(r.g)} since January 2027 as ${RN} out-builds its own 2027 level.`:''}`);
    const head=MP.mast('The Score',`You and your allies meet ${pct(now)} of the wartime requirement`,`Sufficiency is the share of the wartime requirement that you and your allies can build in a year, averaged across the ${n} weapon lines.`)+`<div class="sfdef">
      <div class="sffx"><span>For each line</span><b>(your output + allied output) ÷ requirement</b><span>capped at 100%</span><span class="sfop">then</span><b>the average of the ${n} lines</b></div>
-     <p class="mini sfnote">Each line is worth up to ${fmt(cap,1)} points. Because each is capped, a surplus on one line cannot make up for a gap on another: the weakest lines are where points are won.</p></div>`;
+     <p class="mini sfnote">Each line counts for at most ${fmt(cap,1)} points, however far it overshoots, so a surplus on one line can’t cover a gap on another. The quickest gains are usually in the lines furthest behind.</p></div>`;
    const tiles=MP.figs([[ya!=null?`${now*100-ya>=0?'+':'−'}${fmt(Math.abs(now*100-ya),1)} pt`:r0!=null&&S.w>PLAY0?`${now*100-r0>=0?'+':'−'}${fmt(Math.abs(now*100-r0),1)} pt`:'—',ya!=null?'in a year':'since January 2027',''],[`${full} of ${n}`,'lines fully met',`weakest: ${LINES[rows[0].c].n}, ${pct(rows[0].sh)}`],[bv!=null?`${now*100>=bv?'+':'−'}${fmt(Math.abs(now*100-bv),1)} pt`:'—','against doing nothing',bv!=null?`the same game with no decisions: ${pct(bs[1])}`:'still being worked out']]);
-   const calc=`<div class="sfwrap"><table class="ctable sfcalc"><tr><th>Weapon line</th><th class="num">You</th><th class="num">Allies</th><th class="num"><span class="xph" data-tip="${tipQ(`What a war with ${RN} would need a year: US production goals from public plans, plus what allies are expected to build for the same fight. It rises as ${RN} out-builds its January 2027 level: ${pct(g0)} so far on average. Hover a figure for its source.`)}">Requirement</span></th><th class="num">Share</th><th class="num">Points</th></tr>
-     ${rows.map(r=>`<tr class="trc" data-a="why" data-k="line" data-c="${r.c}"><td><span class="linkn">${LINES[r.c].n}</span></td><td class="num">${fmtN(r.us)}</td><td class="num">${r.al>0?fmtN(r.al):'—'}</td><td class="num"><span class="xph" data-tip="${reqTip(r)}">${fmtN(r.rq)}</span></td><td class="num">${r.raw>1.005?`<span class="okt" data-tip="${tipQ(`${pct(r.raw)} of the requirement, counted as 100%.`)}">100%</span>`:pct(r.sh)}<div class="sfbar"><i style="width:${(r.sh*100).toFixed(1)}%"></i></div></td><td class="num"><b>${fmt(r.sh*cap,1)}</b><span class="mini"> of ${fmt(cap,1)}</span></td></tr>`).join('')}
-     <tr class="sftot"><td colspan="4">Sufficiency: the average share, or the sum of the points</td><td class="num"><b>${pct(now)}</b></td><td class="num"><b>${fmt(now*100,1)}</b><span class="mini"> of 100</span></td></tr></table></div>
+   // each line's share as a bar: your output, then allied output, against the requirement (the full width); capped at 100%
+   const shBar=r=>{const u=Math.min(1,r.us/Math.max(r.rq,1e-9)),a=Math.max(0,Math.min(1,(r.us+r.al)/Math.max(r.rq,1e-9))-u);
+     return `<div class="sfshw" data-tip="${tipQ(`<b>${LINES[r.c].n}</b><br>You: ${fmtN(r.us)} a year, ${pct(r.us/Math.max(r.rq,1e-9))} of the requirement<br>Allies: ${fmtN(r.al)} a year, ${pct(r.al/Math.max(r.rq,1e-9))}<br>Requirement: ${fmtN(r.rq)} a year${r.raw>1.005?`<br>Together ${pct(r.raw)}: counted as 100%`:''}`)}"><div class="sfb">${u>0?`<i class="u" style="width:${(u*100).toFixed(1)}%"></i>`:''}${a>0?`<i class="a" style="width:${(a*100).toFixed(1)}%"></i>`:''}</div><span class="${r.raw>1.005?'okt':''}">${pct(r.sh)}</span></div>`};
+   const calc=`<div class="sfwrap"><table class="ctable sfcalc"><tr><th>Weapon line</th><th class="num">You</th><th class="num">Allies</th><th class="num"><span class="xph" data-tip="${tipQ(`What a war with ${RN} would need a year: US production goals from public plans, plus what allies are expected to build for the same fight. It rises as ${RN} out-builds its January 2027 level: ${pct(g0)} so far on average. Hover a figure for its source.`)}">Requirement</span></th><th class="sfshh">Share of the requirement</th><th class="num">Points</th></tr>
+     ${rows.map(r=>`<tr class="trc" data-a="why" data-k="line" data-c="${r.c}"><td><span class="linkn">${LINES[r.c].n}</span></td><td class="num">${fmtN(r.us)}</td><td class="num">${r.al>0?fmtN(r.al):'—'}</td><td class="num"><span class="xph" data-tip="${reqTip(r)}">${fmtN(r.rq)}</span></td><td>${shBar(r)}</td><td class="num"><b>${fmt(r.sh*cap,1)}</b><span class="mini"> of ${fmt(cap,1)}</span></td></tr>`).join('')}
+     <tr class="sftot"><td colspan="4">Sufficiency: the sum of the points</td><td class="num"><b>${pct(now)}</b></td><td class="num"><b>${fmt(now*100,1)}</b><span class="mini"> of 100</span></td></tr></table></div>
      <p class="mini sfnote">A year’s output, in each line’s own units. Click a line for what holds it back.</p>`;
-   const chart=hist.length>=3&&hist.at(-1)[0]-hist[0][0]>=12?MP.card('History','since January 2027 · solid: your game · dashed: the same game with no decisions',MP.chart(hist,{...(()=>{const vs=[...hist.map(x=>x[1]),...(bs?(S.base.pts||[]).filter(p=>p[0]<=S.w).map(p=>p[1]*100):[])];return {lo:Math.max(0,Math.floor((Math.min(...vs)-8)/5)*5),hi:Math.min(100,Math.ceil((Math.max(...vs)+8)/5)*5)}})(),f:x=>fmt(x,0)+'%',alt:bs?(S.base.pts||[]).filter(p=>p[0]<=S.w).map(p=>[p[0],p[1]*100]):null,altL:'doing nothing'})):'';
+   const chart=hist.length>=3&&hist.at(-1)[0]-hist[0][0]>=12?MP.card('History','since January 2027 · solid: your game · dashed: the same game with no decisions',MP.chart(hist,{...(()=>{const vs=[...hist.map(x=>x[1]),...(bs?(S.base.pts||[]).filter(p=>p[0]<=S.w).map(p=>p[1]*100):[])];return {lo:Math.max(0,Math.floor((Math.min(...vs)-8)/5)*5),hi:Math.min(100,Math.ceil((Math.max(...vs)+8)/5)*5)}})(),f:x=>fmt(x,0)+'%',alt:bs?(S.base.pts||[]).filter(p=>p[0]<=S.w).map(p=>[p[0],p[1]*100]):null,altL:'doing nothing',endL:x=>pct(x/100),tipF:(w,v,alt)=>`<b>${fmtDate(w)}</b><br>Your game: ${pct(v/100)}${alt!=null?`<br>Doing nothing: ${pct(alt/100)}`:''}`})):'';
    const moves=`<div class="mpdo"><b>Your output</b> rises as plants you start reach full rate, as shifts and upgrades lift existing lines, and as the inputs that hold lines back are fixed.</div>
      <div class="mpdo"><b>Allied output</b> rises with the co-production deals you sign.</div>
      <div class="mpdo"><b>The requirement</b> rose <b class="redt">${pct(cg)}</b> in the last year as ${RN} built more: a moving target.</div>
      <h5 class="mph5">Programs finished</h5>${fin.length?`<div class="mpled">${fin.slice(0,6).map(x=>`<div><span class="mpw">${fmtDate(x.w)}</span><b class="okt">✓</b><span>${x.nm}</span></div>`).join('')}${fin.length>6?`<div class="mini">+ ${fin.length-6} earlier</div>`:''}</div>`:'<p class="trnone">No program has finished since January 2027 yet.</p>'}`;
-   const where=`${mv.length?mv.map(x=>`<div class="mpdo"><b>${x.lab}:</b> ${x.t}${x.pt!=null?` <span class="okt">(${x.ptl?x.ptl+' ':''}+${fmt(x.pt,1)} pt)</span>`:''}</div>`).join(''):''}
-     <div class="mpdo"><span class="linkn" data-a="view" data-v="bn">Bottlenecks →</span> the inputs holding lines back · <span class="linkn" data-a="view" data-v="ndaa">NDAA →</span> plants and orders · <span class="linkn" data-a="view" data-v="allies">Allies →</span> co-production deals</div>
-     ${S.scen?`<div class="mpdo"><b>Your mandate</b> judges its own targets in January 2030 and 2035: <span class="linkn" data-a="sbrief">How to win →</span></div>`:''}<div class="mpdo"><span class="linkn" data-a="why" data-k="outlook">The 2035 outlook →</span></div>`;
-   return {t:'Sufficiency',body:`${head}${tiles}${MP.card('The Calculation','a year, lowest share first',calc)}${chart}<div class="trgrid">${MP.card('What Moves It','',moves)}${MP.card('Where the Points Are','suggested now',where)}</div>`}},
+   // the moves that raise it, largest gain first; a hedge protects the score rather than raising it, so it is listed apart
+   const gains=mv.filter(x=>x.pt!=null&&x.pt>0).sort((a,b)=>b.pt-a.pt),other=mv.filter(x=>!(x.pt!=null&&x.pt>0));
+   const where=`${gains.length?`<div class="sfmvs">${gains.map(x=>`<div class="sfmv"><span class="k">${x.lab}</span><span class="t">${x.t}</span><b class="okt">${x.ptl?`<em>${x.ptl}</em> `:''}+${fmt(x.pt,1)} pt</b></div>`).join('')}</div>`:'<p class="trnone">No single move adds a point right now.</p>'}
+     ${other.map(x=>`<div class="mpdo sfoth"><b>${x.lab}</b> · ${x.t} <span class="mini">(protects the score rather than raising it)</span></div>`).join('')}
+     <div class="mpdo sflook">Look further: <span class="linkn" data-a="view" data-v="bn">Bottlenecks</span>, the inputs holding lines back · <span class="linkn" data-a="view" data-v="ndaa">NDAA</span>, plants and orders · <span class="linkn" data-a="view" data-v="allies">Allies</span>, co-production deals · <span class="linkn" data-a="why" data-k="outlook">the 2035 outlook</span></div>`;
+   return {t:'Sufficiency',body:`${head}${tiles}${MP.card('The Calculation','<span class="sfk"><i class="u"></i>You</span><span class="sfk"><i class="a"></i>Allies</span> a year, lowest share first',calc)}${chart}<div class="trgrid">${MP.card('How to Raise It','the biggest gains on offer now',where)}${MP.card('What Moves It','',moves)}</div>`}},
  expo:()=>{const R=S._R||production(false),v=R.exposure,xs=S.order.map(c=>[c,R.out[c].expo||0]).sort((a,b)=>b[1]-a[1]),P=R.P,e0=S.rec0?.expo;
    const hist=(S.hist||[]).filter(h=>h.expo!=null&&h.w>=PLAY0&&h.w%4===0).map(h=>[h.w,h.expo*100]);hist.push([S.w,v*100]);
    const ya=hist.filter(x=>x[0]<=S.w-52).at(-1)?.[1]??null,cut=S.scen==='cutoff';
