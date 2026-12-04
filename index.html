@@ -2706,6 +2706,8 @@ const RULES=[
   eff:{chance:{lawsuit:.7},wait:{eis:.85}},up:['fewer winning lawsuits (×0.7)','Impact Statements shorter (×0.85)']},
  {id:'rFRA',dom:'permit',kind:'law',n:'NEPA deadlines and page limits (Fiscal Responsibility Act)',since:'Jun 2023',c:'ceqrescind',on0:1,
   eff:{},up:['Assessments ≤1 yr, Impact Statements ≤2 yr','built into the times above']},
+ {id:'rBAAJA',dom:'permit',kind:'law',n:'BAAJA: permitting deadlines, wetlands general permits, limits on lawsuits',since:'3 Dec 2026 · H.R. 2347 · for programs started from then on',c:'baajaLaw',on0:1,
+  eff:{},up:['permitting 40% faster: Assessments ≤1 yr, Impact Statements ≤2 yr','§404 general permits up to 2 acres','150 days to sue; remand, no vacatur'],dn:['programs already under way keep the old rules']},
  {id:'rESA',dom:'permit',kind:'exec',n:'Endangered Species Act: “harm” definition rescinded',since:'Jul 2026',c:'esaharm',pc:[8,15],
   eff:{chance:{esa:.6,lawsuit:1.05}},up:['habitat consultations less often (×0.6)'],dn:['under legal challenge']},
  {id:'rWOTUS',dom:'permit',kind:'proposed',n:'Narrow “waters of the United States” (Clean Water Act)',since:'proposed Nov 2025',c:'wotus',pc:[14,8],
@@ -2884,7 +2886,7 @@ function ruleRow(r){const on=r.kind==='foreign'?!S.truce:ruleOn(r.id),k=KIND[r.k
   return `<tr class="${on?'rlon':''}${proc?' rlpr':''}" id="rl-${r.id}" data-fk="rl:${r.id}"><td>${ctl}</td><td><b>${r.n}</b> [c:${r.c}]<div class="mini">${sub}${codL}</div></td><td>${r.dyn?(()=>{const d=r.dyn();return S.truce?fxChips([d[1]],[d[2],d[0]]):fxChips([],d)})():fxChips(r.up,r.dn)}</td></tr>${proc?ruleProcHTML(r):pick?rulePickHTML(r):''}`}
 // pending bills and emergency powers that belong to each domain
 const RLINKS={
- permit:[['baaja','The Senate’s permitting package: Clean Water Act and NEPA together. [c:baajaCwa,baajaNepa]'],['needAct','Exempt defense work from NEPA, the ESA and the Clean Water Act. [c:s2226]'],['nepaReform','House passed the SPEED Act 221–196 (Dec 2025); Senate deal Sep 2026, vote after the midterms. [c:speed]'],['judRev','Shorter window to sue; remand without vacatur.'],['ceDefense','Categorical exclusion for expansions inside existing plants.'],['dpaMin','Emergency track for critical-mineral mines.'],['cvPermit','Emergency NEPA/CAA/CWA arrangements.']],
+ permit:[['baaja','Law since 3 Dec 2026, for programs started after it: Clean Water Act and NEPA together. [c:baajaLaw,baajaCwa,baajaNepa]'],['needAct','Exempt defense work from NEPA, the ESA and the Clean Water Act. [c:s2226]'],['nepaReform','House passed the SPEED Act 221–196 (Dec 2025); its NEPA deadlines became law in BAAJA, Dec 2026. [c:speed,baajaLaw]'],['judRev','Shorter window to sue; remand without vacatur. Law in BAAJA, Dec 2026.'],['ceDefense','Categorical exclusion for expansions inside existing plants.'],['dpaMin','Emergency track for critical-mineral mines.'],['cvPermit','Emergency NEPA/CAA/CWA arrangements.']],
  qual:[['seekCommon','Common seekers and guidance: fewer variants, faster qualification.'],['qualReform','Accept test data from similar items: qualify a new line by comparison with one already qualified.'],['cvQual','Emergency qualification authority: accept allied qualifications now.']],
  acq:[['acq','Fixed-price and new-entrant pathway.'],['antitrust','Dual-source key subsystems.'],['multiyear','Extend multiyear orders to the whole munitions base.'],['acqWorkforce','More contracting officers.'],['r2rReform','Military right to repair and technical data. [c:r2rstrip]'],['cvQual','Accept allied qualification data now.']],
  source:[['energSrc','Second sources for sole-source energetics, ammonium perchlorate first.'],['cotsAlloc','Commercial parts and allocation orders for defense electronics.'],['jonesReform','Allied-built hulls and allied-operated yards.'],['byrnes','Ensuring Naval Readiness Act: allied yards build Navy ships when cheaper. [c:s406] The Senate’s FY27 NDAA markup would instead strip the presidential exception and cap foreign construction at two ships per class. [c:sasc27]'],['tariffExempt','Exempt allied metals from Section 232.'],['cvBuyAm','Buy American and specialty-metals waivers.'],['cvDfars','Suspend the 2027 DFARS magnet, tungsten and tantalum rules.'],['cvJones','Jones Act emergency waiver.']],
@@ -3118,8 +3120,8 @@ const OPSD=Object.fromEntries(OPS.map(x=>[x.id,x]));
 /* ---------- REFORMS (slow, permanent, can fail) ---------- */
 const REFORMS=[
  {id:'ceDefense',fac:['US'],n:'Defense Brownfield Categorical Exclusion',d:'Expansions inside existing defense-industrial fences skip the Environmental Assessment: permits there take 65% less time.',pc:20,wk:10,p:.8},
- {id:'nepaReform',fac:['US'],n:'SPEED Act (Permitting Overhaul)',d:'Passed the House 221–196 in Dec 2025. The Senate’s version, BAAJA (Sep 2026), adds Clean Water Act changes and is listed separately. Deadlines with real remedies. Permitting takes 40% less time; impact-statement fights are half as likely.',pc:55,wk:26,p:.4},
- {id:'baaja',fac:['US'],n:'Senate Permitting Package: Clean Water Act and NEPA (BAAJA, S. 5653)',d:'The Bipartisan American Affordability and Jobs Act, introduced 30 Sep 2026. Wetlands: Army Corps general permits cover projects filling up to 2 acres, up from half an acre, so most plants need no individual §404 permit; state water-quality certification capped at one year, and denials need clear and convincing evidence. Discharge permits last 10 years, not 5. Lawsuits: 150 days to sue over a §404 permit or a NEPA review, and courts remand instead of vacating. It carries the NEPA reforms too: passing it enacts the SPEED Act’s and NEPA Litigation Reform’s effects. States and environmental groups oppose the limits on state certification.',pc:60,wk:30,p:.35,
+ {id:'nepaReform',fac:['US'],n:'SPEED Act (Permitting Overhaul)',d:'Passed the House 221–196 in Dec 2025; its NEPA deadlines became law in BAAJA (3 Dec 2026), which reaches programs started after it. Deadlines with real remedies. Permitting takes 40% less time; impact-statement fights are half as likely.',pc:55,wk:26,p:.4},
+ {id:'baaja',fac:['US'],n:'Permitting Reform: Clean Water Act and NEPA (BAAJA)',d:'The Bipartisan American Affordability and Jobs Act, law since 3 Dec 2026 (H.R. 2347: Senate 62–33, House 249–176). It reaches only programs started after it: those already under way keep the old rules. NEPA: an Environmental Assessment within a year and an Environmental Impact Statement within two; ESA consultation cut from 90 days to 60. Wetlands: Army Corps general permits cover projects filling up to 2 acres, up from half an acre, so most plants need no individual §404 permit; state water-quality certification capped at one year, and denials need clear and convincing evidence. Discharge permits last 10 years, not 5. Lawsuits: 150 days to sue over a §404 permit or a NEPA review, and courts remand instead of vacating. It carries the NEPA reforms too: passing it enacts the SPEED Act’s and NEPA Litigation Reform’s effects. States and environmental groups oppose the limits on state certification. [c:baajaLaw]',pc:60,wk:30,p:.35,
   on:()=>{for(const r of ['nepaReform','judRev'])if(!passed(r)){S.reforms[r]='passed';refRescale(r);lawRec('Law',rname(RD[r])+' (in BAAJA)')}}},
  {id:'needAct',fac:['US'],n:'Necessary Environmental Exemptions for Defense Act',d:'Introduced by Sen. Cotton, 9 Jul 2025; in committee. The Defense Department and any component, contractor or designee are exempt from NEPA, the Endangered Species Act, the Marine Mammal Protection Act and the Clean Water Act for activities the President or the Secretary certifies are directly related to countering the threat of the Chinese Communist Party. That reaches the Department’s own facilities and the development, testing and production of technologies, systems and equipment related to an agreement, grant or contract with the Department: in the game, every plant you fund at home. No court may review a certification; it applies to projects already under way and ends pending lawsuits under those laws. No sunset and no report to Congress. The Clean Air Act, waste rules, grid hookups and state and local permits still apply. It goes in the NDAA, as the military’s readiness exemptions from the Endangered Species Act and the Marine Mammal Protection Act did in the FY2004 act; that year Congress refused the Clean Air Act and waste-law exemptions the Pentagon also asked for. Still a long shot: Congress has refused exemptions this broad for decades.',pc:70,wk:30,p:.12,
   on:()=>needEnact()},
@@ -3420,9 +3422,9 @@ EVENTS.push(
    return [{dflt:1,l:`Pay the overruns (${money(c)} for all ${n})`,$:c,fx:()=>{}},
     {l:'Descope every plant (each makes 80% of plan)',fx:()=>{for(const p of S.projects)if(STAGES[p.stage]==='build'&&!PD[p.def].ally)p.gm=(p.gm||1)*.8}},
     {l:'Wait for a reprogramming (every plant pauses about 20 weeks)',fx:()=>{for(const p of S.projects)if(STAGES[p.stage]==='build'&&!PD[p.def].ally&&!p.obs.some(i=>i.id==='costOverrun')){const od=OD.costOverrun,w=Math.round(20*waitMult(od,PD[p.def]));p.obs.push({id:'costOverrun',wait:w,total:w,label:'Waiting for a reprogramming'});pmark(p,{ob:'costOverrun'})}}}]}},
- {id:'vacatur',pre:"April 2020: a federal court in Montana vacated Nationwide Permit 12.[c:nwp12]",p:.0025,once:false,cond:()=>S.projects.some(p=>STAGES[p.stage]==='permit'),ic:'⚖',t:{US:'Court vacates a nationwide permit'},
-  body:{US:"A federal court vacates a general permit that industrial projects relied on — as a court did to a nationwide pipeline-crossing permit in 2020. Every project still in permitting must re-apply individually."},
-  fx:()=>{spawnWhere(p=>STAGES[p.stage]==='permit','reapply');if(carveOn('cvPermit')&&rand('r17')<.5)endCarve('cvPermit','struck down');},o:[{l:'Re-file everything.'}]},
+ {id:'vacatur',pre:"April 2020: a federal court in Montana vacated Nationwide Permit 12.[c:nwp12]",p:.0025,once:false,cond:()=>S.projects.some(p=>STAGES[p.stage]==='permit'&&vacOk(p)),ic:'⚖',t:{US:'Court vacates a nationwide permit'},
+  body:()=>`A federal court vacates a general permit that industrial projects relied on, as a court did to a nationwide pipeline-crossing permit in 2020. Every project still in permitting must re-apply individually.${S?.reforms?.baaja==='passed'?' Programs started under BAAJA are spared: the law has courts send their permits back to the agency instead of vacating them.':''}`,
+  fx:()=>{spawnWhere(p=>STAGES[p.stage]==='permit'&&vacOk(p),'reapply');if(carveOn('cvPermit')&&rand('r17')<.5)endCarve('cvPermit','struck down');},o:[{l:'Re-file everything.'}]},
 
  {id:'shutdown',pre:"October–November 2025: a 43-day shutdown, the longest on record.[c:shut25]",manual:true,fac:['US'],once:false,ic:'🚧',t:'Government shutdown',
   fx:()=>{S._sd=3+Math.floor(rand('r18')*5);gmod(0,S._sd,'Government shutdown',['approp','contract','qual'],'FISCAL')},
@@ -3448,7 +3450,19 @@ let S=null,uidN=1;
 const F=()=>FACTIONS[S.fac];
 const V=x=>typeof x==='function'?x():(x&&typeof x==='object'&&!Array.isArray(x)&&'US' in x)?x.US:x;
 const facOk=o=>!o.fac||o.fac.includes(S.fac);
-const passed=id=>S.reforms[id]==='passed';
+// BAAJA, signed 3 Dec 2026, is law when you take office, but only for programs started after it: those already under way
+// (every inherited program) keep the old permitting rules. GFP is the program being evaluated, when there is one.
+const BAAJA_W=weekOf(2026,11,3),BAAJA_SET=new Set(['baaja','nepaReform','judRev']);let GFP=null;
+const gfOld=p=>!!p&&!PD[p.def]?.ally&&(p.inh||(p.started??0)<BAAJA_W);
+const passed=id=>S.reforms[id]==='passed'&&!(GFP&&BAAJA_SET.has(id)&&gfOld(GFP));
+// BAAJA: courts remand §404 permits instead of vacating them, so only programs that predate it can lose one
+const vacOk=p=>S.reforms.baaja!=='passed'||gfOld(p);
+const gfFor=(p,fn)=>{const g=GFP;GFP=p;try{return fn()}finally{GFP=g}};
+function baajaEnact(){if(S.fac!=='US'||S.reforms.baaja==='passed')return;
+  // no rescaling: every program under way on 3 Dec 2026 is grandfathered
+  for(const r of ['baaja','nepaReform','judRev'])S.reforms[r]='passed';
+  const n=S.projects.filter(p=>gfOld(p)).length;
+  log(`⚖ BAAJA signed into law (3 Dec 2026): NEPA deadlines, wetlands general permits up to 2 acres, 10-year discharge permits and 150 days to sue, for programs started from now on.${n?` The ${n} program${n>1?'s':''} already under way keep the old rules.`:''}`,'ev')}
 const carveOn=id=>(S.carve[id]?.left||0)>0;
 const active=id=>passed(id)||carveOn(id);
 const money=x=>{const a=Math.abs(x);return F().cur+(a<5e-4?'0':(a<10&&Math.abs(a-Math.round(a))<.005?fmt(Math.round(x),0):fmt(x,a<10?2:1))+'B')};
@@ -3750,7 +3764,8 @@ function impSummary(def,wOn){if(S.histMode||!S.lab||!def||def.kind==='test'||def
   const gap=!h1?'Not enough on its own to close the gap by 2035.':h1<=S.w?'The gap is already closed.':!h0?`Closes the gap in <b>${Y(h1)}</b>; without it, not by 2035.`:h1<h0-26?`Closes the gap in <b>${Y(h1)}</b> instead of ${Y(h0)}.`:`The gap still closes in ${Y(h0)}.`;
   return {html:`<span class="okt">${LINES[best.c].n} +${fmtN(best.d)}/yr by ${refY}.</span> ${gap}`}}
 const RISK_K={test:{layer:'QUAL',flag:'test',n:'qualification'},power:{layer:'GRID',flag:'power',n:'power and grid'}};
-function expDelay(p,layer,from){const def=PD[p.def];let e=0;
+function expDelay(p,layer,from){return gfFor(p,()=>expDelay0(p,layer,from))}
+function expDelay0(p,layer,from){const def=PD[p.def];let e=0;
   for(const o of OBSTACLES){if(o.layer!==layer||!o.stage||!facOk(o))continue;const si=STAGES.indexOf(o.stage);if(si<from||!p.dur[si])continue;
     const c=obsChance(o,def);if(c<=0)continue;const k=defOpt(o),opt=k>=0?o.o[k]:o.o.find(x=>x.wait);e+=c*Math.round((opt?.wait||0)*waitMult(o,def))}
   return e}
@@ -4861,7 +4876,7 @@ function carveOnRowHTML(C){const k=S.carve[C.id];return `<tr class="rlon"><td><s
 function polDomHTML(D){const ids=domIds(D.id),rs=RULES.filter(r=>r.dom===D.id);
   const lost=(D.layers||[]).reduce((a,l)=>a+(S.ledger[l]?.wk||0),0),stalled=S.projects.filter(p=>p.obs.length&&(D.layers||[]).includes(OD[p.obs[0].id]?.layer));
   // in force: laws and court rulings, executive actions, enacted reforms, emergency powers running
-  const inF=[...rs.filter(r=>!isExec(r)).map(ruleRow),...rs.filter(r=>isExec(r)&&ruleOn(r.id)).map(ruleRow),...ids.filter(x=>RD[x]&&(passed(x)||enacted(x))).map(x=>lawRowHTML(RD[x])),...ids.filter(x=>CD[x]&&carveOn(x)).map(x=>carveOnRowHTML(CD[x]))];
+  const inF=[...rs.filter(r=>!isExec(r)).map(ruleRow),...rs.filter(r=>isExec(r)&&ruleOn(r.id)).map(ruleRow),...ids.filter(x=>RD[x]&&(passed(x)||enacted(x))&&!BAAJA_SET.has(x)).map(x=>lawRowHTML(RD[x])),...ids.filter(x=>CD[x]&&carveOn(x)).map(x=>carveOnRowHTML(CD[x]))];
   // what you can do
   const exA=rs.filter(r=>isExec(r)&&!ruleOn(r.id)),refs=ids.filter(x=>RD[x]&&!passed(x)&&vehOf(RD[x])!=='ndaa').map(x=>RD[x]),nds=ids.filter(x=>RD[x]&&!passed(x)&&vehOf(RD[x])==='ndaa').map(x=>RD[x]),cvs=ids.filter(x=>CD[x]&&!carveOn(x)).map(x=>CD[x]);
   const nCan=exA.length+refs.length+cvs.length,nIn=inF.length;
@@ -5150,7 +5165,7 @@ function enterStage(p){
   p.prog=0;p.sched=[];
   if(STAGES[p.stage]==='qual'&&!S.histMode&&!p.qAdj){const def0=PD[p.def],m=qualJointM(def0),ov=qualOverlap(def0,p.dur);p.qAdj=1;const q0=typeof p.qPlan==='object'?p.qPlan:{m:1,o:false},mm=m/q0.m,oo=q0.o?0:ov;if(mm<1||oo){const q0=p.dur[4];p.dur[4]=Math.max(1,Math.round(p.dur[4]*Math.min(1,mm))-oo);if(q0>p.dur[4])(p.rw=p.rw||{})['x:qual']=(p.rw['x:qual']||0)+q0-p.dur[4];pmark(p,{note:'qualification shortened by policy'})}}
   const st=STAGES[p.stage],D=p.dur[p.stage],def=PD[p.def];
-  if(!S.histMode)for(const o of OBSTACLES){if(o.stage!==st)continue;let c=obsChance(o,def);if(p.inh)c*=.6;if(p.lm?.[o.layer]!=null)c*=p.lm[o.layer];if(o.mods)cvObs(o,def,c);if(c>0&&rand('r38')<c)p.sched.push({id:o.id,at:Math.floor(rand('r39')*D)})}
+  if(!S.histMode)for(const o of OBSTACLES){if(o.stage!==st)continue;let c=gfFor(p,()=>obsChance(o,def));if(p.inh)c*=.6;if(p.lm?.[o.layer]!=null)c*=p.lm[o.layer];if(o.mods)cvObs(o,def,c);if(c>0&&rand('r38')<c)p.sched.push({id:o.id,at:Math.floor(rand('r39')*D)})}
   p.sched.sort((a,b)=>a.at-b.at);
 }
 function notify(html,cls,act){if(S.autoPause&&!S.sim)S.speed=0} // decisions show in the decisions bar, not as toasts
@@ -5533,7 +5548,7 @@ function chooseOpt(uid,k){
   if(eff.gain)p.gm*=eff.gain;if(eff.adv)p.adv=Math.min(1,p.adv+eff.adv);
   log(`${S._auto?'⏱ No decision in time. ':''}${projName(p)}: ${V(od.n)} → ${V(opt.l)}${prob<1?(ok?' ✔':' ✘ failed'):''}`,ok?'':'bad');if(prob<1)rollRec(projName(p),`${V(od.n)} → ${V(opt.l)}`,prob,ok,failWhat(opt.fail,od,PD[p.def]));
   if(eff.spawn){p.obs.shift();pmark(p,{clr:inst.id,how:V(opt.l)});spawnObs(p,V(eff.spawn),true);return}
-  const w=Math.round((eff.wait||0)*waitMult(od,PD[p.def]));if(w>0&&od.layer==='QUAL'&&carveOn('cvQual')&&S.cvT?.cvQual)S.cvT.cvQual.wk+=w/.6-w;
+  const w=Math.round((eff.wait||0)*gfFor(p,()=>waitMult(od,PD[p.def])));if(w>0&&od.layer==='QUAL'&&carveOn('cvQual')&&S.cvT?.cvQual)S.cvT.cvQual.wk+=w/.6-w;
   if(w>0){inst.wait=w;inst.total=w;inst.label=V(opt.l)+(prob<1&&!ok?' (failed — fallback)':'');inst.after=eff.cancel?'cancel':null}
   else if(eff.cancel)cancelProject(p,'mothballed');else{p.obs.shift();pmark(p,{clr:inst.id,how:V(opt.l)})}
 }
@@ -5794,7 +5809,7 @@ function homeTick(lastOut){
 function tick(){if(mOn()){if(S._mcp)mattr(S._mcp,S._mcause);S._mcause=null}const _ma=mOn()?msnap():null;S._sflow=0;S._pcInc=0;tick0();if(_ma){mattr(_ma,null,{pc:S._pcInc||0,strain:S._sflow||0});mhist();S._mcp=msnap()}}
 function tick0(){
   if(S.over)return;
-  pcPre();S.w++;
+  pcPre();S.w++;if(S.w>=BAAJA_W&&S.reforms.baaja!=='passed'&&S.fac==='US')baajaEnact();
   if(S.fac==='US'&&S.histMode&&fyStart()){S.apr=S.apr||{};(S.apr[FYOF(S.w)]=S.apr[FYOF(S.w)]||{}).paid=1;const fb=F().fyBudget;gainB(fb,'Annual appropriations');S.repro=0;S.nsr=0;log(`FY${FYOF(S.w)%100} ${S.histMode?'industrial-base funding':billN()+' enacted: your industrial-base budget'}: +${money(fb)}.`,'good');
    if(!S.histMode&&FYOF(S.w)===IB_RECON_END+1)log(S.reforms?.ibfPerm==='passed'?`Reconciliation money ran out after FY${IB_RECON_END%100}; the permanent Industrial Base Fund keeps your budget at ${money(fb)}.`:`<b>Reconciliation money ran out after FY${IB_RECON_END%100}.</b> Your industrial-base budget falls by ${money(IB_RECON)} a year, to ${money(fb)}. A permanent Industrial Base Fund in the NDAA would restore it.`,S.reforms?.ibfPerm==='passed'?'good':'bad');if(!S.histMode)S._yrDue=1}
   if(S.cr>0&&--S.cr===0)log(S.crFull?'The full-year continuing resolution ends with the fiscal year.':'The continuing resolution ends: the full-year appropriations act passes, and new starts may proceed.','good');
@@ -6317,7 +6332,7 @@ function progHTML(uid){
   const lost=Object.entries(p.lost||{}).filter(x=>x[1]>.5).sort((a,b)=>b[1]-a[1]),lostT=lost.reduce((a,x)=>a+x[1],0);
   const planDone=p.dur.slice(0,live?p.stage:STAGES.length).reduce((a,b)=>a+b,0)+(live?p.prog:0),behind=live?Math.max(0,behindOf(p)):Math.max(0,(p.w??S.w)-(p.started??0)-planDone);
   const back='';
-  let h=`${crumb()}<div class="dhead"><span class="dic dvic">${vic(def.ally?'allies':'fac',30)}</span><div><h3>${nm}</h3><div class="sub2">${def.ally?'Allied deal for':needsContract(def)?'New plant for':'Upgrade for'} ${tgt} · ${p.inh?'started before you took office':'ordered '+fmtDate(p.started)}${p.ct?` · ${BUILDERS[p.ct.b].ic} ${BUILDERS[p.ct.b].n} · ${CONTRACTS[p.ct.k].ic} ${CONTRACTS[p.ct.k].n}`:''}</div></div><span class="dsp"></span>${back}</div>
+  let h=`${crumb()}<div class="dhead"><span class="dic dvic">${vic(def.ally?'allies':'fac',30)}</span><div><h3>${nm}</h3><div class="sub2">${def.ally?'Allied deal for':needsContract(def)?'New plant for':'Upgrade for'} ${tgt} · ${p.inh?'started before you took office':'ordered '+fmtDate(p.started)}${gfOld(p)&&S.reforms.baaja==='passed'&&live&&p.stage<=STAGES.indexOf('permit')?` · <span class="xph" data-tip="${tipQ('<b>Grandfathered: the old permitting rules</b><br>This program was under way before BAAJA was signed on 3 Dec 2026, so it keeps the rules it started under: no BAAJA deadlines on its reviews, individual wetlands permits, and lawsuits that can still stop it. Programs you start get BAAJA’s faster permitting.')}">pre-BAAJA rules</span>`:''}${p.ct?` · ${BUILDERS[p.ct.b].ic} ${BUILDERS[p.ct.b].n} · ${CONTRACTS[p.ct.k].ic} ${CONTRACTS[p.ct.k].n}`:''}</div></div><span class="dsp"></span>${back}</div>
    <div class="pstat ${stC}">${stT}${behind>2&&!p.inh?` <span class="mini">· ${Math.round(behind)} weeks behind plan</span>`:''}${live&&STAGE_WHY[STAGES[Math.min(p.stage,5)]]?`<div class="pwhy">${STAGE_WHY[STAGES[Math.min(p.stage,5)]]}</div>`:''}</div>
    <div class="dsec"><h4>Progress</h4>${progStages(p,live)}</div>
    <!--WILL-->
@@ -7210,6 +7225,8 @@ const CITES=[
  {id:'eo14372',g:'US rulebook',t:'Executive Order 14372, Prioritizing the Warfighter in Defense Contracting',pub:'Federal Register',d:'Jan 2026',url:'https://www.govinfo.gov/content/pkg/FR-2026-01-13/html/2026-00554.htm',use:'Bars buybacks and dividends at underperforming defense contractors in new and renewed contracts, and ties incentive pay to delivery.'},
 {id:'dibcomp22',g:'US rulebook',t:'State of Competition within the Defense Industrial Base',pub:'Department of Defense',d:'Feb 2022',url:'https://media.defense.gov/2022/Feb/15/2002939087/-1/-1/1/STATE-OF-COM-PETITION-WITHIN-THE-DEFENSE-INDUSTRIAL-BASE.PDF',use:'Aerospace and defense primes fell from 51 to 5; about 90% of missiles come from three sources. Sets the starting leverage.'},
 {id:'r2rstrip',g:'US rulebook',t:'Right-to-repair reforms mostly stripped from final FY26 NDAA',pub:'Defense Daily',d:'Dec 2025',url:'https://www.defensedaily.com/right-to-repair-reforms-mostly-stripped-from-final-fy-26-ndaa/congress/',use:'Both chambers passed military right-to-repair provisions; conference removed them after industry lobbying.'},
+{id:'baajaLaw',g:'US rulebook',t:'BAAJA Blast: Massive Permitting Reform Bill Becomes Law',pub:'Troutman Pepper Locke',d:'Dec 2026',url:'https://www.troutman.com/insights/baaja-blast-massive-permitting-reform-bill-becomes-law/',use:'H.R. 2347, signed 3 Dec 2026: NEPA deadlines (1 year for an EA, 2 for an EIS), 150 days to sue with remand and no vacatur or injunction, §401 certification up to a year, §404 general permits for under 2 acres, ESA consultation 60 days.'},
+{id:'baajaClf',g:'US rulebook',t:'BAAJA Bill Signed Into Law: What It Does and Why It Matters',pub:'Conservation Law Foundation',d:'Dec 2026',url:'https://www.clf.org/blog/baaja-bill-explainer/',use:'Senate 62–33 (19 Nov 2026), House 249–176 (1 Dec 2026), signed 3 Dec 2026; some water permits last up to 10 years instead of 5; the opposition’s case.'},
 {id:'baajaCwa',g:'US rulebook',t:'Bipartisan American Affordability and Jobs Act (BAAJA) of 2026: Analysis of Clean Water Act Provisions (R49492)',pub:'Congressional Research Service',d:'Oct 2026',url:'https://www.everycrsreport.com/reports/R49492.html',use:'BAAJA’s Clean Water Act title: §401 certification capped at one year with a clear-and-convincing standard; general §404 permits for up to 2 acres; NPDES and general permit terms from 5 to 10 years; 150 days to sue over §404 permits, with remand instead of vacatur.'},
 {id:'baajaNepa',g:'US rulebook',t:'BAAJA of 2026: Analysis of Division A, Title I, Including NEPA Provisions (R49510)',pub:'Congressional Research Service',d:'Nov 2026',url:'https://www.everycrsreport.com/files/2026-11-06_R49510_b559f79c9bbc7bc0070642c04bd7a99b70d3e75d.html',use:'BAAJA’s NEPA title: more exclusions from “major federal action”, a 150-day limit to sue, and a general bar on vacatur and injunctions.'},
 {id:'s2226',g:'US rulebook',t:'Necessary Environmental Exemptions for Defense Act, bill text (119th Congress)',pub:'Congress.gov',d:'Jul 2025',url:'https://www.congress.gov/119/bills/s2226/BILLS-119s2226is.htm',use:'Exempts DoD and its contractors from NEPA, the ESA, the MMPA and the CWA for activities certified as countering the Chinese Communist Party; bars judicial review; applies to ongoing activities.'},
@@ -7761,9 +7778,9 @@ document.addEventListener('mouseover',e=>{if(!S)return;const el=e.target.closest
 // reforms and carve-outs that make this obstacle rarer or shorter, linked to the agenda
 function remedies(od){
   const ks=[...new Set([...Object.keys(od.mods||{}),...Object.keys(od.wm||{}),...(od.layer==='QUAL'?['cvQual']:[])])];
-  const h=ks.map(k=>{const R=RD[k],C=CD[k],X=R||C;if(!X||!facOk(X))return '';const on=active(k);
+  const h=ks.map(k=>{const R=RD[k],C=CD[k],X=R||C;if(!X||!facOk(X))return '';const on=active(k),gf=!on&&BAAJA_SET.has(k)&&S.reforms[k]==='passed';
     const m=od.mods?.[k],w=od.wm?.[k]??(k==='cvQual'?.6:null),eff=[m!=null?(m<1?`happens ${Math.round((1-m)*100)}% less often`:`odds ×${m}`):'',w!=null?(w<1?`waits ${Math.round((1-w)*100)}% shorter`:`waits ×${w}`):''].filter(Boolean).join(', ');
-    return `<button class="ob-rm ${on?'on':''}" ${on?'':`data-a="remedy" data-r="${k}"`}><b>${on?'✓ ':''}${R?rname(R):cname(C)}</b><span>${R?'Reform':'Emergency power'}${on?' · in force':''}${eff?' · '+eff:''}</span></button>`}).join('');
+    return `<button class="ob-rm ${on||gf?'on':''}" ${on||gf?'':`data-a="remedy" data-r="${k}"`}><b>${on?'✓ ':''}${R?rname(R):cname(C)}</b><span>${R?'Reform':'Emergency power'}${on?' · in force':gf?' · law since Dec 2026, but this program started before it':''}${eff?' · '+eff:''}</span></button>`}).join('');
   return h?`<div class="ob-fx"><div class="ob-fxh">Make it rarer or shorter next time</div><div class="ob-fxs">${h}</div></div>`:''}
 // node and line names in the timeline become links
 const LINKN=[...NODES.map(n=>[n.n,n.id]),...Object.entries(LINES).map(([k,L])=>[L.n,'L:'+k])].filter(x=>x[0].length>3).sort((a,b)=>b[0].length-a[0].length);
@@ -9145,7 +9162,7 @@ function projRow(d,P){
 let CF_RUN=false,CFQ=null;
 const actRec=(t,o)=>{if(S&&!S.sim&&!S.histMode&&!S.replay&&!CF_RUN&&S.w>=PLAY0)(S.acts=S.acts||[]).push({w:S.w,t,...o})};
 const CF_PK=[
- {k:'permit',n:'Permitting',ic:'📋',d:'Brownfield exclusion, the SPEED Act, litigation reform, FAST-41, Clean Air and Clean Water rules, endangered-species rule',ids:['ceDefense','nepaReform','judRev','rFAST','rNSR','rWOTUS','rESA','rCEQ']},
+ {k:'permit',n:'Permitting',ic:'📋',d:'Brownfield exclusion, FAST-41, Clean Air and Clean Water rules, endangered-species rule (BAAJA is already law)',ids:['ceDefense','rFAST','rNSR','rWOTUS','rESA','rCEQ']},
  {k:'acq',n:'Acquisition & contracting',ic:'🖋',d:'Fixed-price and new-entrant pathway, multiyear orders, acquisition workforce, new starts under CRs, FAR overhaul, portfolio executives',ids:['acq','multiyear','acqWorkforce','crAnomaly','antitrust','r2rReform','rRFO','rWAS','rEO14372']},
  {k:'qual',n:'Qualification & testing',ic:'🧪',d:'Joint qualification, supplier test data, qualifying from pilot lots',ids:['qualReform','rJETO','rQData','rConcQual']},
  {k:'supply',n:'Supply chains & minerals',ic:'⛓',d:'DPA minerals emergency and funding, a permanent industrial base fund, price floors, second sources, common seekers, commercial parts, strategic capital, minerals partnership',ids:['dpaMin','ibfPerm','dpaFund','pricefloor','energSrc','seekCommon','cotsAlloc','rOSC','rMSP']},
@@ -9609,7 +9626,7 @@ function renderModal(){
   } else if(S.modal==='scenEnd'&&S.scenRes){
     html=scenEndHTML();
   } else if(S.modal==='prog'&&S.selP){
-    html=progHTML(S.selP);
+    html=gfFor(progRec(S.selP)?.p||null,()=>progHTML(S.selP));
   } else if(S.modal==='contract'&&S.ct){
     html=contractHTML();
   } else if(S.modal==='node'&&S.sel){
