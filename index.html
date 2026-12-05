@@ -2095,6 +2095,7 @@ details.dtl>summary{cursor:pointer;color:#8a6a2a;font:600 12px "Segoe UI",system
 .myreq{color:#8a5a10;font-weight:600}
 .crdg{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:8px}.crdg .crdt td{padding:5px 8px!important}.crdcut{margin:4px 0 0}.crdrec{margin-top:8px}.crdrec>div{margin-top:2px}.crdlink{margin-top:8px}
 @media (max-width:760px){.crdg{grid-template-columns:1fr}}
+#mkin{scroll-margin-top:96px}.mkjump{display:block;margin-top:4px}
 </style>
 </head>
 <body>
@@ -4981,7 +4982,7 @@ function polBody(){if(S.fac!=='US')return agendaHTML();
       inF=rs.filter(r=>!isExec(r)||ruleOn(r.id)).length+ids.filter(x=>(RD[x]&&(passed(x)||enacted(x)))||(CD[x]&&carveOn(x))).length,st=S.projects.filter(p=>p.obs.length&&(D.layers||[]).includes(OD[p.obs[0].id]?.layer)).length;
       return `<button class="ptab ${D.id===a?'on':''}" role="tab" aria-selected="${D.id===a}" data-a="parea" data-d="${D.id}"><span class="ptn">${ttl(D.n)}</span><span class="ptc">${can} new measure${can===1?'':'s'} · ${inF} in force${adj?` (${adj} adjustable)`:''}${st?` · <b class="redt">${st} stalled</b>`:''}</span></button>`}).join('')}</div>${polDomHTML(all.find(D=>D.id===a))}`})()}`}
 // which area the page shows: one you are being taken to, else your choice, else the one stalling programs or costing most weeks
-function ndTabFor(){const j=S._jump||'',t=S._scrollTo||'';if(j&&RD[j])return 'ref';if(/^#bl-/.test(t))return 'plant';if(/^#nds|^#ord/.test(t))return 'ord';if(/^#cod/.test(t))return 'ref';if(/^#cred|^#supp|^#reqall/.test(t))return 'cong';return null}
+function ndTabFor(){const j=S._jump||'',t=S._scrollTo||'';if(j&&RD[j])return 'ref';if(/^#bl-/.test(t))return 'plant';if(/^#nds|^#ord/.test(t))return 'ord';if(/^#cod/.test(t))return 'ref';if(/^#cred|^#supp|^#reqall|^#mkin/.test(t))return 'cong';return null}
 // everything in this year's request, of every kind, in one list: what Congress would pay, the PC committed, and the tab where it is worked
 function reqAll(){const r=[],ld=id=>ALLY_DEALS.find(D=>D.id===id);
   for(const p of pkgItems())r.push({k:'Plant',n:projName(p),m:p.req,pc:p.pc||0,tab:'plant',risk:cutP(p),u:p.uid});
@@ -5067,7 +5068,7 @@ function alReqSec(){if(S.fac!=='US')return '';const left0=pkgRoom()-pkgPlan().fi
 // the committee markup, or the conference once it has met, shown in the page between the markup and the vote
 function mkInPage(fy){const M=mkOf(fy);if(!M.s)return '';const V=billW();if(S.w>V||FYOF(V)!==fy)return '';const ch=M.c?'c':'s';
   const x=mkHTML({fy,ch,V}),i=x.indexOf('<div class="bd">'),j=x.lastIndexOf('</div><div class="ft trft">');if(i<0||j<i)return '';
-  return `<div class="dsec mkin"><h4>${ch==='c'?'The Conference':'The Committee Markup'}</h4><div class="mkp mkp2 mkinb">${x.slice(i+16,j)}</div></div>`}
+  return `<div class="dsec mkin" id="mkin"><h4>${ch==='c'?'The Conference':'The Committee Markup'}</h4><div class="mkp mkp2 mkinb">${x.slice(i+16,j)}</div></div>`}
 function mkHTML(q){const fy=q.fy,M=mkOf(fy),V=q.V??M.c?.V??billW(),D=mkDates(V),ch=q.ch;
   const pill=v=>v==='keep'?'<span class="mkpl k">Kept</span>':v==='fence'?'<span class="mkpl f">Kept, funds fenced</span>':v==='cut'?'<span class="mkpl c">Cut</span>':'<span class="mkpl n">Not in its bill</span>';
   const apA=apOf(fy),steps=[['m','Committee markup',fmtDate(D.s)],['c','Conference',fmtDate(D.c)],['v','The vote',fmtDate(D.v)],['a','Appropriations',apA?.w!=null?(apA.done?'':'~')+fmtDate(apA.w):'from 1 Oct '+(fy-1)]],cur=ch==='c'?1:ch==='v'?2:0;
@@ -5165,9 +5166,10 @@ function congOutlook(B){const fy=B.fy,m=moodOf(fy),mi=S.moods?.[fy]?.i??1,pl=pkg
   const sum=x=>{if(!x)return '';const v=Object.values(x.marks||x.res||{}),c=v.filter(y=>y==='cut').length;return `${v.length-c} kept · ${c} cut · ${(x.adds||[]).length} added`};
   const mkSum=()=>{const ks=Object.keys(M.s?.marks||{}),cb=ks.map(k=>mkComb(M,k));return `${cb.filter(x=>x==='keep'||x==='fence').length} kept · ${cb.filter(x=>x==='risk').length} at risk · ${cb.filter(x=>x==='cut').length} cut`},apA=apOf(fy);
   const steps=[['Committee markup',fmtDate(Dd.s),M.s?mkSum():null,'the request locks'],['Conference',fmtDate(Dd.c),M.c?sum(M.c):null,'the bill settled'],['The vote',fmtDate(Dd.v),null,'the NDAA becomes law'],['Appropriations',apA?.w!=null?(apA.done?'':'~')+fmtDate(apA.w):`from 1 Oct ${fy-1}`,apA?.done?(apA.full?'a full-year continuing resolution':'passed'):null,'pays for what is authorized']];
-  const cyc=`<div class="mkcyc">${steps.map(([n,w,x,d])=>`<div class="mkst ${x?'done':''}"><b>${n}</b><span>${w}</span><em>${x||d}</em></div>`).join('')}</div>`;
+  const mkIn=mkInPage(fy),mkCh=M.c?1:0;
+  const cyc=`<div class="mkcyc">${steps.map(([n,w,x,d],i)=>`<div class="mkst ${x?'done':''}"><b>${n}</b><span>${w}</span><em>${x||d}</em>${mkIn&&x&&i===mkCh?'<span class="linkn mini mkjump" data-a="brgo" data-v="ndaa" data-t="cong" data-s="#mkin">The full results below ↓</span>':''}</div>`).join('')}</div>`;
   const lock=S.w<Dd.s?`<span class="okt">Open:</span> add to the request until the committee markup, ${fmtDate(Dd.s)}.`:S.w<Dd.c?'<span class="amb">Marked up:</span> new items can only be added in conference, with poor odds.':'<span class="redt">Settled:</span> new items wait for next year’s bill.';
-  return `<div class="dsec"><h4>This year’s bill, step by step</h4>${cyc}<p class="mklock">${lock}</p></div>${mkInPage(fy)}<div class="dsec"><h4>How this year’s bill will go</h4><div class="ndpol">${vote}${app}${out}${own}</div></div>`}
+  return `<div class="dsec"><h4>This year’s bill, step by step</h4>${cyc}<p class="mklock">${lock}</p></div>${mkIn}<div class="dsec"><h4>How this year’s bill will go</h4><div class="ndpol">${vote}${app}${out}${own}</div></div>`}
 // an item's marks so far, for the request tables
 function mkTag(k){const V=billW(),fy=FYOF(V),M=S.mk?.[fy];if(!M||!(M.h||M.s))return '';const L={keep:'kept',fence:'kept, fenced',cut:'cut',risk:'at risk'};
   if(M.c){const r=M.c.res[k];return r?`<div class="mini mktag">Conference: <b class="${r==='cut'?'redt':'okt'}">${L[r]}</b></div>`:'<div class="mini mktag amb">After conference: goes to next year’s bill</div>'}
@@ -10080,7 +10082,7 @@ if(S.modal==='prog'&&S.progBack){S.modal=S.progBack.m;S.sel=S.progBack.sel||S.se
     case 'myadd':myAdd(b.dataset.c);S._vdirty=true;break;
     case 'mydrop':myDrop(b.dataset.c);S._vdirty=true;break;
     case 'share':shareCopy();return;
-    case 'mkndaa':S.queue.shift();S.modal=null;S.view='ndaa';S.ndTab='cong';S._vdirty=true;break;
+    case 'mkndaa':S.queue.shift();S.modal=null;S.view='ndaa';S.ndTab='cong';S._scrollTo='#mkin';S._vdirty=true;break;
     case 'ruguard':ruGuard();S._vdirty=true;break;
     case 'yrrec':S.modal=null;S.view='rec';break;
     case 'xpi':{const k=b.dataset.k;if(XP_OPEN.has(k))XP_OPEN.delete(k);else XP_OPEN.add(k);const el=b.nextElementSibling;if(el&&el.classList.contains('xp')){el.classList.toggle('xpshow');b.textContent=el.classList.contains('xpshow')?'Hide details':'Details'}return}
