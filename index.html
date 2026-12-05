@@ -2143,6 +2143,10 @@ details.dtl>summary{cursor:pointer;color:#8a6a2a;font:600 12px "Segoe UI",system
 #view .mkinb tr.mkno td:first-child b{color:#7a2a20}
 #view .mkinb .mk-k{font:700 12.5px var(--f-body)!important;letter-spacing:.02em!important}
 @media(max-width:760px){#view .mkinb .mkt{display:block!important;overflow:visible!important}#view .mkinb .mkt tbody{display:block}#view .mkinb .mkt tr:first-child{display:none}#view .mkinb .mkt tr{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding:9px 0;border-bottom:1px dotted #d6c79f}#view .mkinb .mkt td{display:block;padding:0!important;border:0!important}#view .mkinb .mkt td:first-child{flex:1 1 100%}#view .mkinb .mkt td.num{color:#6b5a35;margin-right:4px}#view .mkinb .mkt td.mkact{flex:1 1 100%;text-align:left!important;white-space:normal!important}#view .mkinb .mkt td.mkact:empty{display:none}#view .mkinb .mkt td.mkact .btn{margin:4px 6px 0 0}#view .mkinb .mkv tr td{width:auto!important}#view .mkinb .mkv td:nth-child(2){flex:1 1 100%}}
+.pcard .ph>:first-child{min-width:0;overflow-wrap:anywhere}
+@media (max-width:760px){.sbm-now-l em{display:none}}
+@media (max-width:760px){.dks{grid-template-columns:1fr}.dks span{white-space:normal}}
+@media (max-width:760px){.sbm-l{font-size:11px}}
 </style>
 </head>
 <body>
@@ -6018,7 +6022,7 @@ function turnHTML(){const r=S.trnRep;if(!r)return '';const {a,b}=r,w0=a.w,inW=w=
   if(FYOF(n1)===IB_RECON_END+1&&FYOF(n0)<=IB_RECON_END)ahead.push('💵 Reconciliation money ends with this fiscal year.');
   {const cn=cnNext();if(cn&&cn.yrsTo>=0&&cn.yrsTo<=1)ahead.push(`${FLAGS.cn} Beijing could reach its next step, ${cn.nx.s.toLowerCase()}, within ${cn.yrsTo<.25?'a few months':Math.round(cn.yrsTo*12)+' months'}${cn.mine?`; your plants replacing Chinese supply add ${cn.mine} pressure a year`:''}. Hedges: stockpile buys (a year of supply for these minerals), the minerals partnership, talks.`)}
   const aheadH=ahead.length?ahead.slice(0,8).map(x=>`<div class="tra">${x}</div>`).join(''):'<p class="trnone">Nothing scheduled. A good time to start programs or push a reform.</p>';
-  return `<div class="paper wide yrp trp"><div class="hd"><span class="ic">${vic('turn',22)}</span>Bimonthly report · ${turnLabel(w0)}</div><div class="bd">
+  return `<div class="paper wide yrp trp"><div class="hd"><span class="ic">${vic('turn',22)}</span>Bimonthly Report · ${turnLabel(w0)}</div><div class="bd">
    <div class="trts">${tile('Share of the requirement',pct(b.race),dl(a.race*100,b.race*100,v=>fmt(v,1)+' pt'),'You and your allies, against what the plan requires.')}${tile('Lines short',`${b.short}/${S.order.length}`,dl(a.short,b.short,v=>String(Math.round(v)),-1))}${tile('Budget',money(S.budget),dl(a.budget,b.budget,v=>money(v)))}${tile('Political Capital',Math.floor(S.pc),dl(a.pc,b.pc,v=>fmt(v,0)))}</div>
    ${r.moves?.length?`<div class="trcol mvrep mvlead"><div class="trh"><b>What your moves set in motion</b><span>what each did, and what it does by 2035</span></div>${mvRows(r.moves,0,r)}</div>`:`<div class="trcol mvrep mvlead mvnone"><div class="trh"><b>You made no moves in the last two months</b><span>the brief below has three worth making</span></div></div>`}
    <div class="trgrid">
@@ -6303,7 +6307,8 @@ function timelineSVG(v){const W=560,H=40,x0=S.w,X=w=>Math.min(W,Math.max(0,(w-x0
    ${v.wOn<END_W?`<text class="tlo" x="${Math.min(W-70,X(v.wOn))}" y="7" fill="#dcc78e" font-size="9">${v.isPlant?'Output':'Online'} ${yr(v.wOn)}</text>`:`<text class="tlct" x="${W}" y="7" fill="#e8a090" font-size="9" text-anchor="end">Not before 2035</text>`}
    ${v.isPlant&&v.wFull<END_W&&X(v.wFull)-X(v.wOn)>60?`<text class="tlf" x="${W}" y="7" fill="#a8d48e" font-size="9" text-anchor="end">Full rate ${yr(v.wFull)}</text>`:''}</svg>`;
   const lab=[];const svg2=svg.replace(/<text([^>]*)>([^<]*)<\/text>/g,(m,at,tx)=>{const g=k=>(at.match(new RegExp(k+'="([^"]*)"'))||[])[1];lab.push({x:+g('x'),y:+g('y'),a:g('text-anchor')||'start',c:g('class')||'',f:g('fill'),t:tx});return ''});
-  const spans=lab.map(l=>`<span class="tll ${l.c}" style="left:${(l.x/W*100).toFixed(2)}%;top:${l.y-9}px;${l.f?'color:'+l.f+';':''}transform:translateX(${l.a==='middle'?'-50%':l.a==='end'?'-100%':'0'})">${l.t}</span>`).join('');
+  // labels near either edge anchor inward, so a narrow screen never pushes them out of the chart
+  const spans=lab.map(l=>{const r=l.x/W,a=l.a==='middle'?(r>.9?'end':r<.1?'start':'middle'):l.a==='start'&&r>.78?'end':l.a==='end'&&r<.22?'start':l.a;return `<span class="tll ${l.c}" style="left:${(r*100).toFixed(2)}%;top:${l.y-9}px;${l.f?'color:'+l.f+';':''}transform:translateX(${a==='middle'?'-50%':a==='end'?'-100%':'0'})">${l.t}</span>`}).join('');
   return `<div class="tlwrap">${svg2}${spans}</div>`+`<div class="tlleg"><span><i class="g"></i>${v.isPlant?'Funding, contract, permits, construction, qualification':'Under way'}</span>${v.wOn<END_W?`${v.isPlant?'<span><i class="r"></i>Ramping up</span>':''}<span><i class="f"></i>${v.isPlant?'Full rate':'Working'}</span>`:''}${plan?`<span><i class="p"></i>Due on plan (${yr(v.wPlan)}): the bar adds the usual slips</span>`:''}</div>`}
 function previewHTML(def,ct,wOn0,liveUid){
   const v=previewOf(def,ct,wOn0),yr=w=>dateOf(w).getFullYear(),gap=(h,by)=>!h?'<span class="red">not by 2035</span>':h.w<=S.w?'<span class="green">now</span>':`<span class="${h.w<=by[1]?'gold':'red'}">${yr(h.w)}</span>`;
@@ -6557,7 +6562,7 @@ function bnBody(){
     const way=Object.entries(lost).filter(x=>x[1]>.005).sort((a,b)=>b[1]-a[1]);
     const {ls:levAll,known:levK}=levRank(leversFor(id).filter(d=>!S.projects.some(q=>q.def===d.id)&&!leverDone(d))),levMore=!!(S.bnMore||{})[id],levs=levMore?levAll:levAll.slice(0,3);
     const cutDom=r.causes.cut>1e-9?(S.fac==='US'?(icBars(id)||(S.dfars&&DFARS_NODES.includes(id)&&!carveOn('cvDfars'))?'source':'export'):null):null;
-    return `<div class="bncard" id="bn-${id}"><div class="bnhd"><span class="bnrank">${ix+1}</span>${open&&nowRank[id]!==ix+1?`<span class="bnnow" data-tip="Rank by today’s cost">#${nowRank[id]} today</span>`:''}<span class="dic" style="font-size:20px">${n.ic}</span><div><b class="linkn" data-a="node" data-n="${id}" style="font:700 16px Georgia;color:inherit">${n.n}</b><div class="mini">Tier ${n.t} · <b class="st-t-${st}">${capF(st)}</b> · ${pct(Math.min(p.cover,9.99))} of need${n.ss?' · sole source':''}</div></div><span class="dsp"></span>
+    return `<div class="bncard" id="bn-${id}"><div class="bnhd"><span class="bnrank">${ix+1}</span>${open&&nowRank[id]!==ix+1?`<span class="bnnow" data-tip="Rank by today’s cost">#${nowRank[id]} today</span>`:''}<span class="dic" style="font-size:20px">${n.ic}</span><div><b class="linkn" data-a="node" data-n="${id}" style="font:700 16px Georgia;color:inherit">${n.n}</b><div class="mini">Tier ${n.t} · <b class="st-t-${st}">${({ok:'Supplied',tight:'Tight',short:'Short',cut:'Cut off',idle:'No demand'})[st]||capF(st)}</b> · ${pct(Math.min(p.cover,9.99))} of need${n.ss?' · sole source':''}</div></div><span class="dsp"></span>
       <div class="bngain">${gains.length?gains.map(([c,g])=>`<span class="bnlink" data-a="rcgo" data-c="${c}" data-tip="${tipQ(`Fully supplying ${lc(n.n)} would add this much ${LINES[c].u} output a year. Click to see ${lc(LINES[c].n)} in the race on Command.`)}"><b>+${fmtN(g)}</b>/yr ${LINES[c].n} →</span>`).join(''):'<span class="mini">Another input binds first</span>'}</div></div>
      <div class="bngrid"><div><h5>Why it’s short</h5><div class="bnsrc"><span class="bnsl2">Supply against demand from your lines</span>${srcViz(id,p,cov[id])}</div><span class="bnsl2">Shortfall, by cause</span><div class="bigbar" style="display:flex">${CAUSES.filter(([k])=>r.causes[k]>1e-9).map(([k,nm,c])=>`<i style="position:static;flex:${r.causes[k]/tot};background:${c}" title="${nm}: ${pct(r.causes[k]/Math.max(p.need,1e-9))} of need"></i>`).join('')}${(()=>{const c=cov[id],f=c.gapP>0?Math.min(1,c.closedP/c.gapP):0;return f>=.01?`<b class="bnclose${c.pend?' pend':''}" style="width:${(f*100).toFixed(1)}%" data-tip="${tipQ(`<b>Closed by fixes under way</b><br>${pct(f)} of this shortfall, once they land${c.byW||c.lastW?` (about ${dateOf(c.byW??c.lastW).getFullYear()})`:''}.${c.pend?' Some still wait for Congress to fund them.':''}`)}"></b>`:''})()}</div>
        ${(()=>{const c=cov[id],f=c.gapP>0?Math.min(1,c.closedP/c.gapP):0;return f>=.01?`<div class="bnc"><span class="sw bnclose-sw"></span>Closed by fixes under way <b>${pct(f)}</b> <span class="mini">by ~${dateOf(c.byW??c.lastW).getFullYear()}</span></div>`:''})()}
@@ -6976,7 +6981,7 @@ function dossierHTML(id,P){
     if(n.in.length)groups[`Raise the materials ceiling <span class="grps">— fix what it is made from: ${n.in.map(i=>`<span class="linkn" data-a="node" data-n="${i}">${lc(ND[i].n)}</span>`).join(', ')}</span>`]=[];
     const act=S.projects.filter(q=>PD[q.def].t.node===id),plants=S.plants.filter(q=>q.target===id),fl=S.nflags[id]||{};
     const sameTier=NODES.filter(x=>x.t===n.t),ix=sameTier.findIndex(x=>x.id===id);
-    main=`${crumb()}<div class="dhead"><span class="dic dtier" data-tip="Tier ${n.t}: ${TIERS[n.t]}">T${n.t}</span><div><h3>${n.n}</h3><div class="sub2">Tier ${n.t} · ${TIERS[n.t]} · ${st==='idle'?`<b class="st-t-idle nodem" data-tip="${tipQ(idleWhy(id,P))}">No demand now</b>`:`<b class="st-t-${st}">${capF(st)}</b> · cover ${pct(Math.min(p.cover,9.99))}`} · PRC exposure ${pct(p.expo)} · <span class="linkn" data-a="why" data-k="know" data-c="${id}">know-how ${Math.round(S.know[id])}</span></div><div class="dlede">${n.d}</div></div><span class="dsp"></span>${back}
+    main=`${crumb()}<div class="dhead"><span class="dic dtier" data-tip="Tier ${n.t}: ${TIERS[n.t]}">T${n.t}</span><div><h3>${n.n}</h3><div class="sub2">Tier ${n.t} · ${TIERS[n.t]} · ${st==='idle'?`<b class="st-t-idle nodem" data-tip="${tipQ(idleWhy(id,P))}">No demand now</b>`:`${st==='ok'?'':`<b class="st-t-${st}">${({tight:'Tight',short:'Short',cut:'Cut off'})[st]||capF(st)}</b> · `}cover ${pct(Math.min(p.cover,9.99))}`} · PRC exposure ${pct(p.expo)} · <span class="linkn" data-a="why" data-k="know" data-c="${id}">know-how ${Math.round(S.know[id])}</span></div><div class="dlede">${n.d}</div></div><span class="dsp"></span>${back}
       <button class="pbtn sm" data-a="node" data-n="${sameTier[(ix-1+sameTier.length)%sameTier.length].id}">‹</button><button class="pbtn sm" data-a="node" data-n="${sameTier[(ix+1)%sameTier.length].id}">›</button><div class="jtabs"><button data-a="ovjump" data-s="#makers">🏭 Producers</button><button data-a="flow" data-f="${id}">⇶ Flows</button></div></div>
      ${nodeLinks(id)}<!--CEIL-->${raisePanel(id,P)}<!--AOHERE--><div class="dsec"><h4>${n.in.length?'Made from, and what it feeds':'Where it goes'}</h4>${supplyWeb(id,P)}</div><div class="dsec"><h4>Why it matters</h4><p>${n.d}</p>${I.why?`<p>${I.why}</p>`:''}${n.ss?`<p class="warnp">⚠ ${n.ss}.</p>`:''}
       <div class="kv"><b>Feeds</b><span class="chipsP">${CONSUMERS[id].map(c=>c.startsWith('L:')?`<span class="npill np-ok" data-a="node" data-n="${c}">${LINES[c.slice(2)].n}</span>`:pill(c,P)).join('')}</span><b>Ends up in</b><span>${ends.map(l=>`<span class="linkn" data-a="node" data-n="L:${l}">${LINES[l].n}</span>`).join(' · ')}</span></div></div>
@@ -7027,7 +7032,7 @@ function lineChart({W=440,H=150,series,yMax,yFmt=fmtN,hl=[],marks=[],vf,unit}){
   let g=`<svg class="lc" data-c="${id}" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`;
   const step=(x1-x0)>400?2:1;
   if(x0<PLAY0){const xa=X(Math.max(x0,0)),xb=X(Math.min(PLAY0,x1));g+=`<rect x="${xa}" y="${pt}" width="${Math.max(0,xb-xa)}" height="${H-pt-pb}" fill="#d6c9a4" opacity=".28"/><text x="${xa+3}" y="${H-pb-3}" style="fill:#8a7a55;font-size:10px">replayed 2025–26</text>`}
-  for(let y=2025;y<=2038;y+=step){const w=weekOf(y,0,4);if(w<x0||w>x1)continue;const x=X(w);g+=`<line x1="${x}" x2="${x}" y1="${pt}" y2="${H-pb}" stroke="#d6c9a4" stroke-width=".6"/><text x="${x}" y="${H-5}" text-anchor="middle">${y}</text>`}
+  for(let y=2025;y<=2038;y+=step){const w=weekOf(y,0,4);if(w<x0||w>x1)continue;const x=X(w);g+=`<line x1="${x}" x2="${x}" y1="${pt}" y2="${H-pb}" stroke="#d6c9a4" stroke-width=".6"/><text x="${x}" y="${H-5}" text-anchor="${x>W-pr-16?'end':x<pl+16?'start':'middle'}">${y}</text>`}
   for(const f of [0,.5,1]){const v=yMax*f;g+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(v)}" y2="${Y(v)}" stroke="#d6c9a4" stroke-width=".6"/><text x="${pl-4}" y="${Y(v)+3.5}" text-anchor="end">${yFmt(v)}</text>`}
   for(const m of mk)g+=`<line x1="${X(m.w)}" x2="${X(m.w)}" y1="${pt}" y2="${H-pb}" stroke="#a03a30" stroke-width="1" opacity=".55"/>`;
   for(const h of hv)g+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(h.v)}" y2="${Y(h.v)}" stroke="${h.c}" stroke-dasharray="4 3" stroke-width="1"/>`;
@@ -7261,7 +7266,7 @@ function pipeSummary(){
   for(const p of S.projects){const s=STAGES[p.stage]==='ramp'?'qual':STAGES[p.stage];st[s]+=p.spent||0;cnt[s]++;if(p.obs.length)blk[s]++}
   const totS=Math.max(1e-9,Object.values(st).reduce((a,b)=>a+b,0));
   const off=S.plants.filter(pl=>pl.issue),ramping=S.plants.filter(pl=>!pl.full&&!pl.issue),full=S.plants.filter(pl=>pl.full&&!pl.issue);
-  let h=`<div class="ogrid ogrid1"><div class="acard"><div class="ah"><b>Program pipeline · ${S.projects.length} projects</b><span class="mini">obligated ${money(B.ob)}</span></div>
+  let h=`<div class="ogrid ogrid1"><div class="acard"><div class="ah"><b>Program pipeline · ${S.projects.length} program${S.projects.length===1?'':'s'}</b><span class="mini">obligated ${money(B.ob)}</span></div>
     <div class="bigbar sb">${['approp','contract','permit','build','qual'].map((k,i,a)=>{const x=a.slice(0,i).reduce((s,j)=>s+st[j],0);const c=PIPE_SEG.find(z=>z[0]===k)[2];return st[k]?`<i style="left:${x/totS*100}%;width:${st[k]/totS*100}%;background:${c}" title="${STAGE_L[k]}"></i>`:''}).join('')}</div>
     <div class="stgkey">${['approp','contract','permit','build','qual'].filter(k=>cnt[k]).map(k=>`<span data-tip="${cnt[k]} project${cnt[k]===1?'':'s'} · ${money(st[k])}${blk[k]?` · ${blk[k]} blocked`:''}"><i class="sw" style="background:${PIPE_SEG.find(z=>z[0]===k)[2]}"></i>${k==='qual'?'Qualification':STAGE_L[k]} ${cnt[k]}</span>`).join('')}</div>
     <div class="kv"><b>Schedule record</b><span>${sl.assumed?`Assumed ${fmt(sl.f,1)}× planned schedule until you finish a few projects`:`Your completed projects took <b>${fmt(sl.f,2)}×</b> their planned schedules (${sl.n} finished)`}</span></div>
@@ -7786,7 +7791,7 @@ const xpOn=()=>!!(S&&S.tut); // explanations fold away, except during the tutori
 const XP_SEL=['.pintro','.alintro','.rbintro','.xintro','.wmfoot','.bnsort>.mini:last-child','.ordsec>p.mini','.ctsec',
   '.dsec>h4+p.mini','h4.bh+p.mini','h3+p.mini','h2+.sub','h2+p.mini','.dsec>p.mini:first-of-type','.acard>p.mini'];
 const XP_OPEN=new Set();
-const TT_SEL='.dsec>h4,h4.bh,.trh>b,.ah>b,h5.mph5,.pdsec>h5,.mkst>b,.mk-st>b,.sr-tiles>div>span,.vbody h3,.bncard h5,.sect.ndadom>span:first-child';let TT_NAMES=null;
+const TT_SEL='.stgh>b,.dsec>h4,h4.bh,.trh>b,.ah>b,h5.mph5,.pdsec>h5,.mkst>b,.mk-st>b,.sr-tiles>div>span,.vbody h3,.bncard h5,.sect.ndadom>span:first-child';let TT_NAMES=null;
 function ttlPass(root){if(!root)return;TT_NAMES??=new Set([...Object.values(LINES).map(l=>l.n),...Object.values(ND).map(n=>n.n),...PROJECTS.map(d=>d.n),...ALLY_DEALS.map(d=>d.n)].map(s=>String(s).trim().toLowerCase()));
   for(const el of root.querySelectorAll(TT_SEL)){if(el.dataset.tt||el.closest('.tut-box,#log,.toast,.mvnone'))continue;el.dataset.tt=1;
     // the heading's first piece of text: a text node, or the text of a bold or hover-marked child
@@ -7860,6 +7865,9 @@ const GLOSS={
 const glossKey=t=>t.toLowerCase().replace(/[^a-z0-9#’'&·.:\s()-]/g,' ').replace(/\s+/g,' ').replace(/[\s→›]+$/,'').trim();
 const GLOSS_P=Object.keys(GLOSS).filter(k=>k[0]==='^').map(k=>[k.slice(1),GLOSS[k]]);
 function glossOf(t){const k=glossKey(t);if(GLOSS[k])return GLOSS[k];for(const [p,v] of GLOSS_P)if(k.startsWith(p))return v;return null}
+// chart labels centered on a tick at a chart's edge (the last year on an axis) anchor inward instead of running past the edge
+function svgFit(root){if(!root)return;for(const t of root.querySelectorAll('svg text[text-anchor="middle"]:not([data-fit])')){t.dataset.fit=1;const vb=t.ownerSVGElement?.viewBox?.baseVal;if(!vb||!vb.width)continue;let b;try{b=t.getBBox()}catch(e){continue}if(!b.width)continue;
+  if(b.x+b.width>vb.x+vb.width+.5)t.setAttribute('text-anchor','end');else if(b.x<vb.x-.5)t.setAttribute('text-anchor','start')}}
 function tipPass(root){if(!root)return;for(const el of root.querySelectorAll('h3,h4,h5,th,.bh,.bl-sum span,.bltop span,.ctp h4 span,.ctstep b,.ctstep span,.ctsl,.pjbar span,.pjl,.sect>span:first-child')){
   if(el.dataset.gl||el.closest('[data-tip]')||el.querySelector('[data-tip]'))continue;el.dataset.gl=1;const t=el.innerText||'';if(!t||t.length>70)continue;const g=glossOf(t);if(g){el.dataset.tip=g;el.classList.add('gtip')}}}
 function mountView(st0){
@@ -7868,7 +7876,7 @@ function mountView(st0){
   const st=st0??viewEl.scrollTop;const now=performance.now();
   if(!PDRAG&&(S._vdirty||viewKey!==S.view||(S.w!==viewW&&now-viewT>(S.speed>=3?1500:800)&&!hoverLocked()))){
     for(const k in CH)if(CH[k].ctx==='v')delete CH[k];CHctx='v';
-    viewEl.innerHTML=cz(viewHTML());xpPass(viewEl);tipPass(viewEl);viewW=S.w;viewT=now;if(viewKey!==S.view)viewEl.dataset.fresh=1;viewKey=S.view;S._vdirty=false;
+    viewEl.innerHTML=cz(viewHTML());xpPass(viewEl);tipPass(viewEl);svgFit(viewEl);viewW=S.w;viewT=now;if(viewKey!==S.view)viewEl.dataset.fresh=1;viewKey=S.view;S._vdirty=false;
     if(S.view==='flow')attachSankey(viewEl)}
   slot.replaceWith(viewEl);if(S.view==='flow')skPlates(viewEl.querySelector('svg.sk'));if(viewEl.dataset.fresh){viewEl.scrollTop=0;delete viewEl.dataset.fresh}else viewEl.scrollTop=st;if(S._polKeep!=null){viewEl.scrollTop=S._polKeep;S._polKeep=null}
   if(S.view==='src'&&S.srcQ&&(S.srcTab||'cite')==='cite')srcFilter(S.srcQ);
@@ -7931,7 +7939,8 @@ function linkify(m){const pn=S.projects.length+S.done.length+S.gone.length;if(LK
   for(const [nm,id] of LINKN){const i=r.indexOf(nm);if(i<0||isW(r[i-1])||isW(r[i+nm.length]))continue;r=r.slice(0,i)+`\u0001${hit.length}\u0002`+r.slice(i+nm.length);hit.push([nm,id])}
   r=r.replace(/\u0001(\d+)\u0002/g,(_,j)=>hit[j][2]!=null?`<span class="linkn" style="color:inherit" data-a="prog" data-u="${hit[j][2]}">${hit[j][0]}</span>`:`<span class="linkn" style="color:inherit" data-a="node" data-n="${hit[j][1]}">${hit[j][0]}</span>`);
   if(LKC.size>600)LKC.clear();LKC.set(m,r);return r}
-const stTag=s=>({ok:'<span class="tag ok">ok</span>',tight:'<span class="tag tight">tight</span>',short:'<span class="tag short">short</span>',cut:'<span class="tag cut">cut</span>',idle:'<span class="tag t">idle</span>'}[s]);
+// a supply status shows only when something is wrong: an item fully supplied needs no tag (its cover figure says so)
+const stTag=s=>({ok:'',tight:'<span class="tag tight" data-tip="Supply covers 80 to 100% of what your lines need.">Tight</span>',short:'<span class="tag short" data-tip="Supply covers less than 80% of what your lines need: lines using it make less.">Short</span>',cut:'<span class="tag cut" data-tip="Part of its supply is cut off or barred, and what is left does not cover the need.">Cut off</span>',idle:'<span class="tag t" data-tip="None of your lines uses it now.">No demand</span>'}[s]||'');
 
 const PLAYABLE=['US']; // the game is the US defense industrial base; Europe appears as allies
 let TMODE='std',TSEL='taiwan',TPACE='turn',TSCR='menu',TOPT=false,TGUIDE=null;
@@ -8264,7 +8273,7 @@ function recTimeline(){const laws=S.lawLog||[],x0=PLAY0,x1=Math.max(END_W,S.w),G
       g+=`<g class="rtl-dot" data-tip="${tipQ(c.es.map(e=>`${fmtDate(e.w)} · <b>${e.kind}</b><br>${e.n}`).join('<br>'))}"><circle cx="${X(w).toFixed(1)}" cy="${y}" r="${k>1?8:6}" fill="${L.c}"/>${k>1?`<text x="${X(w).toFixed(1)}" y="${y+4}" text-anchor="middle" class="rtl-k">${k}</text>`:''}</g>`}});
   const leg=`<div class="rtl-leg"><span><i class="you"></i>You + ${AL().short}: share of the requirement</span>${bs.length?'<span><i class="base"></i>Doing nothing, same luck</span>':''}<span><i class="guide"></i>When a law passed</span><span class="mini">Hover a dot for what changed, or the line for the figures.</span></div>`;
   const list=laws.length?`<details class="rec-all"><summary>All ${laws.length} changes, newest first</summary><div class="rec-lawcols">${laws.slice().reverse().map(x=>`<div class="rec-law"><i style="background:${REC_LANES[recLane(x.kind)].c}"></i><span class="mini">${fmtDate(x.w)}</span> <b>${x.kind}</b> ${x.n}</div>`).join('')}</div></details>`:'<p class="mini">Nothing changed yet. The Rules & policy and NDAA tabs show what you could change.</p>';
-  return `<div class="acard rec-tl"><div class="ah"><b>What you changed, and the share of the requirement</b><span class="mini">${laws.length} laws, rules, waivers and deals since January 2027</span></div>${leg}<svg class="rtl" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Share of the requirement over time, with the laws, executive actions, waivers and deals you made">${g}</svg>${list}</div>`}
+  return `<div class="acard rec-tl"><div class="ah"><b>What You Changed, and the Share of the Requirement</b><span class="mini">${laws.length} laws, rules, waivers and deals since January 2027</span></div>${leg}<svg class="rtl" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Share of the requirement over time, with the laws, executive actions, waivers and deals you made">${g}</svg>${list}</div>`}
 // ---- where your programs lost time: one bar for the whole, then every cause ranked
 function recLost(){const L=Object.entries(S.ledger||{}).filter(x=>x[1].wk>0).sort((a,b)=>b[1].wk-a[1].wk);
   const head=`<div class="pdg">Where your programs lost time</div>`;if(!L.length)return head+'<p class="mini">No program has lost time yet.</p>';
@@ -8286,7 +8295,7 @@ function recBody(){const R=S._R||production(false),r0=S.rec0,cs=Object.keys(LINE
     ${tile('🧾',money(S.procSp||0),'spent on weapons since Jan 2027',`paid by Congress through procurement · total bill ${money((S.procSp||0)+spent)}`)}
     ${tile('👷',`~${fmtN(Math.round(J.j/100)*100)}`,'industrial jobs at new plants',`~${fmtN(Math.round(J.more/100)*100)} more as plants ramp and finish (estimate)`)}
     ${tile(FLAGS.cn,pct(S.exposure),'PRC / Russian content',`from ${pct(r0.expo)} · ${d(r0.expo*100,S.exposure*100,v=>fmt(v,0)+' pt',-1)}`)}
-    ${tile('⚖',laws.length,'laws, rules & waivers changed',`${laws.filter(x=>x.kind==='Law').length} bills enacted · ${laws.filter(x=>x.kind!=='Law').length} executive actions`)}
+    ${tile('⚖',laws.length,'laws, rules & waivers changed',`${laws.filter(x=>x.kind==='Law').length} bill${laws.filter(x=>x.kind==='Law').length===1?'':'s'} enacted · ${laws.filter(x=>x.kind!=='Law').length} executive action${laws.filter(x=>x.kind!=='Law').length===1?'':'s'}`)}
     ${tile('🏭',plants.length,'plants built',`${plants.filter(p=>p.full).length} at full rate · ${cleared} bottlenecks cleared`)}
     ${tile('⏱',dec.you+dec.auto,'decisions',`${dec.you} made by you · ${dec.auto} timed out`)}</div>`;
   // the race and foreign content over time
@@ -9832,7 +9841,7 @@ function renderModal(){
   if(html&&ov.dataset.k)for(const q of SCS){const el=[...ov.querySelectorAll(q)].find(e=>!e.closest('.ov2'));if(el)saved[q]=el.scrollTop}
   const keepBack=(stk||wasStk)&&(ov.dataset.k||'').split('|')[0].replace('+ct','')===bk;
   const sameK=ov.dataset.k===mkey,sameModal=(ov.dataset.k||'').split('|')[0]===S.modal;
-  html=cz(html);ov.innerHTML=html;ov.classList.toggle('show',!!html);ov.dataset.k=html?mkey:'';
+  html=cz(html);ov.innerHTML=html;ov.classList.toggle('show',!!html);ov.dataset.k=html?mkey:'';if(html)svgFit(ov);
   for(const q in saved){const el=[...ov.querySelectorAll(q)].find(e=>!e.closest('.ov2'));if(el&&(sameK||keepBack||(q==='.dsb'&&sameModal)))el.scrollTop=saved[q]}
   ov.dataset.stk=stk?'1':'';
   CHctx='v';markOff(ov);
