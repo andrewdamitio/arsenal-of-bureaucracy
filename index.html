@@ -2071,6 +2071,26 @@ details.dtl>summary{cursor:pointer;color:#8a6a2a;font:600 12px "Segoe UI",system
 .mpend{font:600 11px var(--f-body);fill:#2f62a0}
 .mphit{cursor:crosshair}.mphit:hover{fill:#2f62a014}
 @media (max-width:700px){.sfmv{grid-template-columns:1fr auto}.sfmv .k{grid-column:1/3}.sfshh,.sfshw{min-width:120px}}
+/* Touch screens and phones: every tap target at least 44px (Apple and WCAG 2.5.5). Real buttons grow; links and chips inside text
+   keep their look but get an invisible tap area around them, so paragraphs do not spread out. */
+@media (pointer:coarse),(max-width:760px){
+ #app button:not(.tog):not(.res):not(.logo):not(.logt):not(.xclose),#ov button:not(.tog):not(.xclose),#tut button,.sc-opt{min-height:44px;min-width:44px}
+ .btn.sm,.pbtn.sm,.pbtn,.rc-tg,.rc-all,.vtour,.brnot,.wmi{font-size:14px!important;padding-left:12px!important;padding-right:12px!important}
+ .vbtn{min-height:44px;font-size:14px!important}
+ .turnbtn{min-height:48px}
+ .xclose{width:44px!important;height:44px!important;font-size:18px!important}
+ summary{padding-top:12px!important;padding-bottom:12px!important}
+ tr.trc>td,tr.pmr>td{padding-top:12px!important;padding-bottom:12px!important}
+ select,input[type=text],input[type=search],input:not([type]){min-height:44px;font-size:16px}
+ .tog{width:46px;height:26px;border-radius:13px}.tog i{width:20px!important;height:20px!important;top:2px!important;left:2px!important}.tog.on i{left:22px!important}#view .tog.pick i{left:12px!important}
+ .linkn,a[href],sup.cite,.npill,.cpc,.lad-s,.lad-more,.trk,.whyc,.bnlink,.kh,.lgi,.stlink,.logt,.sck,.res,.tog{position:relative}
+ .linkn::before,a[href]::before,.npill::before,.cpc::before,.lad-s::before,.lad-more::before,.trk::before,.whyc::before,.bnlink::before,.kh::before,.lgi::before,.stlink::before,.sck::before,.res::before,.lbu::before{content:'';position:absolute;inset:-15px -6px}
+ .logo{position:relative}.logo::before{content:'';position:absolute;inset:-15px 0}.lbu{position:relative}
+ sup.cite::before{content:'';position:absolute;inset:-16px -16px}
+ .logt::before,.tog::before{content:'';position:absolute;inset:-14px -8px}
+ /* buttons side by side need room between them */
+ .mplv,.ob-opts,.brbtns,.sc-reopen{gap:8px}
+}
 </style>
 </head>
 <body>
@@ -6685,7 +6705,7 @@ function outRaceHTML(l,o,lp){const rv=S.rival||'pac',R=RV(),rc=RIV_C[rv],AC='#44
   const end=usF.at(-1)[1]+al(END_W),cnE=cnOut(l,END_W);
   return `<div class="orhd"><span><b>${fmtN(o.yr)}</b>/yr you${hasA?` + <b style="color:#2e8a74">${fmtN(al(S.w))}</b> allies`:''} vs <b class="red">~${fmtN(cnOut(l))}</b> ${R.n} · requirement <b>${fmtN(rq)}</b>/yr</span><span class="${gap>0?'redt':'okt'}">${gap>0?`short ${fmtN(gap)}/yr`:'requirement met'}</span><span class="mini">2035, with today’s orders: ${fmtN(end)}/yr${slip?` (${fmtN(fa.at(-1)[1]+al(END_W))} if on schedule)`:''} vs ~${fmtN(cnE)}</span></div>
     ${lineChart({W:900,H:180,yMax,yFmt:fmtN,vf:v=>fmtN(v)+'/yr',series:ser,unit:'⟳ Output per year (flow)'})}
-    <div class="sleg"><span><i style="background:#2f62a0"></i>You</span>${hasA?`<span><i style="background:${AC}"></i>You + allies</span>`:''}<span><i style="background:${rc}"></i>${R.n}</span><span><i class="dsh" style="border-color:#b8860b"></i>Requirement</span><span class="xph" data-tip="What your plants could build if nothing were short."><i style="background:#9dbbdc"></i>Your capacity</span>${S.base?.done&&hasA?`<span data-a="why" data-k="base" style="cursor:pointer"><i class="dsh" style="border-color:#8a8270;border-top-style:dotted"></i>Doing nothing (you + allies)</span>`:''}${slip?'<span><i class="dsh" style="border-color:#5f9e4a"></i>If on schedule</span>':''}<span class="xph" data-tip="${tipQ(`Your plants on order, at your track record so far and held to today’s input limits; ${R.n} keeps growing. ${R.n}’s figures are intelligence estimates.`)}"><i class="dsh" style="border-color:#6b5a35"></i>Dashed: projected</span></div>`}
+    <div class="sleg"><span><i style="background:#2f62a0"></i>You</span>${hasA?`<span><i style="background:${AC}"></i>You + allies</span>`:''}<span><i style="background:${rc}"></i>${R.n}</span><span><i class="dsh" style="border-color:#b8860b"></i>Requirement</span><span class="xph" data-tip="What your plants could build if nothing were short."><i style="background:#9dbbdc"></i>Your capacity</span>${S.base?.done&&hasA?`<span class="lgi" data-a="why" data-k="base" style="cursor:pointer"><i class="dsh" style="border-color:#8a8270;border-top-style:dotted"></i>Doing nothing (you + allies)</span>`:''}${slip?'<span><i class="dsh" style="border-color:#5f9e4a"></i>If on schedule</span>':''}<span class="xph" data-tip="${tipQ(`Your plants on order, at your track record so far and held to today’s input limits; ${R.n} keeps growing. ${R.n}’s figures are intelligence estimates.`)}"><i class="dsh" style="border-color:#6b5a35"></i>Dashed: projected</span></div>`}
 function inServiceHTML(l,o,pj){const L=LINES[l],us=S.inv[l],rv=S.rival||'pac',R=RV(),rc=RIV_C[rv],AC='#44cbb9',al=allyOut(l),A=AL();
   const st=estInv(S.enemy[rv],l),pr=estProd(S.enemy[rv],l,S.w);
   const row=(B,fl,nm,v,c,lab)=>`<div class="pvsr"><span>${fl} ${nm}</span><div class="nb"><i style="width:${B(v)}%;background:${c}"></i></div><span class="v">${lab}</span></div>`;
