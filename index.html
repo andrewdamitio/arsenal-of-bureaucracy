@@ -2093,6 +2093,8 @@ details.dtl>summary{cursor:pointer;color:#8a6a2a;font:600 12px "Segoe UI",system
 }
 #reqall{scroll-margin-top:96px}
 .myreq{color:#8a5a10;font-weight:600}
+.crdg{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:8px}.crdg .crdt td{padding:5px 8px!important}.crdcut{margin:4px 0 0}.crdrec{margin-top:8px}.crdrec>div{margin-top:2px}.crdlink{margin-top:8px}
+@media (max-width:760px){.crdg{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -4518,9 +4520,20 @@ function progDocket(p,live){const def=PD[p.def],h=p.h||[],stEv=h.filter(e=>e.st!
   const lost=Object.entries(p.lost||{}).filter(x=>x[1]>.5).sort((a,b)=>b[1]-a[1]),g=p.pledge;
   return `<table class="ctable dkt"><tr><th></th><th>Step</th><th>Start</th><th class="num">Plan wk</th><th class="num">Actual wk</th><th class="num">Against plan</th></tr>${rows}
     <tr class="dktot"><td></td><td><b>${live?'So far':'Total'}</b>${lost.length?`<div class="mini">Weeks lost, by cause: ${lost.map(([k,v])=>`${lcAll(LAYERS[k]?.n||k)} ${Math.round(v)}`).join(' · ')}</div>`:''}${g?`<div class="mini">🤝 Pledged to the committees: under construction by ${fmtDate(g.due)}${g.done?` · <span class="${g.done==='kept'?'okt':'redt'}">${g.done}</span>`:''}</div>`:''}</td><td>${live?'expected '+fmtDate(S.w+remW(p)):endW!=null?fmtDate(endW):''}</td><td class="num">${planT}</td><td class="num">${Math.round(actT)}</td><td></td></tr></table>`}
-function credSec(){const c=credOf(),L=S.credLog||[];return `<div class="dsec"><h4>Standing with the defense committees</h4><div class="comrow"><div class="combar"><i style="width:${c}%;background:${c>=60?'#4f8a3e':c>=40?'#c9982a':'#b8402f'}"></i></div><b>${Math.round(c)} of 100</b></div>
-  <p class="mini" style="margin:4px 0">Whether Congress believes your requests. A program it funded that delivers on plan +${CRED.on}; a year behind −${-CRED.behind}; abandoned −${-CRED.gone}. A pledged start date kept +${CRED.kept}; missed −${-CRED.broken}. At ${Math.round(c)}, the cut risk on every request is ${Math.abs(credF()-1)<.005?'unchanged':credF()<1?pct(1-credF())+' lower':pct(credF()-1)+' higher'}. ${(()=>{const s=credStakes();return s.prog.length||s.pl.length?`On the line: ${[s.prog.length?`${s.prog.length} funded program${s.prog.length>1?'s':''}`:'',s.pl.length?`${s.pl.length} pledge${s.pl.length>1?'s':''}`:''].filter(Boolean).join(' and ')}. `:''})()}<span class="linkn" data-a="why" data-k="cred">What is on the line →</span></p>
-  ${L.length?L.slice(0,5).map(x=>`<div class="mini"><b class="${x.d>0?'okt':'redt'}">${x.d>0?'+':'−'}${Math.abs(x.d)}</b> ${fmtDate(x.w)} · ${x.why}</div>`).join(''):'<div class="mini">Nothing on the record yet.</div>'}</div>`}
+function credSec(){const c=credOf(),L=S.credLog||[],s=credStakes(),sg=x=>`${x>0?'+':'−'}${Math.abs(x)}`,cf=credF();
+  const R=(t,v,cls)=>`<tr><td>${t}</td><td class="num ${cls}">${v}</td></tr>`;
+  const rules=`<table class="ctable sfcalc crdt"><tr><th>What moves it</th><th class="num">Standing</th></tr>
+    ${R('A program Congress funded delivers on plan',`<b>${sg(CRED.on)}</b>`,'okt')}${R('… delivers late',`${sg(CRED.late1)} or ${sg(CRED.late2)}`,'okt')}${R('… falls a year behind plan',sg(CRED.behind),'redt')}${R('… is abandoned',sg(CRED.gone),'redt')}
+    ${R('You keep a start date you pledged',`<b>${sg(CRED.kept)}</b>`,'okt')}${R('You miss one',`${sg(CRED.broken)} and −${CRED.brokenPC} PC`,'redt')}${R('Each year',`a fifth back to 50`,'')}</table>`;
+  const on=[...s.prog.map(x=>({n:projName(x.p),u:x.p.uid,t:x.p.lateF?'a year behind':x.bh>=4?`${Math.round(x.bh)} wk behind`:'on plan',v:sg(x.pts),ok:x.pts===CRED.on})),
+    ...s.pl.map(x=>({n:projName(x.p),u:x.p.uid,t:`pledge due ${monYr(x.due)}${x.at<=x.due?'':', running late'}`,v:x.at<=x.due?sg(CRED.kept):sg(CRED.broken),ok:x.at<=x.due}))];
+  const line=on.length?`<table class="ctable sfcalc crdt"><tr><th>On the line now</th><th class="num">At today’s pace</th></tr>${on.slice(0,5).map(x=>`<tr class="trc" data-a="prog" data-u="${x.u}"><td><span class="linkn">${x.n}</span><div class="mini">${x.t}</div></td><td class="num ${x.ok?'okt':'redt'}"><b>${x.v}</b></td></tr>`).join('')}</table>${on.length>5?`<div class="mini">+ ${on.length-5} more on the full page</div>`:''}`
+    :`<p class="mini crdnone">Nothing is on the line yet. Only programs Congress funds and start dates you pledge count: request a plant, and pledge a start date for it, under Plants & Allied Deals.</p>`;
+  const rec=L.length?`<div class="crdrec"><b class="mini">Latest changes</b>${L.slice(0,3).map(x=>`<div class="mini"><b class="${x.d>0?'okt':'redt'}">${x.d>0?'+':'−'}${Math.abs(x.d)}</b> ${fmtDate(x.w)} · ${x.why}</div>`).join('')}</div>`:'';
+  return `<div class="dsec" id="cred"><h4>Standing with the defense committees</h4><div class="comrow"><div class="combar"><i style="width:${c}%;background:${c>=60?'#4f8a3e':c>=40?'#c9982a':'#b8402f'}"></i></div><b>${Math.round(c)} of 100</b></div>
+  <div class="mini crdcut">Cut risk on every request: <b>${fmt(cf,2)}×</b> ${Math.abs(cf-1)<.005?'(unchanged at 50)':cf<1?`(${pct(1-cf)} lower)`:`(${pct(cf-1)} higher)`}</div>
+  <div class="crdg"><div>${rules}</div><div>${line}${rec}</div></div>
+  <div class="crdlink"><span class="linkn" data-a="why" data-k="cred">The full page: what is on the line, and its history →</span></div></div>`}
 // what each shared resource is, and which programs queue for it
 const POOL_WHAT={tools:'Heavy presses and big machining centers, needed while metal, refining, heavy and assembly-line plants are built.',trades:'Welders, pipefitters and electricians, needed while shipyards, heavy plants, energetics plants and mines are built.',ranges:'Static-fire stands, test cells and ranges, needed while energetics and assembled weapons are qualified.'};
 const POOLS={
@@ -7730,6 +7743,7 @@ function xpPass(root){if(!root)return;const on=xpOn();document.body.classList.to
     // an explanation comes before the content it explains: a paragraph that is all a section has is its content, so it stays
     if(!el.nextElementSibling&&!el.matches('.pintro,.alintro,.rbintro,.xintro,.wmfoot,.skguide,.sc-test,.bnsort>.mini:last-child'))continue;
     el.dataset.xp=1;el.classList.add('xp');const key=t.slice(0,60);if(XP_OPEN.has(key))el.classList.add('xpshow');
+    if(el.querySelector('[data-a],button,a[href]')){const btn=document.createElement('button');btn.className='xpi';btn.type='button';btn.dataset.a='xpi';btn.dataset.k=key;btn.textContent=el.classList.contains('xpshow')?'Hide details':'Details';btn.setAttribute('aria-label','Show the explanation');el.before(btn);continue}
     const isH=x=>x&&(/^H[1-6]$/.test(x.tagName)||x.classList.contains('bh')||x.classList.contains('sect'));let hd=null;for(let x=el.previousElementSibling;x;x=x.previousElementSibling)if(isH(x)){hd=x;break}
     if(!hd){const par=el.parentElement;hd=par&&[...par.children].find(isH)||par?.parentElement&&[...par.parentElement.children].find(isH)||null}
     if(hd&&!hd.querySelector('.xph')&&!hd.dataset.tip){const tn=[...hd.childNodes].filter(n=>(n.nodeType===3&&n.textContent.trim())||(n.nodeType===1&&n.tagName==='B')).pop();
