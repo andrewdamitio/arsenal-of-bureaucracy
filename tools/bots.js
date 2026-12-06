@@ -27,7 +27,7 @@ const res=await p.evaluate(({bot,scen,years,DUMP,START})=>{
  const score=o=>(o.wait||0)+(o.p!=null?(1-o.p)*((o.fail&&o.fail.wait)||14):0)+25*(o.$||0)+.8*(o.pc||0)+(o.gain?(1-o.gain)*60:0)+(o.adv?o.adv*40:0)+(o.yieldMul?(1-o.yieldMul)*80:0);
  const best=od=>{let k=-1,s=1e9;od.o.forEach((o,i)=>{if(!optOk(o))return;if((o.pc||0)>S.pc*.4||(o.$||0)>S.budget*.25)return;const v=score(o);if(v<s){s=v;k=i}});return k>=0?k:defOpt(od)};
  // an event choice is tried on a copy of the game: what it does to output now, and what it costs or earns (1 point of the requirement ~ 12 PC ~ $0.4B)
- const SK=new Set(['_R','_sc','_np','_pvc','_bnc','_kpc']),freeze=()=>{const o={};for(const k in S)if(!SK.has(k))o[k]=S[k];return JSON.stringify(o)},thaw=t=>{S=JSON.parse(t);PJC.clear()};
+ const SK=new Set(['_R','_RS','_RSof','_sc','_np','_pvc','_bnc','_kpc']),freeze=()=>{const o={};for(const k in S)if(!SK.has(k))o[k]=S[k];return JSON.stringify(o)},thaw=t=>{S=JSON.parse(t);PJC.clear()};
  const worth=()=>{const R=production(false);return Object.keys(LINES).reduce((a,c)=>a+Math.min(1,(R.out[c].yr+allyOut(c))/Math.max(reqOut(c),1e-9)),0)/9*100};
  const pick=os=>{const ok=os.map((o,k)=>k).filter(k=>(os[k].pc||0)<=S.pc&&(os[k].$||0)<=S.budget);if(ok.length<2)return ok.length?ok[0]:defOpt({o:os});
    const base=freeze(),un=uidN;let bk=ok[0],bv=-1e9;for(const k of ok){const pc0=S.pc,b0=S.budget,h0=cnS().heat,r0=S.ru?S.ru.heat:0,st0=S.strain;try{evApply(os[k])}catch(e){}const v=worth()+(S.pc-pc0)/12+(S.budget-b0)/.4-(cnS().heat-h0)*.3-((S.ru?S.ru.heat:0)-r0)*.3-(S.strain-st0)*.1;thaw(base);uidN=un;if(v>bv+1e-9){bv=v;bk=k}}return bk};
@@ -137,6 +137,6 @@ const res=await p.evaluate(({bot,scen,years,DUMP,START})=>{
    modelCheck:(()=>{try{const r=btRows();return {ok:r.filter(b=>b.ok).length,of:r.length,miss:r.filter(b=>!b.ok).map(b=>b.n)}}catch(e){return null}})(),lost:Object.fromEntries(Object.entries(S.ledger).sort((a,b)=>b[1].wk-a[1].wk).slice(0,5).map(([k,v])=>[LAYERS[k].n,Math.round(v.wk)])),passed:Object.keys(S.reforms).filter(k=>S.reforms[k]==='passed'),orders:[...S.done.filter(d=>!d.inh&&d.w>=PLAY0).map(d=>d.def),...S.projects.filter(q=>!q.inh).map(q=>q.def+(q.pkg?'(req)':''))]}},{bot,scen,years,DUMP:process.env.AOB_DUMP||null,START:process.env.AOB_START||null});
 res.bot=bot;res.seed=seed;res.secs=Math.round((Date.now()-t0)/1000);res.errors=errs;
 require('fs').writeFileSync(OUT+'/bot_'+bot+'_'+scen+'_'+seed+'.json',JSON.stringify(res));
-if(res.dump)console.log("DUMP",JSON.stringify(res.dump,null,1));
+if(res.dump&&!process.env.AOB_QUIET)console.log("DUMP",JSON.stringify(res.dump,null,1));
 const m=res.marks,L=m[m.length-1];console.log(`${bot} seed ${seed} ${scen}: share ${m.map(x=>x.share+'%').join(' → ')} | finished ${L.finished} of ${L.started} started (avg ${L.avgYears} yr vs plan ${L.planYears}) | reforms ${L.reforms} | builders walked away ${L.walked} | ${res.mid?'2030: '+res.mid.floors+'/'+res.mid.of+' floors':''}${res.scen?' · 2035: '+res.scen.met+'/'+res.scen.of+' targets, '+res.scen.floors+' floors':''} | ${res.secs}s${errs.length?' ERRORS '+errs[0]:''}`);
 await b.close()})();

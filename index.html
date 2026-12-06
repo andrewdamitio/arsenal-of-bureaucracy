@@ -1741,7 +1741,7 @@ details.dbg>summary.dbgh::before{content:"▸";font-size:12px}details.dbg[open]>
 #needs .sct .sct-now b{font:700 15px var(--f-head);color:#efe6cf}#needs .sct .sct-now{color:#9c916f}
 #needs .sct .sct-n{white-space:nowrap}#needs .sct .sct-n .sc-st{margin-right:6px}#needs .sct .sct-n .linkn{color:#e6dcc2}
 #needs .sct .sct-bar{width:30%;min-width:120px}#needs .sct .sct-bar .nb{position:relative;height:9px;background:#0f110d;border:1px solid #3a382c}#needs .sct .sct-bar .nb>i{position:absolute;top:0;bottom:0;left:0}
-#needs .sct .sct-st b{font-weight:600}#needs .sct .sct-st span,#needs .sct .sct-out{display:block;font-size:11.5px;color:#9c916f}#needs .sct .sct-on{color:#8fb6e0}
+#needs .sct .sct-st b{font-weight:600}#needs .sct .sct-st span,#needs .sct .sct-out{display:block;font-size:11.5px;color:#9c916f}#needs .sct .sct-st .sct-dis{color:#d9a441;cursor:help}#needs .sct .sct-on{color:#8fb6e0}
 #needs .sct tr.sct-g td{padding:12px 8px 4px;font:600 11px var(--f-body);letter-spacing:.01em;text-transform:none;color:#c9952a;border-bottom:1px solid #4a4230}#needs .sct tr.sct-g td>span{margin-left:6px;letter-spacing:0;text-transform:none;font-weight:400;color:#9c916f}
 #needs .sct .sct-i{margin-left:5px;cursor:help;color:#8a7850;font-size:12px}#needs .sct tr.sct-rdy{cursor:pointer}#needs .sct tr.sct-rdy:hover td{background:#ffffff08}
 #needs .sct th{white-space:nowrap}#needs .sct .sct-st b{white-space:nowrap}#needs .sct .sct-bar{width:24%;min-width:90px}#needs .sct td{padding:6px 6px}
@@ -3370,9 +3370,11 @@ const EVENTS=[
  {id:'pcbDisrupt',pre:"August 2022: PLA drills around Taiwan forced ships to reroute, adding up to three days to voyages.[c:tw22]",p:.004,once:false,cond:()=>!S.tmods.some(m=>m.id==='pcb'),ic:'▦',t:'Strait tensions delay board shipments',
   body:"PLA exercises around Taiwan close sea lanes and reroute shipping. Chinese and Taiwanese board deliveries fall 30% for six weeks.",
   fx:()=>{tmod('prc','pcb',.7,6,'Strait tensions');tmod('ally','pcb',.7,6,'Strait tensions');S.pc+=4},o:[{l:'Hope it passes.'}]},
- {id:'allyPriority',pre:"March 2024: the EU’s defence industrial strategy set a goal of buying half of members’ equipment from European industry by 2030.[c:edis]",p:.003,once:false,cond:()=>!S.tmods.some(m=>m.label==='Allies prioritize own needs'),ic:'🤝',t:'Allies prioritize their own rearmament',
-  body:"Your allies are rearming too, and their own ministries get first call on their factories. Allied supply falls 25% across the board for a year.",
-  fx:()=>{for(const id in ND)tmod('ally',id,.75,52,'Allies prioritize own needs')},o:[{l:'Understandable. Annoying.'}]},
+ {id:'allyPriority',pre:"March 2024: the EU’s defence industrial strategy set a goal of buying half of members’ equipment from European industry by 2030.[c:edis] Since 2016 the Pentagon has signed non-binding Security of Supply Arrangements with allies including the UK, Australia, Sweden and Singapore.[c:sosa]",p:.003,once:false,cond:()=>S._apAt==null&&!S.tmods.some(m=>m.label==='Allies prioritize own needs'),ic:'🤝',t:'Allies will put their own rearmament first',
+  // announced three months ahead, it hits only defense-only items, and invoking the Security of Supply Arrangements softens it
+  fx:()=>{S._apAt=S.w+13;S._apM=null},
+  body:()=>`Your allies are rearming too. Their defense ministries announce that from ${fmtDate(S._apAt??S.w+13)} their makers of explosives, propellants, shell bodies, seekers and other defense-only parts serve their own forces first. For a year after that, allied supply of those items falls by a quarter; commercial materials are not affected. The Security of Supply Arrangements the Pentagon has signed ask each side to try to put the other’s defense orders first. They are not binding, but invoking them helps.`,
+  o:[{l:'Invoke the Security of Supply Arrangements (−10 PC; allied defense-only items fall 10%, not 25%)',pc:10,fx:()=>{S._apM=.9}},{dflt:1,l:'Accept it (allied defense-only items −25% for a year)',fx:()=>{S._apM=.75}}]},
  {id:'tariffSpat',pre:"June 2018: Section 232 tariffs hit Canadian aluminum, and Canada retaliated on C$16.6 billion of US goods from 1 July.[c:ca232]",fac:['US'],p:.003,once:false,cond:()=>!passed('tariffExempt')&&!S.tmods.some(m=>m.label==='Tariff retaliation'),ic:'💱',t:'Tariff spat with an ally',
   body:"Section 232 tariffs on allied metal provoke retaliation. Canadian smelters redirect output to Europe. Allied aluminum falls 40% for six months.",
   fx:()=>{tmod('ally','al_primary',.6,26,'Tariff retaliation')},
@@ -3536,7 +3538,7 @@ const CRISES={US:[]}; // the race is about production; the old crisis dates are 
 const CRISES_OLD={
  US:[['baltic',weekOf(2029,3,2),'eu','the Baltic'],['strait',weekOf(2031,8,1),'pac','the Taiwan Strait'],['scs',weekOf(2033,5,6),'pac','the South China Sea'],['narva',weekOf(2035,2,5),'eu','Narva']],
 };
-const CRISIS_WIN=.85,CRISIS_TENSE=.6; // on the true coverage score (assumption)
+const CRISIS_WIN=.85,CRISIS_TENSE=.6; // on the coverage score: crises use the true figure, the scenario tests your estimate (assumption)
 for(const fac in CRISES)for(const [id,w,t,place] of CRISES[fac])
   EVENTS.push({id:fac+'_'+id,fac:[fac],fixedW:w,ic:'⚔',t:'Crisis: '+place.replace(/^the /,'').replace(/^./,c=>c.toUpperCase()),fx:()=>crisis(t,id),body:()=>crisisText(id,t,place),o:()=>crisisOpts(id,place)});
 let ED=Object.fromEntries(EVENTS.map(x=>[x.id,x]));
@@ -3730,7 +3732,7 @@ function mhist(force){if(!mOn())return;S.mh=S.mh||[];const last=S.mh.at(-1);if(!
   S.mhk=S.mhk||{};for(const id in S.know){const h=(S.mhk[id]=S.mhk[id]||[]),v=+(S.know[id]||0).toFixed(1);if(!h.length||Math.abs(h.at(-1)[1]-v)>=.3)h.push([S.w,v])}}
 const MH_I={pc:1,budget:2,strain:3,lev:4,cn:5,cred:6};
 function tmod(kind,id,mult,weeks,label){S.tmods.push({kind,id,mult,left:weeks,label})}
-function tm(kind,id){let m=1;for(const x of S.tmods)if(x.kind===kind&&x.id===id)m*=x.mult;return m}
+function tm(kind,id){let m=1;for(const x of S.tmods)if(x.kind===kind&&x.id===id&&!(SUSTAIN&&x.left<9999))m*=x.mult;return m}
 // Buyers and their suppliers hold stocks of imported materials and parts. When an export ban or sanction cuts a source, those stocks
 // carry production for a while: the flow that actually reaches plants falls to the new level over INV_WK weeks for a full cut.
 // When supply resumes it takes about RES_WK weeks for shipments to arrive. Both are estimates.
@@ -3812,7 +3814,8 @@ function ceilProj(alt){const key=alt?(alt.drop!=null?'d'+alt.drop:alt.def?alt.de
     for(const pl of S.plants)if(!pl.full&&pl.yield<1)added.push({pl,y0:pl.yield,w:save.w,rw:Math.max(8,rampWeeks(S.know[pl.target]??40,pl.yield,pl.rampM||1))});
     const step=alt?26:13,pts=new Set();for(let t=save.w;t<=END_W;t+=step)pts.add(t);for(const e of evs)pts.add(e.w);pts.add(END_W);
     let w=save.w,i=0;
-    for(const t of [...pts].sort((a,b)=>a-b)){while(w<t){labTick();w++;S.w=w}
+    for(const t of [...pts].sort((a,b)=>a-b)){while(w<t){labTick();w++;S.w=w;for(const m of S.tmods)m.left--} // temporary disruptions clear on schedule
+      S.tmods=S.tmods.filter(m=>m.left>0);
       while(i<evs.length&&evs[i].w<=t){const p=evs[i].fake||S.projects.find(q=>q.uid===evs[i].uid);if(p)pjFinish(p,t,added);i++}
       for(const a of added)a.pl.yield=Math.min(1,a.y0+(1-a.y0)*Math.max(0,t-a.w)/a.rw);
       // new capacity is assumed ordered; existing lines keep today’s orders
@@ -4268,8 +4271,8 @@ function scenEval(t,m,ctx){
       cov[c]=req>1e-9?have/req:9;needInv[c]=per>0?req/per:0}
     if(wt>0&&a>0){const v=clamp(cov[c],.02,1.5);num+=wt/v;den+=wt;if(cov[c]<bmin){bmin=cov[c];bind=c}}}
   return {score:den?den/num:1,cov,wks,needInv,bind,wk:P.wk}}
-function curCtx(t){const prod={};for(const c in LINES)prod[c]=S.lastOut?S.lastOut[c].yr:lineName(c)*LINES[c].k;return {inv:S.inv,prod,E:S.enemy[t],w:S.w}}
-function scenUpdate(){S._sc={};for(const t of ['pac','eu']){if(!S.theaters.includes(t))continue;const x=curCtx(t),o={};for(const m of [...MODES,'true'])o[m]=scenEval(t,m,x);Object.assign(o,band(t,x));o.est.score0=o.est.score;o.est.score=o.med.score;S._sc[t]=o}}
+function curCtx(t,sus){const prod={},X=sus?susR().out:null;for(const c in LINES)prod[c]=X?X[c].yr:S.lastOut?S.lastOut[c].yr:lineName(c)*LINES[c].k;return {inv:S.inv,prod,E:S.enemy[t],w:S.w}}
+function scenUpdate(sus){S._sc={};for(const t of ['pac','eu']){if(!S.theaters.includes(t))continue;const x=curCtx(t,sus),o={};for(const m of [...MODES,'true'])o[m]=scenEval(t,m,x);Object.assign(o,band(t,x));o.est.score0=o.est.score;o.est.score=o.med.score;S._sc[t]=o}}
 function ratio(t){return S._sc?.[t]?.est.score??1}
 function trueScore(t){return S._sc?.[t]?.true.score??1}
 // Need: the in-service level that would cover the scenario in the binding theater (central estimate)
@@ -5875,7 +5878,11 @@ function rayonReady(){if(S.fac!=='US'||S.w<PLAY0+52||!S.nodes.rayon||S.sandbox)r
 function rayonRestart(){const dur=[0,0,26,52,52,12];
   const p={uid:uidN++,def:'d_rayon',nm:'Private US Rayon Restart',stage:0,prog:0,dur,sched:[],obs:[],gm:.6,adv:0,started:S.w,spent:0,priv:1,lm:{PERMIT:.5,LEGAL:.5}};
   S.projects.push(p);enterStage(p);S._rayP=p.uid;log('🧵 A US firm restarts missile-grade rayon on its own money: permits, a plant and qualification still ahead.','good')}
+// the items allies' own rearmament claims first: those with no civilian market to speak of
+const AP_DEF=()=>ORDER.filter(id=>(ND[id].civ??0)<.25);
 function eventsTick(){
+  if(S._apAt!=null&&S.w>=S._apAt){const m=S._apM??.75;for(const id of AP_DEF())tmod('ally',id,m,52,'Allies prioritize own needs');
+    log(`🤝 Allied makers of defense-only parts now serve their own forces first: allied supply of those items −${pct(1-m)} for a year${m>.8?', softened by the Security of Supply Arrangements':''}.`,'bad');S._apAt=null;S._apM=null}
   for(const e of EVENTS){
     if(!facOk(e)||e.manual)continue;if(e.once!==false&&S.fired[e.id])continue;
     let fire=false;if(e.when)fire=e.when();else if(S.evAt[e.id]!=null)fire=S.evAt[e.id]===S.w;else if(e.p)fire=(!e.cond||e.cond())&&rand('r50')<e.p;
@@ -6953,6 +6960,11 @@ function makersHTML(id,P){const isL=id.startsWith('L:'),l=isL?id.slice(2):null,y
 // lift one titled section out of a page: [page without it, the section]
 function takeSec(h,title){const k=h.indexOf('<div class="dsec"><h4>'+title);if(k<0)return [h,''];let d=0,e=k;const re=/<div\b|<\/div>/g;re.lastIndex=k;let m;
   while((m=re.exec(h))){d+=m[0]==='</div>'?-1:1;if(d===0){e=m.index+6;break}}return [h.slice(0,k)+h.slice(e),h.slice(k,e)]}
+// single-plant explosives: what one accident would do. An accident hits only the original plant, so a second US source limits it
+const BLAST={ap:[.8,40],nc:[.7,20],rdx:[.6,20]};
+function blastRisk(id){const b=BLAST[id];if(!b||S.fac!=='US'||!(S.nodes[id]?.base>0))return '';const [hit,wk]=b,ls=Object.keys(LINES).filter(c=>upOf('L:'+c).has(id)).map(c=>lc(LINES[c].n));
+  const base=S.nodes[id].base,own=plantsFor('node',id).reduce((a,pl)=>a+pl.gain*pl.yield,0),cut=hit*base/(base+own);
+  return `<p class="warnp">Single point of failure: an explosion at the one US plant would cut ${lc(ND[id].n)} ${pct(hit)} for up to ${wk} weeks, slowing ${lst2(ls)}. ${own>base*.05?`Your newer US capacity would not be hit: an accident now costs ${pct(cut)} of US supply.`:'A second US source would not be hit: building one limits the damage.'}</p>`}
 function dossierHTML(id,P){
   const sb=`<div class="dsb">${[1,2,3,4].map(t=>`<div class="dsbt">T${t} · ${TIERS[t]}</div>`+NODES.filter(n=>n.t===t).map(n=>{const st=nodeStatus(P[n.id]);return `<div class="dsbi ${n.id===id?'on':''}" data-a="node" data-n="${n.id}"><i class="dot st-${st}"></i>${n.n}</div>`}).join('')).join('')}
     <div class="dsbt">T5 · ${TIERS[5]}</div>${S.order.map(l=>{const o=S._R.out[l],r=o.n/Math.max(o.cap,1e-9);return `<div class="dsbi ${id==='L:'+l?'on':''}" data-a="node" data-n="L:${l}"><i class="dot st-${r>=.999?'ok':r>=.8?'tight':'short'}"></i>${LINES[l].n}</div>`}).join('')}</div>`;
@@ -6996,7 +7008,7 @@ function dossierHTML(id,P){
     if(n.in.length)groups[`Raise the materials ceiling <span class="grps">— fix what it is made from: ${n.in.map(i=>`<span class="linkn" data-a="node" data-n="${i}">${lc(ND[i].n)}</span>`).join(', ')}</span>`]=[];
     const act=S.projects.filter(q=>PD[q.def].t.node===id),plants=S.plants.filter(q=>q.target===id),fl=S.nflags[id]||{};
     const sameTier=NODES.filter(x=>x.t===n.t),ix=sameTier.findIndex(x=>x.id===id);
-    main=`${crumb()}<div class="dhead"><span class="dic dtier" data-tip="Tier ${n.t}: ${TIERS[n.t]}">T${n.t}</span><div><h3>${n.n}</h3><div class="sub2">Tier ${n.t} · ${TIERS[n.t]} · ${st==='idle'?`<b class="st-t-idle nodem" data-tip="${tipQ(idleWhy(id,P))}">No demand now</b>`:`${st==='ok'?'':`<b class="st-t-${st}">${({tight:'Tight',short:'Short',cut:'Cut off'})[st]||capF(st)}</b> · `}cover ${pct(Math.min(p.cover,9.99))}`} · PRC exposure ${pct(p.expo)} · <span class="linkn" data-a="why" data-k="know" data-c="${id}">know-how ${Math.round(S.know[id])}</span></div><div class="dlede">${n.d}</div></div><span class="dsp"></span>${back}
+    main=`${crumb()}<div class="dhead"><span class="dic dtier" data-tip="Tier ${n.t}: ${TIERS[n.t]}">T${n.t}</span><div><h3>${n.n}</h3><div class="sub2">Tier ${n.t} · ${TIERS[n.t]} · ${st==='idle'?`<b class="st-t-idle nodem" data-tip="${tipQ(idleWhy(id,P))}">No demand now</b>`:`${st==='ok'?'':`<b class="st-t-${st}">${({tight:'Tight',short:'Short',cut:'Cut off'})[st]||capF(st)}</b> · `}cover ${pct(Math.min(p.cover,9.99))}`} · PRC exposure ${pct(p.expo)} · <span class="linkn" data-a="why" data-k="know" data-c="${id}">know-how ${Math.round(S.know[id])}</span></div><div class="dlede">${n.d}</div>${blastRisk(id)}</div><span class="dsp"></span>${back}
       <button class="pbtn sm" data-a="node" data-n="${sameTier[(ix-1+sameTier.length)%sameTier.length].id}">‹</button><button class="pbtn sm" data-a="node" data-n="${sameTier[(ix+1)%sameTier.length].id}">›</button><div class="jtabs"><button data-a="ovjump" data-s="#makers">🏭 Producers</button><button data-a="flow" data-f="${id}">⇶ Flows</button></div></div>
      ${nodeLinks(id)}<!--CEIL-->${raisePanel(id,P)}<!--AOHERE--><div class="dsec"><h4>${n.in.length?'Made from, and what it feeds':'Where it goes'}</h4>${supplyWeb(id,P)}</div><div class="dsec"><h4>Why it matters</h4><p>${n.d}</p>${I.why?`<p>${I.why}</p>`:''}${n.ss?`<p class="warnp">⚠ ${n.ss}.</p>`:''}
       <div class="kv"><b>Feeds</b><span class="chipsP">${CONSUMERS[id].map(c=>c.startsWith('L:')?`<span class="npill np-ok" data-a="node" data-n="${c}">${LINES[c.slice(2)].n}</span>`:pill(c,P)).join('')}</span><b>Ends up in</b><span>${ends.map(l=>`<span class="linkn" data-a="node" data-n="L:${l}">${LINES[l].n}</span>`).join(' · ')}</span></div></div>
@@ -7375,6 +7387,7 @@ const CITES=[
  {id:'cnfeb25',g:'Policy & trade',t:'Decision to implement export controls on tungsten, tellurium, bismuth, molybdenum and indium related items',pub:'International Energy Agency (policy database)',d:'Feb 2025',url:'https://www.iea.org/policies/26795-decision-to-implement-export-controls-on-tungsten-tellurium-bismuth-molybdenum-and-indium-related-items',use:'MOFCOM and Customs Announcement No. 10 of 2025, 4 Feb 2025.'},
  {id:'mg21',g:'Critical minerals',t:'Impact of the imminent shortage of magnesium on the European aluminium industry',pub:'European Aluminium (position paper)',d:'Sep 2021',url:'https://european-aluminium.eu/wp-content/uploads/2022/08/2021-09-27-position-paper_impact-of-imminent-short-1.pdf',use:'Shaanxi power curbs halved Chinese magnesium output; Europe ~95% import-dependent.'},
  {id:'tw22',g:'Policy & trade',t:'China drills force ships to sail around Taiwan danger zones',pub:'Bloomberg',d:'Aug 2022',url:'https://www.bloomberg.com/news/articles/2022-08-04/china-drills-force-ships-to-circumnavigate-taiwan-danger-zones',use:'Ships rerouted during the 4–7 Aug 2022 drills.'},
+ {id:'sosa',g:'Policy & trade',t:'Security of Supply Arrangements (SOSAs): Background and Issues',pub:'Congressional Research Service (IF11894)',d:'2021',url:'https://www.everycrsreport.com/reports/IF11894.html',use:'Non-binding bilateral arrangements under which the Pentagon and an ally each try to give the other’s defense orders priority; signatories include the UK, Australia, Sweden and later Singapore.'},
  {id:'edis',g:'Policy & trade',t:'The European Union charts its own path for European rearmament',pub:'CSIS',d:'2024',url:'https://www.csis.org/analysis/european-union-charts-its-own-path-european-rearmament',use:'EDIS: half of procurement from European industry by 2030.'},
  {id:'ca232',g:'Policy & trade',t:'Canada imposes retaliatory measures in response to US steel and aluminum tariffs',pub:'McCarthy Tétrault',d:'Jun 2018',url:'https://www.mccarthy.ca/en/insights/blogs/terms-trade/canada-imposes-retaliatory-measures-response-us-steel-and-aluminum-tariffs',use:'C$16.6B of countermeasures from 1 Jul 2018.'},
  {id:'pepcon',g:'Munitions & energetics',t:'The PEPCON explosion',pub:'Clark County Fire Department',d:'1988',url:'https://www.clarkcountynv.gov/government/departments/fire/the-pepcon-explosion',use:'4 May 1988, Henderson NV; one of two US ammonium perchlorate producers.'},
@@ -7591,7 +7604,7 @@ const ASSUMPTIONS=[
  ['Shared shortages','When an input is short, it goes first to what the requirement calls for, the way rated defense orders are filled. Every line gets an equal share up to a quarter of its requirement, counted no larger than its 2027 output, so none stops outright and a line scaled up many times cannot crowd out the rest; then lines fill to their requirement in your priority order; only then does capacity beyond the requirement get anything. Overbuilding one line no longer drains the inputs every other line needs. (A game simplification of the Defense Priorities and Allocations System.)'],
  ['Mid-length fixes','Supplier shifts add 15% of existing domestic capacity over a 13-week hiring ramp for $0.08B a year each and raise equipment-problem odds at new plants by 30%. While any shifts run, each line or supplier faces about a 0.25% weekly chance of an outage, rising to 0.75% after a year of wear: worn equipment (−30% for 4–8 weeks), an injury and safety stand-down (−40% for 2–4 weeks), or, where explosives are handled, a fire (−65% for 10–20 weeks). Repairs reset some of the wear. Overtime is linked to a 61% higher injury rate[c:dembe05] (estimates, set against Scranton’s rise, which also needed a $400M modernization).[c:scranton24] An undefinitized contract action ends contracting in about 4 weeks for 10% of the price, with a 25% chance of a cost overrun at construction (estimates; the risk itself is documented by the DoD IG).[c:ucaig] Not offered as fast fixes because they were not fast in practice: buying an ally’s production (Japan’s PAC-3 export took about two years from the December 2023 rule change to first delivery)[c:jpac3] and restarting closed lines.'],
  ['Hyperscale drone plant','Modeled on Anduril’s Arsenal-1 (about $1B and 4,000 jobs);[c:arsenal1] its output of 80,000 small drones a year once ramped is a game estimate.'],
- ['Mandates','Each mandate has a floor halfway from the January 2027 level to the real target (for the magnet target, 60% of it; content cut by a quarter; output held at 90%). Each scenario’s targets come from public goals (cited on the mandate card); the deadline of January 2030 reflects the threat windows cited. The Eastern Flank has no halfway floors: its test comes in January 2029, the year Germany’s military chief names, and failing it caps the 2035 verdict at Shortfall. The US shares (1,800 interceptors and 1,800 strike missiles a year, 9 surface ships out of CRS’s 11 battle-force ships a year, 16,000 rockets of the planned 19,002, 330,000 drones a year from the Army’s million-in-three-years plan) are game estimates. The tests reuse the campaign model on the true hidden values (pass at 85% coverage), or remove all Chinese supply at once (pass if you keep 80% of output). The verdict names are design choices.'],
+ ['Mandates','Each mandate has a floor halfway from the January 2027 level to the real target (for the magnet target, 60% of it; content cut by a quarter; output held at 90%). Each scenario’s targets come from public goals (cited on the mandate card); the deadline of January 2030 reflects the threat windows cited. The Eastern Flank has no halfway floors: its test comes in January 2029, the year Germany’s military chief names, and failing it caps the 2035 verdict at Shortfall. The US shares (1,800 interceptors and 1,800 strike missiles a year, 9 surface ships out of CRS’s 11 battle-force ships a year, 16,000 rockets of the planned 19,002, 330,000 drones a year from the Army’s million-in-three-years plan) are game estimates. The tests reuse the campaign model on your intelligence estimate, the middle of the range you see all game (pass at 85% coverage; the hidden true values are revealed afterwards but do not decide it), or remove all Chinese supply at once (pass if you keep 80% of output). The verdict names are design choices.'],
  ['The Record','Spending, laws, decisions and paperwork are counted from January 2027. Industrial jobs are estimated at 1,500 direct manufacturing jobs per $1B of plant investment at full output, scaled by each plant’s yield. Anduril’s Arsenal-1 (about 4,000 direct jobs for $1B) is the labor-heavy end;[c:arsenal1] mines, chemical plants and refineries employ far fewer people per dollar. Construction and indirect jobs are not counted.'],
  ['Decisions','Obstacles, plant problems and news that need a choice wait 12 weeks. If you do not choose, the status-quo option is taken: one marked as the default (extending the 2027 truce, staying out of a Middle East war, declining Ukraine’s request), otherwise the free option that resolves fastest, otherwise the cheapest you can afford. A stalled program makes no progress while its decision waits. Game design, not sourced.'],
  ['Allied sourcing limits','The bars themselves are statutory: Navy ships only from US yards (10 U.S.C. 8679)[c:yard8679] and bearings only from the US or Canada (DFARS 225.7009).[c:dfarsbr] Their game effect is a simplification: no allied supply or emergency buys for shipyards, submarine yards or bearings until a bill, waiver or presidential exception lifts them. The capacity the Ensuring Naval Readiness Act adds (+0.5 of base shipyard capacity, +3 surface ships a year)[c:s406] is an estimate. Specialty metals are limited to about 28 qualifying countries; that bar is not modeled item by item.'],
@@ -8333,6 +8346,20 @@ function recBody(){const R=S._R||production(false),r0=S.rec0,cs=Object.keys(LINE
   return h}
 /* ---------- threat scenarios: dated mandates from real targets, and a test at the deadline ---------- */
 let NO_PRC=false; // set while testing what survives if China switches everything off
+// set while working out sustained output: what the lines make with temporary disruptions set aside (accidents, explosions, strikes, storms,
+// grid emergencies, cyberattacks, permit fights, export bans and a year of allied slowdown: every timed effect). Permanent losses still count:
+// China's bans and Beijing's steps, closures, retirements. The targets, the 75% floor and the tests are judged on it; the output a disruption
+// costs still comes out of your stocks, so it weighs on the campaign test that way
+let SUSTAIN=false;
+function susR(){const R=S._R;if(R&&S._RSof===R&&S._RS)return S._RS;let X;if(!S.tmods.some(m=>m.left<9999))X=R||production(false);else{SUSTAIN=true;try{X=production(false)}finally{SUSTAIN=false}}if(R){S._RS=X;S._RSof=R}return X}
+const susOut=c=>susR().out[c].yr;
+// a line held below what it sustains by temporary disruptions: what it makes now, what it sustains, and what is in the way (null if nothing)
+function disOf(c,live=S._R||production(false),sus=susR()){const a=live.out[c].yr,b=sus.out[c].yr;if(!(b>1e-9)||a>=b*.97)return null;const up=upOf('L:'+c);
+  const ms=S.tmods.filter(m=>m.left<9999&&m.mult<1&&(m.kind==='line'?m.id===c:up.has(m.id))),labs={};for(const m of ms){const k=m.label||'Disruption',x=labs[k]||(labs[k]={left:0,d:0});x.left=Math.max(x.left,m.left);x.d=Math.max(x.d,1-m.mult)}
+  // the deepest first
+  return {c,live:a,sus:b,labs:Object.entries(labs).sort((p,q)=>q[1].d-p[1].d||q[1].left-p[1].left).map(([l,x])=>({l,left:x.left}))}}
+const disAll=()=>{const L=S._R||production(false),X=susR();return Object.keys(LINES).map(c=>disOf(c,L,X)).filter(Boolean)};
+const disTxt=d=>d.labs.slice(0,2).map(x=>`${lc(x.l)} (${x.left} more week${x.left===1?'':'s'})`).join(' and ')||'a temporary disruption';
 const outOf=c=>(S._R||production(false)).out[c].yr;
 const SCENS=[
  {id:'taiwan',n:'The Taiwan Window',rival:'pac',ic:FLAGS.cn,art:'art/formosa-ink.webp',artAlt:'Pen-and-ink relief map of Taiwan, with the Chinese coast to the northwest',mid:weekOf(2030,0,7),dl:weekOf(2035,0,8),
@@ -8392,16 +8419,16 @@ function scStartRow(sc,m,i){const v=SC_START[sc.id]?.[i];if(v==null)return null;
 function freeSup(id,P){const x=srcSplit(id,P);return x.dom+x.ally+x.neut+x.spot}
 const need27=id=>S.rec0?.need?.[id]??(S._R||production(false)).P[id]?.need??0,req27=c=>S.rec0?.req?.[c]??reqOut(c,PLAY0);
 // China-free supply of the given items, each against what the lines needed in January 2027 (capped at all of it), averaged
-function freeShare(ids){const P=(S._R||production(false)).P,xs=ids.filter(id=>P[id]&&need27(id)>1e-6);return xs.length?xs.reduce((a,id)=>a+Math.min(1,freeSup(id,P)/need27(id)),0)/xs.length:1}
+function freeShare(ids){const P=susR().P,xs=ids.filter(id=>P[id]&&need27(id)>1e-6);return xs.length?xs.reduce((a,id)=>a+Math.min(1,freeSup(id,P)/need27(id)),0)/xs.length:1}
 const freeShare0=ids=>{const r0=S.rec0||{},xs=ids.filter(id=>(r0.need?.[id]??0)>1e-6);return xs.length&&r0.free?xs.reduce((a,id)=>a+Math.min(1,(r0.free[id]||0)/r0.need[id]),0)/xs.length:null};
 // what the lines would build with every Chinese and Russian input cut, counted against the requirement (each line up to all of it),
 // as a share of what they counted in January 2027: more output on any line raises it, and new output that relies on China cannot lower it
 function cfShare(lines,cut){const r0=S.rec0?.out||{};let a=0,b=0;for(const c of lines){const q=Math.max(req27(c),1e-9);a+=Math.min(1,cut[c].yr/q);b+=Math.min(1,(r0[c]??0)/q)}return b>1e-9?a/b:1}
 // no line left behind: a target counts only while every weapon line makes at least 75% of its January 2027 output
 const GUARD=.75;
-function guardOf(){const r0=S.rec0?.out||{},out=(S._R||production(false)).out,low=Object.keys(LINES).filter(c=>(r0[c]??0)>1e-9&&out[c].yr<GUARD*r0[c]);return {ok:!low.length,low}}
+function guardOf(){const r0=S.rec0?.out||{},out=susR().out,low=Object.keys(LINES).filter(c=>(r0[c]??0)>1e-9&&out[c].yr<GUARD*r0[c]);return {ok:!low.length,low}}
 function keepOf(lines){const k=`${S.w}|${S.projects.length}|${S.plants.length}|${S.spot?.length||0}|${S.budget.toFixed(3)}`;if(S._kpc?.k===k)return S._kpc.v;
-  const R0=production(false),now=R0.out;NO_PRC=true;let R1;try{R1=production(false)}finally{NO_PRC=false}const cut=R1.out;
+  SUSTAIN=true;let R0,R1;try{R0=production(false);NO_PRC=true;R1=production(false)}finally{NO_PRC=false;SUSTAIN=false}const now=R0.out,cut=R1.out;
   const by=Object.fromEntries(lines.map(c=>{const d=S.rec0?.out?.[c]||0;return [c,d>1e-9?cut[c].yr/d:1]})),v=cfShare(lines,cut);
   // what holds output up once China stops: civilian supply taken under defense priority, and stockpiles drawn
   const div=ORDER.filter(id=>(R1.P[id].div||0)>(R0.P[id].div||0)*1.05+1e-6),stk=ORDER.filter(id=>(R1.P[id].usedStock||0)>(R0.P[id].usedStock||0)+1e-6);
@@ -8412,21 +8439,23 @@ function mandVal(m){const r0=S.rec0||{},x=mandValRaw(m),fl=mandFloor(m),g=guardO
   // the guard: reached but not counted while a weapon line has fallen below 75% of January 2027
   return {...x,fl,ok:x.ok&&g.ok,half:(x.ok||half)&&g.ok,held:(x.ok||half)&&!g.ok,reached:x.ok}}
 function mandValRaw(m){const r0=S.rec0||{};
-  if(m.c)return {v:outOf(m.c),ok:outOf(m.c)>=m.tgt*.999,show:v=>m.dec?fmt(v,1):fmtN(v)};
+  if(m.c)return {v:susOut(m.c),ok:susOut(m.c)>=m.tgt*.999,show:v=>m.dec?fmt(v,1):fmtN(v)};
   if(m.kind==='magnets'){const v=freeShare(['magnets']);return {v,ok:v>=m.tgt-1e-9,show:pct}}
   if(m.kind==='free'){const v=freeShare(CN_MIN());return {v,ok:v>=m.tgt-1e-9,show:pct}}
   if(m.kind==='expo'){const t=(r0.expo||S.exposure)*m.tgt;return {v:S.exposure,ok:S.exposure<=t,t,show:pct}}
-  if(m.kind==='hold'){const v=Math.min(...m.lines.map(c=>outOf(c)/Math.max(r0.out?.[c]||1e-9,1e-9)));return {v,ok:v>=.999,show:pct}}
+  if(m.kind==='hold'){const v=Math.min(...m.lines.map(c=>susOut(c)/Math.max(r0.out?.[c]||1e-9,1e-9)));return {v,ok:v>=.999,show:pct}}
   if(m.kind==='keep'){const {v}=keepOf(m.lines);return {v,ok:v>=m.tgt-1e-9,show:pct}}
-  if(m.kind==='suff'){const v=raceIdx((S._R||production(false)).out);return {v,ok:v>=m.tgt-1e-9,show:pct}}
-  if(m.kind==='lines'){const out=(S._R||production(false)).out,v=Object.keys(LINES).filter(c=>suffLine(c,out[c].yr)>=.999).length;return {v,ok:v>=m.tgt,show:v=>`${Math.round(v)} of ${Object.keys(LINES).length}`}}
-  if(m.kind==='margin'){const b=baseAt(),v=b?raceIdx((S._R||production(false)).out)-b[1]:0;return {v,ok:!!b&&v>=m.tgt-1e-9,pend:!b,show:v=>`${v>=0?'+':'−'}${fmt(Math.abs(v)*100,1)} pt`}}}
+  if(m.kind==='suff'){const v=raceIdx(susR().out);return {v,ok:v>=m.tgt-1e-9,show:pct}}
+  if(m.kind==='lines'){const out=susR().out,v=Object.keys(LINES).filter(c=>suffLine(c,out[c].yr)>=.999).length;return {v,ok:v>=m.tgt,show:v=>`${Math.round(v)} of ${Object.keys(LINES).length}`}}
+  if(m.kind==='margin'){const b=baseAt(),v=b?raceIdx(susR().out)-b[1]:0;return {v,ok:!!b&&v>=m.tgt-1e-9,pend:!b,show:v=>`${v>=0?'+':'−'}${fmt(Math.abs(v)*100,1)} pt`}}}
 // the test: would it have been enough?
 function scenTest(sc){const T=sc.test;
   if(T.cut){const d=cutDet(),kept=d.score;
     return {d:JSON.parse(JSON.stringify(d)),v:kept,ok:kept>=.8,txt:`If China switched everything off, your lines would still build ${pct(kept)} of what they built in January 2027, counted against the requirement (pass: 80%).`,worst:d.ls.slice().sort((a,b)=>a.cov-b.cov).slice(0,2).map(x=>`${LINES[x.c].n} ${pct(x.cov)}`).join(', ')}}
-  scenUpdate();const tr=trueScore(T.t),es=ratio(T.t);
-  return {d:{...testDet(T.t,S._sc[T.t].true),est:es},v:tr,ok:tr>=CRISIS_WIN,txt:`Your forces would cover ${pct(tr)} of what a ${T.n} needs (pass: ${pct(CRISIS_WIN)}). Your own estimate was ${pct(es)}: intelligence is never exact.`}}
+  // judged on the intelligence estimate you watch all game (the middle of its range), not on a hidden draw: the true war is shown afterwards.
+  // The line-by-line detail is the planning case; its "had that line held" figure is put on the same footing as the estimate
+  scenUpdate(true);const X=S._sc[T.t],es=X.est.score,tr=X.true.score,pes=X.pes.score,dt=testDet(T.t,X.est),k=es/Math.max(dt?.score||es,1e-9);if(dt?.fix!=null)dt.fix*=k;
+  return {d:{...dt,score:es,est:es,tru:tr,pes},v:es,ok:es>=CRISIS_WIN,rob:pes>=CRISIS_WIN,txt:`Against your intelligence estimate, your stocks and forces would cover ${pct(es)} of what a ${T.n} needs (pass: ${pct(CRISIS_WIN)}).${pes>=CRISIS_WIN?' Robust: you would pass even the pessimistic case.':''} Had the fight come, it would have gone ${tr>=es+.02?'better than':tr<=es-.02?'worse than':'about as'} estimated: ${pct(tr)}.`}}
 function setTheater(t){if(S.fac!=='US')return;S.theaters=[t];scenUpdate();PJC.clear();S.trk=null;S.trk0=null;S._trkT=null} // a new yardstick is not progress: the outlooks start fresh
 // a scenario with no halfway floors (the Eastern Flank): one test at its own date, the targets judged at the end
 const NF=sc=>!!sc?.noFloors;
@@ -8451,7 +8480,7 @@ function testDet(t,o){if(!o?.cov)return null;const s=SCEN[t],f=F(),ls=[];let num
   return {t,wk:o.wk,score:den?den/num:1,weak,fix,ls:ls.map(({c,cov,wks,mun})=>({c,cov:+(+cov).toFixed(4),wks:wks==null?null:+(+wks).toFixed(3),mun}))}}
 // the cutoff test, line by line: what each line would still build with every Chinese and Russian input cut, against January 2027
 function cutDet(){const k=`${S.w}|${S.projects.length}|${S.plants.length}|${S.spot?.length||0}|${S.budget.toFixed(3)}`;if(CDC.k===k)return CDC.v;
-  const r0=S.rec0?.out||{},cs=Object.keys(LINES);NO_PRC=true;let cut;try{cut=production(false).out}finally{NO_PRC=false}
+  const r0=S.rec0?.out||{},cs=Object.keys(LINES);NO_PRC=true;SUSTAIN=true;let cut;try{cut=production(false).out}finally{NO_PRC=false;SUSTAIN=false}
   // each line: China-free output against its own January 2027 output (growth shows above 100%); the score counts them against the requirement
   const ls=cs.filter(c=>(r0[c]??0)>1e-9).map(c=>({c,cov:+(cut[c].yr/r0[c]).toFixed(4)})),score=cfShare(cs,cut);
   const wl=ls.length?ls.reduce((a,b)=>b.cov<a.cov?b:a):null,fix=wl&&wl.cov<1?cfShare(cs,{...cut,[wl.c]:{yr:r0[wl.c]}}):null,v={cut:1,score,weak:wl?.c||null,fix,ls};CDC.k=k;CDC.v=v;return v}
@@ -8465,7 +8494,7 @@ function ckWeak(d,ok,pass){const l=d.ls.find(x=>x.c===d.weak);if(!l)return '';co
   return `<div class="ckweak"><b>⚠ Weak link: ${nm}</b>: ${ckWhat(d,l)}. ${d.cut?'The test counts every line against the requirement':'The test counts the weakest lines hardest'}: had that line ${d.cut?'built as much as in January 2027':l.mun?'lasted the whole campaign':'been at full strength'}, it would read <b>${pct(d.fix)}</b>${d.fix>=pass?', a pass.':`, still short of ${pct(pass)}.`}</div>`}
 // the right-hand column of a checkpoint: what you hold (or, in the cutoff scenario, what survives)
 function holdHTML(sc,T,when){const d=T.d,pass=sc.test.cut?.8:CRISIS_WIN;
-  const head=`<div class="ckh"><div><b>${sc.test.cut?'What survives a cutoff':'What you hold'}</b><span>${sc.test.cut?`What your lines would still build if China switched everything off ${when}, against January 2027`:`Your stocks and forces, if ${SCEN[sc.test.t].short} came ${when}`}</span></div><span class="ckchip ${T.ok?'ok':'no'}">${T.ok?'✓ Passed':'✗ Failed'}</span></div>`;
+  const head=`<div class="ckh"><div><b>${sc.test.cut?'What survives a cutoff':'What you hold'}</b><span>${sc.test.cut?`What your lines would still build if China switched everything off ${when}, against January 2027`:`Your stocks and forces, if ${SCEN[sc.test.t].short} came ${when}`}</span></div><span class="ckchip ${T.ok?'ok':'no'}">${T.ok?(T.rob?'✓ Passed, robust':'✓ Passed'):'✗ Failed'}</span></div>`;
   if(!d)return head+`<p class="${T.ok?'okt':'redt'}">${T.txt}</p>`;
   const v=T.v??d.score,big=`<div class="ckscore"><b class="${T.ok?'okt':'redt'}">${pct(v)}</b><div class="ckbar"><i style="width:${Math.min(1,v)*100}%" class="${T.ok?'ok':'dry'}"></i><span class="ckpass" style="left:${pass*100}%"><em>pass ${pct(pass)}</em></span></div><span class="cksv">${sc.test.cut?'of January 2027, counted against the requirement; growth counts':'of what the campaign needs, all lines weighed together'}</span></div>`;
   const bar=(l,fill,cls,val)=>`<div class="ckr${l.c===d.weak&&!T.ok?' weak':''}"><span class="ckn">${LINES[l.c].n}</span><div class="ckt">${fill}</div><span class="ckv ${cls}">${val}</span></div>`;
@@ -8475,7 +8504,7 @@ function holdHTML(sc,T,when){const d=T.d,pass=sc.test.cut?.8:CRISIS_WIN;
     if(mun.length)rows+=`<div class="cksub">Magazines over a ${D}-day campaign <span>how long each stock lasts, with what your lines and allies add during the fighting; each tick is a week</span></div>`+mun.map(l=>{const ok=l.cov>=1,w=ok?1:Math.max(0,l.wks)/d.wk;
       return bar(l,tk.join('')+`<i class="${ok?'ok':'dry'}" style="width:${Math.min(1,w)*100}%"></i>`,ok?'okt':'redt',ok?`lasts all ${D} days`:l.wks*7<1?'empty from day 1':`dry on day ${Math.max(1,Math.ceil(l.wks*7))}`)}).join('');
     if(pl.length)rows+=`<div class="cksub">Forces on hand <span>ships, submarines and aircraft available, against what the campaign needs</span></div>`+pl.map(l=>bar(l,`<i class="${l.cov>=1?'ok':l.cov>=.6?'mid':'dry'}" style="width:${Math.min(1,l.cov)*100}%"></i>`,l.cov>=1?'okt':l.cov>=.6?'ckgold':'redt',l.cov>=1?'enough':pct(l.cov)+' of need')).join('')}
-  const est=d.est!=null?`<p class="cknote">Your own estimate was ${pct(d.est)}: intelligence is never exact.</p>`:'';
+  const est=d.tru!=null?`<p class="cknote">Judged on your intelligence estimate, the middle of the range you watched all game.${T.rob?' <b class="okt">Robust:</b> you would have passed even the pessimistic case.':''} Had the fight come, it would have gone ${d.tru>=d.est+.02?'better than':d.tru<=d.est-.02?'worse than':'about as'} estimated: ${pct(d.tru)}.</p>`:d.est!=null?`<p class="cknote">Your own estimate was ${pct(d.est)}: intelligence is never exact.</p>`:'';
   return head+big+ckWeak(d,T.ok,pass)+rows+est}
 // the left-hand column: what you make, against the mandates
 function makeHTML(r,mid){const nf=NF(SCD[S.scen]),atT=r.ms.filter(x=>x.ok).length,n=nf?atT:mid?r.floors:r.met,of=r.ms.length,e0=S.rec0?.expo||0;
@@ -8485,7 +8514,8 @@ function makeHTML(r,mid){const nf=NF(SCD[S.scen]),atT=r.ms.filter(x=>x.ok).lengt
     const st=x.held?'✗ reached, not counted':nf?(mid?(x.ok?'✓ at the target':'judged in 2035'):(x.ok?'✓ target met':'✗ missed')):mid?(x.ok?'✓ at the real target':x.half?'✓ floor met':'✗ below the floor'):(x.ok?'✓ target met':x.half?'◐ floor met only':'✗ missed');
     return `<div class="ckm"><span class="ckn">${x.n}</span><div class="ckt" data-tip="${tipQ(`<b>${x.n}</b><br>${nf?'':`Halfway floor: ${low?'at most ':''}${mFmt(x,x.fl)}<br>`}Real target, 2035: ${low?'at most ':''}${mFmt(x,x.t)}<br>Reached: ${mFmt(x,x.v)}`)}"><i class="${cls}" style="width:${(f*100).toFixed(1)}%"></i>${nf?'':`<span class="ckfl" style="left:${(ff*100).toFixed(1)}%"></span>`}</div><span class="ckv"><b>${mFmt(x,x.v)}</b> <em>/ ${low?'≤ ':''}${mFmt(x,x.t)}</em></span><span class="ckst ${tc}">${st}</span>${x.why?`<span class="ckwhy">↳ ${x.why}</span>`:''}</div>`};
   const gd=r.guard?(r.guard.ok?'<p class="cknote okt">No line left behind: every weapon line holds at least 75% of its January 2027 output.</p>':`<p class="cknote redt"><b>No target counts:</b> ${r.guard.low.map(c=>lc(LINES[c].n)).join(', ')} ${r.guard.low.length>1?'have':'has'} fallen below 75% of January 2027 output.</p>`):'';
-  return head+`<div class="ckm ckmh"><span>${SCD[S.scen]?.open?'Target':'Mandate'}</span><span>Toward 2035${nf?'':' <i class="ckflk"></i> floor'}</span><span>Now / target</span><span></span></div>`+r.ms.map(row).join('')+gd}
+  const dn=r.dis?.length?`<p class="cknote"><b>Set aside as temporary:</b> ${r.dis.map(d=>`${lc(LINES[d.c].n)} at ${pct(d.live/d.sus)} of what your base sustains (${disTxt(d)})`).join('; ')}. The mandates count what your base sustains; the output lost came out of your stocks.</p>`:'';
+  return head+`<div class="ckm ckmh"><span>${SCD[S.scen]?.open?'Target':'Mandate'}</span><span>Toward 2035${nf?'':' <i class="ckflk"></i> floor'}</span><span>Now / target</span><span></span></div>`+r.ms.map(row).join('')+gd+dn}
 function ckGrid(sc,r,mid){return `<div class="ckgrid"><div class="ckcol">${makeHTML(r,mid)}</div><div class="ckcol ckhold">${holdHTML(sc,r.test,mid?'today':NF(sc)?`in January ${dateOf(sc.mid).getFullYear()}`:'in January 2035')}</div></div>`}
 function ckTiles(sc,r,mid){const R=S._R||production(false),race=raceIdx(R.out),r0=S.rec0?.out,race0=r0?raceIdx(null,PLAY0,c=>r0[c]??0):null,pass=sc.test.cut?.8:CRISIS_WIN,T=r.test,v=T.v??T.d?.score??0;
   const nf=NF(sc),my=dateOf(sc.mid).getFullYear();
@@ -8504,13 +8534,13 @@ function rdyRow(sc){if(S.scenRes||!S.rec0)return '';const cut=!!sc.test.cut,pass
     const h=S.hist.findLast(h=>h.w<=S.w-8&&h[t]!=null);if(h&&S.w>PLAY0){dl=(v-h[t])*100;since=MON[dateOf(h.w).getMonth()]}}
   const l=d.ls.find(x=>x.c===d.weak),col=v>=pass?'#76b357':v>=CRISIS_TENSE?'#d9a441':'#d0503f';
   const tip=cut?`<b>If China cut you off today</b><br>What your lines would still build with every Chinese and Russian input cut, counted against the requirement and compared with January 2027: more China-free output on any line raises it. The checkpoints judge this figure. Pass: ${pct(pass)}.`
-    :`<b>If the fight came today</b><br>Your intelligence estimate of how far your stocks and forces would cover ${SCEN[sc.test.t].short}: the middle of the likely outcomes${lo!=null?`. Eight times in ten the true figure lies between ${pct(lo)} and ${pct(hi)}, the bracket under the bar`:''}. The checkpoints judge the true figure, which can differ. Pass: ${pct(pass)}. Click for Stocks & needs.`;
+    :`<b>If the fight came today</b><br>Your intelligence estimate of how far your stocks and forces would cover ${SCEN[sc.test.t].short}: the middle of the likely outcomes${lo!=null?`. Eight times in ten the true figure lies between ${pct(lo)} and ${pct(hi)}, the bracket under the bar`:''}. The checkpoints judge this estimate, so what you see is what is judged; the true figure is revealed afterwards. Pass: ${pct(pass)}. Click for Stocks & needs.`;
   return `<div class="sc-sep" data-tip="${tipQ(tip)}">${cut?'If China cut you off today':'If the fight came today'}</div><div class="sc-sub">${cut?`What every line would still build with no Chinese or Russian inputs, against January 2027. Judged in 2030 and 2035; pass ${pct(pass)}.`:`How far your stocks and forces would last in ${SCEN[sc.test.t].short}, as your intelligence estimates it. Judged in 2030 and 2035; pass ${pct(pass)}.`}</div><div class="sc-m sc-rdy" data-a="view" data-v="arsenal" data-tip="${tipQ(tip)}"><span class="sc-n"><span class="sc-st ${v>=pass?'met':v>=CRISIS_TENSE?'half':'no'}">${v>=pass?'✓':'⚔'}</span> ${cut?'Output kept, all lines':sc.test.n[0].toUpperCase()+sc.test.n.slice(1)+' (estimate)'}</span><div class="nb"><i style="width:${Math.min(1,v)*100}%;background:${col}"></i>${lo!=null?`<i class="rdyband" style="left:${Math.min(1,lo)*100}%;width:${Math.max(0,Math.min(1,hi)-Math.min(1,lo))*100}%"></i>`:''}<span class="mk" style="left:${pass*100}%"></span></div><span class="sc-val"><b>${pct(v)}</b> / ${pct(pass)}</span></div>
     <div class="sc-wk">${lo!=null?`<span class="rdyrng"><i></i>Likely range ${pct(lo)}–${pct(hi)}</span> · `:''}${l?`${v>=pass?'Weakest':'Weak link'}: <b>${LINES[l.c].n}</b>: ${ckWhat(d,l)}`:''}${dl!=null&&Math.abs(dl)>=.5?` <span class="${dl>0?'up':'dn'}">${dl>0?'▲':'▼'}${fmt(Math.abs(dl),0)} pt since ${since}</span>`:''}</div>`}
 // January 2030, when the window opens: are you halfway there, and would what you hold be enough today?
 function scenMidJudge(){const sc=SCD[S.scen],ms=sc.mand.map(m=>({n:m.n,...mandVal(m),m})),t=scenTest(sc),fl=ms.filter(x=>x.half).length;
   const verdict=NF(sc)?(t.ok?'FLANK HELD':'FLANK EXPOSED'):fl===ms.length?(t.ok?'ON TRACK':'ON TRACK, BUT EXPOSED'):fl>=ms.length/2?'BEHIND':'FAR BEHIND';
-  S.scenMid={w:S.w,verdict,floors:fl,of:ms.length,guard:guardOf(),ms:ms.map(x=>({why:x.half?'':mandWhy(x.m),n:x.n,v:x.v,ok:x.ok,half:x.half,held:x.held,fl:x.m.kind==='expo'?(S.rec0?.expo||0)*x.fl:x.fl,t:x.t??x.m.tgt,pct:!!x.m.pct,dec:!!x.m.dec,low:x.m.kind==='expo',kind:x.m.kind})),test:{v:t.v,ok:t.ok,txt:t.txt,worst:t.worst,d:t.d}};
+  S.scenMid={w:S.w,verdict,floors:fl,of:ms.length,guard:guardOf(),dis:disAll(),ms:ms.map(x=>({why:x.half?'':mandWhy(x.m),n:x.n,v:x.v,ok:x.ok,half:x.half,held:x.held,fl:x.m.kind==='expo'?(S.rec0?.expo||0)*x.fl:x.fl,t:x.t??x.m.tgt,pct:!!x.m.pct,dec:!!x.m.dec,low:x.m.kind==='expo',kind:x.m.kind})),test:{v:t.v,ok:t.ok,txt:t.txt,worst:t.worst,d:t.d}};
   log(`🎯 ${sc.n}, ${fmtDate(S.w)}: ${vT(verdict)} (${NF(sc)?`test ${t.ok?'passed':'failed'}`:`${fl} of ${ms.length} floors; test ${t.ok?'passed':'failed'}`}). Real targets are judged ${fmtDate(sc.dl)}.`,(NF(sc)?t.ok:fl===ms.length)?'good':'bad');if(!S.sim){S.modal='scenMid';S.speed=0}}
 function scenMidHTML(){const sc=SCD[S.scen],r=S.scenMid;
   return `<div class="paper wide ckp trp"><div class="hd"><span class="ic">${sc.ic}</span>${sc.n}: January ${dateOf(sc.mid).getFullYear()}, ${sc.midN||'the halfway check'}</div><div class="bd">
@@ -8519,7 +8549,7 @@ function scenMidHTML(){const sc=SCD[S.scen],r=S.scenMid;
     <div class="ft trft"><button class="pbtn" data-a="yrrec">${vic('rec')}The full record</button><button class="pbtn primary" data-a="close">Keep building ▸ January 2035</button></div></div>`}
 function scenJudge(){const sc=SCD[S.scen],ms=sc.mand.map(m=>({n:m.n,...mandVal(m),m})),t=NF(sc)&&S.scenMid?S.scenMid.test:scenTest(sc),met=ms.filter(x=>x.ok).length;
   const half=ms.filter(x=>x.half).length,verdict=NF(sc)?(!t.ok?'SHORTFALL':met===ms.length?'MANDATE MET':met>=ms.length/2?'ENOUGH, BARELY':'TARGETS MISSED'):sc.open?(!t.ok?'SHORTFALL':met===ms.length?'ARSENAL RESTORED':met>=ms.length/2?'GAINED GROUND':'OUT-BUILT'):!t.ok?'SHORTFALL':met===ms.length?'MANDATE MET':half===ms.length?'ENOUGH, BARELY':'TARGETS MISSED';
-  S.scenRes={w:S.w,verdict,met,half:ms.filter(x=>x.half).length,guard:guardOf(),ms:ms.map(x=>({why:x.ok?'':mandWhy(x.m),n:x.n,v:x.v,ok:x.ok,half:x.half,held:x.held,fl:x.m.kind==='expo'?(S.rec0?.expo||0)*x.fl:x.fl,t:x.t??x.m.tgt,pct:!!x.m.pct,dec:!!x.m.dec,low:x.m.kind==='expo',kind:x.m.kind})),test:{v:t.v,ok:t.ok,txt:t.txt,worst:t.worst,d:t.d}};
+  S.scenRes={w:S.w,verdict,met,half:ms.filter(x=>x.half).length,guard:guardOf(),dis:disAll(),ms:ms.map(x=>({why:x.ok?'':mandWhy(x.m),n:x.n,v:x.v,ok:x.ok,half:x.half,held:x.held,fl:x.m.kind==='expo'?(S.rec0?.expo||0)*x.fl:x.fl,t:x.t??x.m.tgt,pct:!!x.m.pct,dec:!!x.m.dec,low:x.m.kind==='expo',kind:x.m.kind})),test:{v:t.v,ok:t.ok,txt:t.txt,worst:t.worst,d:t.d}};
   log(`🎯 ${sc.n}: ${vT(verdict)} (${met} of ${ms.length} ${sc.open?'targets':'mandates'}; test ${t.ok?'passed':'failed'}).`,t.ok?'good':'bad');S.modal='scenEnd';S.speed=0;S.over=true;S.verdict=verdict;S.overWhy=''}
 const mFmt=(x,v)=>x.kind==='margin'?`${v>=0?'+':'−'}${fmt(Math.abs(v)*100,1)} pt`:x.kind==='lines'?`${Math.round(v)} of ${Object.keys(LINES).length}`:x.pct?pct(v):x.dec?(Math.abs(v-Math.round(v))<1e-6?Math.round(v)+'':fmt(v,1)):fmtN(v);
 // the picker before play starts, then the mandate card
@@ -8617,7 +8647,7 @@ function idleOf(c,R=S._R||production(false)){const o=R.out[c];return {st:o.bott?
 function idleTip(c,kind,v,fm=fmtN){const o=(S._R||production(false)).out[c];
   return kind==='st'?`<b>Capacity lacking parts: ${fm(v)}/yr</b><br>The line already exists and could make this much more, but it is short of ${o.chain.map(i=>lc(ND[i].n)).join(' ← ')}. The fix is the part, not the line: see <b>What’s starving your lines</b> on the left.`
     :`<b>Capacity not ordered: ${fm(v)}/yr</b><br>The line already exists and could make this much more, but Congress has not ordered it. Request orders on the NDAA tab.`}
-function idleSegs(c,f,t,m){const {st,un}=idleOf(c),fm=v=>m.dec?fmt(v,1):fmtN(v);let x=f,h='';
+function idleSegs(c,f,t,m,R){const {st,un}=idleOf(c,R),fm=v=>m.dec?fmt(v,1):fmtN(v);let x=f,h='';
   const seg=(v,cls,k)=>{if(v/t<.004||x>=1)return;const w=Math.min(1-x,v/t);h+=`<i class="${cls}" style="left:${(x*100).toFixed(2)}%;width:${(w*100).toFixed(2)}%" data-tip="${tipQ(idleTip(c,k,v,fm))}"></i>`;x+=w};
   seg(st,'sc-starve','st');seg(un,'sc-unord','un');return h}
 // the parts that idle built lines, each with the lines it holds back and what feeding them would add to the share of the requirement
@@ -8763,8 +8793,8 @@ function scenBriefHTML(){const sc=S.scen&&SCD[S.scen],yr=w=>dateOf(w).getFullYea
       <div class="sbm-x">${need}</div></div>`}).join('');
   const cut=!!sc.test.cut,pass=cut?.8:CRISIS_WIN;
   const test=cut?`<b>If China cut you off:</b> what every line would still build with no Chinese or Russian inputs, counted against the requirement and compared with January 2027: new China-free capacity raises it. You pass at ${pct(pass)}.`
-    :nf?`<b>When Russia tests the flank, January ${yr(sc.mid)}:</b> how far your stocks and forces would last in ${SCEN[sc.test.t].short}. Your intelligence gives you an estimate on Command; the test judges the true figure. You pass at ${pct(pass)}. Fail it, and the 2035 verdict can be no better than Shortfall.`
-    :`<b>If the fight came today:</b> how far your stocks and forces would last in ${SCEN[sc.test.t].short}. Your intelligence gives you an estimate on Command; the checkpoints judge the true figure. You pass at ${pct(pass)}.`;
+    :nf?`<b>When Russia tests the flank, January ${yr(sc.mid)}:</b> how far your stocks and forces would last in ${SCEN[sc.test.t].short}. The test judges your intelligence estimate, the figure on Command, not a hidden draw; the true figure is revealed afterwards. You pass at ${pct(pass)}. Fail it, and the 2035 verdict can be no better than Shortfall.`
+    :`<b>If the fight came today:</b> how far your stocks and forces would last in ${SCEN[sc.test.t].short}. The checkpoints judge your intelligence estimate, the figure on Command, not a hidden draw; the true figure is revealed afterwards. You pass at ${pct(pass)}.`;
   return `<div class="paper sbrief"><div class="sbin">${hero}
    <div class="trcol sbmust"><div class="trh"><b>${sc.open?'What you are measured on':'What you must reach'}</b><span class="sbm-key"><i class="k-now"></i>Today ${nf?'':`<i class="k-fl"></i>${yr(sc.mid)} halfway floor `}<i class="k-tg"></i>${yr(sc.dl)} target</span></div>
      <div class="sbms">${rows}</div>
@@ -8789,11 +8819,12 @@ function scenCard(){
     const flTip=`The 2030 floor is halfway from where this stood in January 2027 to the 2035 target. It is judged in January 2030.`;
     const nfSt=`<b class="redt" data-tip="${tipQ('What is under way would not bring this to the target by January 2035, when it is judged.')}">Not on track</b>`;
     const st=x.held?`<b class="amber" data-tip="${tipQ(`<b>${x.reached?'Target reached':'Past the floor'}, but not counted</b><br>No target counts while a weapon line has fallen below 75% of its January 2027 output: ${guardOf().low.map(c=>lc(LINES[c].n)).join(', ')}. See No Line Left Behind below.`)}">${x.reached?'Reached, not counted':'Floor passed, not counted'}</b>`:x.ok?'<b class="okt">Met</b>':tr?`<b class="sct-on" data-tip="${tipQ('Everything under way would bring this to the target before January 2035.')}">On track</b> <span>by ~${dateOf(tm.w).getFullYear()}</span>`:nf?nfSt:x.half?`<b class="amber" data-tip="${tipQ('Today’s figure has passed the 2030 floor, but what is under way would not reach the 2035 target. '+flTip)}">Past the 2030 floor</b>`:`<b class="redt" data-tip="${tipQ('Today’s figure has not reached the 2030 floor yet. '+flTip)}">Short of the 2030 floor</b>`;
+    const dz=m.c&&!res?disOf(m.c):null,dis=dz?`<span class="sct-out sct-dis" data-tip="${tipQ(`<b>Temporarily disrupted</b><br>${m.n} is making ${mFmt(m,dz.live)}${u} while ${disTxt(dz)} ${dz.labs.length>1?'last':'lasts'}. Targets count the ${mFmt(m,dz.sus)}${u} your base sustains, so a passing disruption does not decide the verdict; the output it costs still comes out of your stocks.`)}">Now ${mFmt(m,dz.live)}${u}: ${lc(dz.labs[0]?.l||'disrupted')}</span>`:'';
     const out=tm&&tm.v!=null&&!x.ok?`<span class="sct-out" data-tip="${tipQ('Where this is headed by January 2035 if every program and deal under way finishes on its current schedule.')}">Heading for ${mFmt(m,tm.v)}${u} by 2035</span>`:'';
     const nm=m.c?`<span class="linkn" data-a="node" data-n="L:${m.c}">${m.n}</span>`:m.kind==='magnets'?`<span class="linkn" data-a="node" data-n="magnets">${m.n}</span>`:m.n;
-    const bar=`<div class="nb" data-tip="${nf?'End: the target, judged January 2035.':'Tick: the halfway floor, judged January 2030. End: the target, judged January 2035.'}"><i style="width:${f*100}%;background:${nf&&!x.ok&&!tr?'#d0503f':col}"></i>${m.c&&!res?idleSegs(m.c,f,t,m):''}${tm&&tm.v!=null&&tm.v/t>f+.005?`<i class="sc-out" style="width:${Math.min(1,tm.v/t)*100}%"></i>`:''}${nf?'':`<span class="mk" style="left:${(flF*100).toFixed(1)}%"></span>`}</div>`;
+    const bar=`<div class="nb" data-tip="${nf?'End: the target, judged January 2035.':'Tick: the halfway floor, judged January 2030. End: the target, judged January 2035.'}"><i style="width:${f*100}%;background:${nf&&!x.ok&&!tr?'#d0503f':col}"></i>${m.c&&!res?idleSegs(m.c,f,t,m,susR()):''}${tm&&tm.v!=null&&tm.v/t>f+.005?`<i class="sc-out" style="width:${Math.min(1,tm.v/t)*100}%"></i>`:''}${nf?'':`<span class="mk" style="left:${(flF*100).toFixed(1)}%"></span>`}</div>`;
     return `<tr class="${m.c?'trc':''}"${m.c?` data-n="L:${m.c}"`:''}><td class="sct-n">${mark(x.ok,tr,x.half)}${m.src?`<span class="xph" data-tip="${tipQ((m.src||'').split('[c:').map((y,i)=>i?y.slice(y.indexOf(']')+1):y).join(''))}">${nm}</span>`:nm}</td>
-      <td class="num sct-now"><b>${mFmt(m,x.v)}</b>${u}</td><td class="sct-bar">${bar}</td><td class="num">${m.low?'≤ ':''}${mFmt(m,fl)}${u}</td><td class="num">${m.low?'≤ ':''}${mFmt(m,t)}${u}</td><td class="sct-st">${st}${out}</td></tr>`};
+      <td class="num sct-now"><b>${mFmt(m,x.v)}</b>${u}</td><td class="sct-bar">${bar}</td><td class="num">${m.low?'≤ ':''}${mFmt(m,fl)}${u}</td><td class="num">${m.low?'≤ ':''}${mFmt(m,t)}${u}</td><td class="sct-st">${st}${dis}${out}</td></tr>`};
   const prod=sc.mand.filter(m=>m.c),other=sc.mand.filter(m=>!m.c&&m.kind!=='keep'),keep=sc.mand.filter(m=>m.kind==='keep');
   const grp=(t,sub)=>`<tr class="sct-g"><td colspan="6">${t}${sub?` <span>${sub}</span>`:''}</td></tr>`;
   let body='';
@@ -8806,7 +8837,7 @@ function scenCard(){
     const long=`<b>Cutoff test: if China stopped selling</b><br>What these five lines would still build in the first months after China cut off its exports, counted against the requirement and compared with January 2027, counting US, allied and neutral supply, stockpiles, and supply taken from civilian buyers. ${K.v>=.995?`Today they keep all of it${how.length?': '+how.join(', and '):', because other suppliers already cover what China sends'}.`:`Weakest: ${weak.join(', ')}.${how.length?' Even so, '+how.join(', and ')+'.':''}`}`;
     body+=grp(info('Cutoff test: if China stopped selling',long),K.v>=.995&&K.div.length?'kept only by taking civilian supply':weak.length?'weakest: '+weak.join(', '):'')+row(m)}
   // the guard: no line left behind
-  if(!res&&S.rec0){const g=guardOf(),r0=S.rec0.out,out=(S._R||production(false)).out,rs=Object.keys(LINES).filter(c=>(r0[c]??0)>1e-9).map(c=>[c,out[c].yr/r0[c]]).sort((a,b)=>a[1]-b[1]),lo=rs[0];
+  if(!res&&S.rec0){const g=guardOf(),r0=S.rec0.out,out=susR().out,rs=Object.keys(LINES).filter(c=>(r0[c]??0)>1e-9).map(c=>[c,out[c].yr/r0[c]]).sort((a,b)=>a[1]-b[1]),lo=rs[0];
     body+=grp(info('No line left behind',`<b>No line left behind</b><br>A target counts only while every weapon line makes at least 75% of its January 2027 output, so chasing the targets cannot starve the other lines. Lines that share scarce inputs compete for them: set which come first under Which lines get scarce parts first.`),g.ok?'every line at 75% or more of January 2027':`${g.low.length} line${g.low.length>1?'s':''} below: no target counts`)
      +`<tr class="trc" data-a="node" data-n="L:${lo[0]}"><td class="sct-n">${mark(g.ok,false,false)}Lowest: <span class="linkn">${LINES[lo[0]].n}</span></td><td class="num sct-now"><b>${pct(lo[1])}</b></td><td class="sct-bar"><div class="nb"><i style="width:${Math.min(1,lo[1])*100}%;background:${g.ok?'#76b357':'#d0503f'}"></i><span class="mk" style="left:75%"></span></div></td><td class="num">75%</td><td class="num">75%</td><td class="sct-st">${g.ok?'<b class="okt">Holding</b>':`<b class="redt">Below</b><span class="sct-out">${g.low.map(c=>lc(LINES[c].n)).join(', ')}</span>`}</td></tr>`}
   // the readiness test
@@ -8816,7 +8847,7 @@ function scenCard(){
       return grp(`When Russia tested the flank, January ${my}`,T.ok?'your stocks and forces held':'the 2035 verdict can be no better than Shortfall')+`<tr class="sct-rdy" data-a="view" data-v="arsenal"><td class="sct-n">${mark(T.ok,false,false)}${sc.test.n[0].toUpperCase()+sc.test.n.slice(1)}</td><td class="num sct-now"><b>${pct(tv)}</b></td><td class="sct-bar"><div class="nb"><i style="width:${Math.min(1,tv)*100}%;background:${col}"></i><span class="mk" style="left:${pass*100}%"></span></div></td><td class="num"></td><td class="num">${pct(pass)}</td><td class="sct-st">${T.ok?'<b class="okt">Held</b>':'<b class="redt">Fell short</b>'}<span class="sct-out">judged ${MON[dateOf(S.scenMid.w).getMonth()]} ${my}</span></td></tr>`}
     if(cut){d=cutDet();v=d.score}else{const tt=sc.test.t,o=S._sc?.[tt];if(!o?.est)return '';d=testDet(tt,o.est);v=o.est.score;lo=o.pes?.score;hi=o.opt?.score}
     const l=d.ls.find(x=>x.c===d.weak),col=v>=pass?'#76b357':v>=CRISIS_TENSE?'#d9a441':'#d0503f';
-    const long=cut?`<b>If China cut you off today</b><br>What your lines would still build with every Chinese and Russian input cut, counted against the requirement and compared with January 2027: more China-free output on any line raises it. The checkpoints judge this figure.`:`<b>If the fight came today</b><br>Your intelligence estimate of how far your stocks and forces would cover ${SCEN[sc.test.t].short}: the middle of the likely outcomes${lo!=null?`. Eight times in ten the true figure lies between ${pct(lo)} and ${pct(hi)}`:''}. The checkpoints judge the true figure, which can differ.${l?`<br>${v>=pass?'Weakest':'Weak link'}: ${LINES[l.c].n}: ${ckWhat(d,l)}`:''}`;
+    const long=cut?`<b>If China cut you off today</b><br>What your lines would still build with every Chinese and Russian input cut, counted against the requirement and compared with January 2027: more China-free output on any line raises it. The checkpoints judge this figure.`:`<b>If the fight came today</b><br>Your intelligence estimate of how far your stocks and forces would cover ${SCEN[sc.test.t].short}: the middle of the likely outcomes${lo!=null?`. Eight times in ten the true figure lies between ${pct(lo)} and ${pct(hi)}`:''}. The checkpoints judge this estimate; the true figure is revealed afterwards.${l?`<br>${v>=pass?'Weakest':'Weak link'}: ${LINES[l.c].n}: ${ckWhat(d,l)}`:''}`;
     const bar=`<div class="nb"><i style="width:${Math.min(1,v)*100}%;background:${col}"></i>${lo!=null?`<i class="rdyband" style="left:${Math.min(1,lo)*100}%;width:${Math.max(0,Math.min(1,hi)-Math.min(1,lo))*100}%"></i>`:''}<span class="mk" style="left:${pass*100}%"></span></div>`;
     return grp(info(cut?'If China cut you off today':'If the fight came today',long),l?`weak link: ${lc(LINES[l.c].n)}`:'')+`<tr class="sct-rdy" data-a="view" data-v="arsenal"><td class="sct-n">${mark(v>=pass,false,v>=CRISIS_TENSE)}${cut?'Output kept, all lines':sc.test.n[0].toUpperCase()+sc.test.n.slice(1)+' (estimate)'}</td><td class="num sct-now"><b>${pct(v)}</b></td><td class="sct-bar">${bar}</td><td class="num">${pct(pass)}</td><td class="num">${pct(pass)}</td><td class="sct-st">${v>=pass?'<b class="okt">Would hold</b>':`<b class="${v>=CRISIS_TENSE?'amber':'redt'}">Would fall short</b>`}${lo!=null?`<span class="sct-out">likely ${pct(lo)}–${pct(hi)}</span>`:''}</td></tr>`})();
   body+=rd;
@@ -9980,7 +10011,7 @@ function topFit(){const t=document.getElementById('top');if(!t)return;t.classLis
 function render(){if(!S){renderTitle();return}if(TQ.length&&!TQ_M.includes(S.modal)){const q=TQ.slice(-3);TQ=[];setTimeout(()=>q.forEach(a=>toast(...a)),300)}if(S._trnDue&&S.trnRep&&!S.modal&&!S.queue.length&&!decisionsPending()&&!S.sim){S._trnDue=0;S.modal='turn'}if(S.pc<0)S.pc=0;try{mcheck();if(!S.mh?.length)mhist(true)}catch(e){console.error(e)}if(!S.sim&&S.w>=PLAY0&&!(S.base&&S.base.done&&S.base.k===baseKey())&&!BASEQ.busy){BASEQ.busy=true;setTimeout(()=>{BASEQ.busy=false;baseTick()},1500)}sbxFill();try{trkUpdate()}catch(e){console.error(e)}renderGame();renderModal();try{mnav();guideBody()}catch(e){console.error(e)}try{ttlPass(document.getElementById('app'));ttlPass(document.getElementById('ov'));xpPass(document.getElementById('app'));xpPass(document.getElementById('ov'));tipPass(document.getElementById('app'));tipPass(document.getElementById('ov'))}catch(e){console.error(e)}rehover();renderReceipt();try{topFit()}catch(e){}}
 
 /* ---------- saving: autosave in this browser, plus a file to download or load ---------- */
-const SAVE_K='aob.save.v1',SAVE_SKIP=new Set(['_cpjX','_cpj','_R','_tbA','_prC','_sc','_np','_pvc','_sp','_reel','_flW','_handT0']);
+const SAVE_K='aob.save.v1',SAVE_SKIP=new Set(['_cpjX','_cpj','_R','_RS','_RSof','_tbA','_prC','_sc','_np','_pvc','_sp','_reel','_flW','_handT0']);
 const saveable=()=>S&&!S.replay&&!S.histMode&&!S.over&&!(S.w===PLAY0&&S.modal==='scenPick');
 function saveData(){const o={};for(const k in S)if(!SAVE_SKIP.has(k))o[k]=S[k];return JSON.stringify({v:1,at:Date.now(),uidN,S:o})}
 function saveGame(){if(!saveable())return false;try{localStorage.setItem(SAVE_K,saveData());S._svW=S.w;S._svAt=Date.now();return true}catch(e){S._svErr=String(e.message||e);return false}}
