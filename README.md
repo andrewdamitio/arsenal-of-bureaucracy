@@ -32,6 +32,12 @@ Play as the United States and try to out-build China. China's output grows every
   - real-project timelines;
   - every assumption the game makes where sources run out.
 
+## What the model finds
+
+Faster process is not what decides the outcome. Automated players (`tools/reforms.js`) pass each reform for free in January 2027 and play to 2035 in every scenario, against the same games without it. Reforms that cut process time (permitting, qualification, contracting) make plants come sooner, but they rarely change whether a target is met. Money, firm multiyear demand and the inputs China can cut decide that. Of the reforms tried one at a time, only Multiyear Orders, which gives firms that demand, clearly changes the result; passed together, the reforms add about ten points of progress toward the targets and many more finished plants, but few more targets met.
+
+Each reform's effect follows its sources, cited in its description; where no source gives a size, the description says it is a game estimate. Effects are never raised to make the game winnable, so a mandate can be out of reach under any policy. When it is, that is the finding.
+
 ## Controls
 
 The game saves itself in your browser every four game weeks and when you close the tab, and resumes where you left off. The 💾 button downloads or loads a save file, or starts a new game.
