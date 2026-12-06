@@ -1292,6 +1292,7 @@ tr.blhl>td{background:#f6e7b8!important}tr.blhl>td:first-child{box-shadow:inset 
 .t3-x{display:inline-block;margin-left:4px;padding:0 5px;border-radius:3px;background:#e8dcbc;color:#7a3b1d;font-size:11.5px;font-weight:700}
 @media (max-width:760px){.t3-ctx{grid-template-columns:1fr}.t3-tt td+td{white-space:normal}.t3-tt td b,.t3-x{white-space:nowrap}
   .t3-top{grid-template-columns:auto 1fr auto!important;gap:10px}#title.ti3 .t3-brand.sm h1{font-size:17px!important;letter-spacing:.05em}#title.ti3 .t3-brand.sm h1 small{font-size:12px!important}}
+.t3-key{margin:-4px 0 10px;font:12px/1.45 "Segoe UI",system-ui,sans-serif;color:#6b5a35}
 .t3-dates{display:flex;gap:18px;flex-wrap:wrap;font:12.5px "Segoe UI",system-ui,sans-serif;color:#6b5a35}.t3-dates b{color:#231d14;margin-right:4px}
 .t3-opts{margin:12px 0 0;border:1px solid #4a4234;border-radius:6px;background:#221e16}
 .t3-optl{width:100%;display:flex;align-items:center;gap:10px;background:none;border:0;color:#d8cfb4;padding:10px 14px;cursor:pointer;font:13px "Segoe UI",system-ui,sans-serif;text-align:left}
@@ -8017,7 +8018,8 @@ ${sv?'':`       <button class="t3-btn ${sv?'plain':'prime'}" data-a="tscr" data-
   // the new-game screen
   const det=cur.sc?`<p class="t3-threat">${cur.sc.threat.replace(/You have until.*$/,'').replace(/\[c:[^\]]*\]/g,'')}</p>
       <div class="t3-ctx"><div><b>This world</b>${cur.sc.world||''}</div><div><b>What it comes down to</b>${cur.sc.lesson}</div></div>
-      <table class="t3-tt"><tr><th>${cur.sc.open?'What you are measured on':'What you must reach'}</th><th>January 2027</th><th>January 2035</th></tr>${cur.sc.mand.map((m,i)=>{const r=scStartRow(cur.sc,m,i)||{a:'',b:''};return `<tr class="${m.plain?'hp':''}"><td>${m.n}${m.c?' <span class="t3-u">a year</span>':''}</td><td>${r.a}</td><td><b>${r.b}</b>${r.x?` <span class="t3-x">${r.x}</span>`:''}</td></tr>${m.plain?`<tr class="t3-plr"><td colspan="3"><div class="t3-pl">${m.plain}</div></td></tr>`:''}`}).join('')}</table>
+      <table class="t3-tt"><tr><th>${cur.sc.open?'What you are measured on':'What you must reach'}</th><th>January 2027</th><th>January 2035</th></tr>${cur.sc.mand.map((m,i)=>{const r=scStartRow(cur.sc,m,i)||{a:'',b:''};return `<tr class="${m.plain?'hp':''}"><td>${m.n}${m.c?' <span class="t3-u">a year</span>':''}</td><td>${r.a}</td><td><b>${r.b}</b>${r.x?` <span class="t3-x" data-tip="${tipQ(`The 2035 target is ${r.x.slice(1)} times the January 2027 level.`)}">${r.x}</span>`:''}</td></tr>${m.plain?`<tr class="t3-plr"><td colspan="3"><div class="t3-pl">${m.plain}</div></td></tr>`:''}`}).join('')}</table>
+      ${cur.sc.mand.some(m=>m.c)?`<p class="t3-key">Weapons are counted as a year of production (k = thousand, M = million). The tag beside a target, such as ×2.0, is how many times the January 2027 level it asks for.</p>`:''}
       <div class="t3-dates"><span><b>January ${dateOf(cur.sc.mid).getFullYear()}</b> ${cur.sc.midLab||'halfway check'}</span><span><b>January ${dateOf(cur.sc.dl).getFullYear()}</b> ${cur.sc.open?'the verdict':'the real targets'}</span></div>`:'';
   const rad=(a,attr,on,n,d)=>`<button class="t3-rad ${on?'on':''}" data-a="${a}" ${attr}><i></i><span><b>${n}</b><em>${d}</em></span></button>`;
   if(TGNO==null)TGNO=gnoNew();
