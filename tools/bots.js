@@ -3,7 +3,10 @@
 // bots:  none      takes no action; every decision gets its status-quo default
 //        builder   a competent player under today's rules. It plans against the scenario's targets: it looks at what will still hold
 //                  each target line back once everything under way has landed, and starts the plant, deal or upgrade that raises that
-//                  line most per dollar. It decides problems promptly, weighs event choices, buys stopgaps, and signs allied deals.
+//                  line most per dollar, net of what it would cost the other lines (it skips anything that would push a line
+//                  below 75% of its January 2027 output, and plans first for lines near that floor). Each quarter it sets which
+//                  lines get scarce parts first, trying a few orders and keeping the one that best protects the floor and the
+//                  targets. It decides problems promptly, weighs event choices, buys stopgaps, and signs allied deals.
 //                  It passes no reforms. Once civilian strain passes 20 it waives defense priority on items where the waiver costs
 //                  under a quarter point of the requirement.
 //        reformer  the builder, plus the reform agenda through the game's own mechanics (NDAA provisions, stand-alone bills,
@@ -33,7 +36,7 @@ const res=await p.evaluate(({bot,scen,years,DUMP,START})=>{
    for(const pl of S.plants){const o=pl.issue;if(o&&!o.wait){const k=best(OPSD[o.id]);if(k>=0)chooseOps(pl.uid,k)}}};
  // ---- building
  const cap=d=>!d.kind||d.kind==='cap'||d.kind==='mod';
- const tg=scen!=='open'?SCD[scen].mand.filter(m=>m.c).map(m=>[m.c,m.tgt]):[],keep=scen!=='open'?SCD[scen].mand.find(m=>m.kind==='keep'):null;
+ const tg=scen!=='open'?SCD[scen].mand.filter(m=>m.c).map(m=>[m.c,m.tgt]):[],tgm=Object.fromEntries(tg),keep=scen!=='open'?SCD[scen].mand.find(m=>m.kind==='keep'):null;
  // put a project's capacity in place as if finished (count: whether it is a new order, which raises the price of the next repeat)
  const land=(d,count)=>{if(count)S.built[d.id]=(S.built[d.id]||0)+1;const g=projGain(d,1);
    if(d.t.line)S.plants.push({uid:-1,def:d.id,nm:d.n,kind:'line',target:d.t.line,gain:g,yield:1,issue:null,full:true,adv:0,start:S.w});
@@ -51,17 +54,24 @@ const res=await p.evaluate(({bot,scen,years,DUMP,START})=>{
  const levers=id=>leversFor(id).filter(x=>cap(x)&&ok(x)&&!(x.kind==='mod'&&(S.nflags[id]||{}).mod)).sort((a,b)=>projGain(b)/projCost(b)-projGain(a)/projCost(a));
  // what a finished project would add to a line, measured and then undone
  const trial=(d,c,R)=>{const b0=S.built[d.id]||0,np=S.plants.length,s=d.t.node?S.nodes[d.t.node]:null,a0=s?s.ally.amt:0,n0=s?s.neut.amt:0,base0=s?s.base:0,f0=s?{...(S.nflags[d.t.node]||{})}:null;land(d,true);let g=0;try{g=production(false).out[c].n-R.out[c].n}finally{S.built[d.id]=b0;S.plants.length=np;if(s){s.ally.amt=a0;s.neut.amt=n0;s.base=base0;S.nflags[d.t.node]=f0}}return g};
+ // the same, net: the gain to line c (against its target, or its January 2027 output) less what the other lines lose (each against
+ // its January 2027 output); null if it would push a line below 75% of January 2027
+ const r0=()=>S.rec0?.out||start,scl=c=>(tgm[c]||r0()[c]||1);
+ const trialNet=(d,c,R)=>{const b0=S.built[d.id]||0,np=S.plants.length,s=d.t.node?S.nodes[d.t.node]:null,a0=s?s.ally.amt:0,n0=s?s.neut.amt:0,base0=s?s.base:0,f0=s?{...(S.nflags[d.t.node]||{})}:null;land(d,true);let v=null;
+   try{const o2=production(false).out,o1=R.out,z=r0();let loss=0,brk=false;for(const k of Object.keys(LINES)){if(k===c)continue;const dl=o1[k].yr-o2[k].yr;if(dl>0)loss+=dl/Math.max(z[k]||0,1e-9);if((z[k]||0)>1e-9&&o2[k].yr<GUARD*z[k]&&o1[k].yr>=GUARD*z[k])brk=true}
+     v=brk?null:(o2[c].yr-o1[c].yr)/scl(c)-loss}finally{S.built[d.id]=b0;S.plants.length=np;if(s){s.ally.amt=a0;s.neut.amt=n0;s.base=base0;S.nflags[d.t.node]=f0}}return v};
  // which item, given more of it, raises this line's output most; if several bind together, the worst-covered
  const binding=(c,R)=>{const ups=[...upOf('L:'+c)].filter(id=>R.P[id].need>1e-6&&R.P[id].cover<1.2&&levers(id).length);let bst=null,bg=1e-9;
    for(const id of ups){const x={id,amt:R.P[id].need*1.3+1e-6,left:1};S.spot.push(x);let g=0;try{g=production(false).out[c].n-R.out[c].n}finally{S.spot.splice(S.spot.indexOf(x),1)}if(g>bg){bg=g;bst=id}}
    if(bst)return bst;const short=ups.filter(id=>R.P[id].cover<.999).sort((a,b)=>R.P[a].cover-R.P[b].cover);return short[0]||null};
  // the next orders: for the target line furthest behind, the fix that raises it most per dollar
- const nextFor=(c,R,noCn)=>{const o=R.out[c];if(o.n>=o.cap-1e-9)return PROJECTS.filter(x=>x.t.line===c&&!x.kind&&ok(x)).sort((a,b)=>b.gain/projCost(b)-a.gain/projCost(a))[0]||null;
+ const nextFor=(c,R,noCn)=>{const o=R.out[c];if(o.n>=o.cap-1e-9){let d=null,bv=0;for(const x of PROJECTS.filter(x=>x.t.line===c&&!x.kind&&ok(x))){const g=trialNet(x,c,R);if(g==null)continue;const v=g/projCost(x);if(v>bv+1e-12){bv=v;d=x}}return d}
    const id=binding(c,R);if(!id)return null;const pool=new Set([id]);for(const i of ND[id].in){pool.add(i);for(const j of ND[i].in)pool.add(j)}
-   let d=null,bv=0;for(const n of pool){if(R.P[n].cover>1.15)continue;for(const x of levers(n).slice(0,4)){if(noCn&&(x.adv||0)>.05)continue;const g=trial(x,c,R);const v=g/projCost(x);if(v>bv+1e-12){bv=v;d=x}}}
-   if(!d){const low=[...pool].filter(n=>levers(n).length).sort((a,b)=>R.P[a].cover-R.P[b].cover)[0];d=low?levers(low)[0]:null}return d};
+   let d=null,bv=0;for(const n of pool){if(R.P[n].cover>1.15)continue;for(const x of levers(n).slice(0,4)){if(noCn&&(x.adv||0)>.05)continue;const g=trialNet(x,c,R);if(g==null)continue;const v=g/projCost(x);if(v>bv+1e-12){bv=v;d=x}}}
+   return d};
  const plan=K=>future(()=>{const picks=[];
-   for(let n=0;n<K;n++){const R=production(false);const behind=tg.map(([c,t])=>[c,R.out[c].yr/t]).filter(x=>x[1]<.999).sort((a,b)=>a[1]-b[1]);let d=null;
+   for(let n=0;n<K;n++){const R=production(false),z=r0();const low=Object.keys(LINES).filter(c=>(z[c]||0)>1e-9&&R.out[c].yr<.85*z[c]).map(c=>[c,R.out[c].yr/z[c]]).sort((a,b)=>a[1]-b[1]);
+     const behind=[...low,...tg.map(([c,t])=>[c,R.out[c].yr/t]).filter(x=>x[1]<.999).sort((a,b)=>a[1]-b[1])];let d=null;
      for(const [c] of behind){d=nextFor(c,R,false);if(d)break}
      // and the lines that would fall furthest if China cut everything off
      if(!d&&keep){let now=R.out,cut;NO_PRC=true;try{const Rc=production(false);cut=Rc.out;const weak=keep.lines.map(c=>[c,cut[c].yr/Math.max(now[c].yr,S.rec0?.out?.[c]||0,1e-9)]).filter(x=>x[1]<keep.tgt).sort((a,b)=>a[1]-b[1]);for(const [c] of weak){d=nextFor(c,Rc,true);if(d)break}}finally{NO_PRC=false}}
@@ -70,6 +80,17 @@ const res=await p.evaluate(({bot,scen,years,DUMP,START})=>{
  const go=d=>{const c=projCost(d);if(!canStart(d,c))return false;const o=officeLoad()[officeOf(d)];if(o.n>=o.cap)return false;
    if(S.budget>=c+.3){startProject(d.id);return true}
    if(S.pc>=REQ_PC(c)+8+reserve()&&pkgSum()+c<=billTop(pkgFY())){startProject(d.id,null,'pkg');return true}return false};
+ // which lines get scarce parts first: try the current order, targets first, and lines near the floor first, and keep the best
+ // (the floor first, then the targets, then the overall share)
+ let reorders=0;
+ const objective=()=>{const R=production(false),z=r0();let gd=0;for(const c of Object.keys(LINES))if((z[c]||0)>1e-9)gd+=Math.max(0,GUARD*z[c]-R.out[c].yr)/z[c];
+   const ts=tg.length?tg.reduce((a,[c,t])=>a+Math.min(1,R.out[c].yr/t),0)/tg.length:0;return -10*gd+ts+.3*raceIdx(R.out)};
+ const tuneOrder=()=>{const cur=S.order.slice(),R=production(false),z=r0(),cs=Object.keys(LINES);
+   const behind=tg.map(([c,t])=>[c,R.out[c].yr/t]).sort((a,b)=>a[1]-b[1]).map(x=>x[0]),risk=cs.filter(c=>(z[c]||0)>1e-9&&R.out[c].yr<.9*z[c]).sort((a,b)=>R.out[a].yr/z[a]-R.out[b].yr/z[b]);
+   const mk=f=>[...f,...cur.filter(c=>!f.includes(c))].filter((c,i,a)=>a.indexOf(c)===i);
+   const cands=[cur,mk(behind),mk([...risk,...behind]),mk([...behind,...risk]),mk(risk)];let best=cur,bv=-1e9;
+   for(const o of cands){S.order=o;S._R=null;const v=objective();if(v>bv+1e-6){bv=v;best=o}}
+   S.order=best;S._R=null;if(best.join()!==cur.join())reorders++};
  let started=0,deals=0,stop=0;
  const build=()=>{let n=0;
    if(tg.length){for(const d of plan(4)){if(n>=3)break;if(go(d)){started++;n++}}}
@@ -105,11 +126,11 @@ const res=await p.evaluate(({bot,scen,years,DUMP,START})=>{
     zero:Object.keys(LINES).filter(c=>R.out[c].yr<start[c]*.05).length,plants:S.plants.filter(x=>x.nm).length,finished:dn.length,walked:(S.gone||[]).filter(g=>/walked away/.test(g.cancelled||g.why||JSON.stringify(g))).length,avgYears:dn.length?+(dn.reduce((a,d)=>a+d.weeks,0)/dn.length/52).toFixed(1):null,planYears:dn.length?+(dn.reduce((a,d)=>a+d.plan,0)/dn.length/52).toFixed(1):null,
     diag:Object.fromEntries(Object.keys(LINES).map(c=>{const o=R.out[c],b=o.chain.length?o.chain[o.chain.length-1]:null,p=b&&R.P[b],nd=p?Math.max(p.need,1e-9):1;return [c,{use:+(o.n/Math.max(o.cap,1e-9)).toFixed(2),cap:+(o.capYr/Math.max(start[c],1e-9)).toFixed(2),binds:b?o.chain.map(i=>ND[i].n).join(' < '):'line capacity',root:b?{cover:+p.cover.toFixed(2),dom:+(p.dom/nd).toFixed(2),ally:+(p.ally/nd).toFixed(2),neut:+(p.neut/nd).toFixed(2),prc:+(p.prc/nd).toFixed(2),lost:+(p.lost/nd).toFixed(2),cut:+cutOf(b).toFixed(2),mods:S.tmods.filter(m=>m.id===b).map(m=>m.kind+' x'+m.mult+' '+(m.label||'')+' '+(m.left>999?'perm':m.left+'wk')).join('; ')}:null}]})),
     dfars:!!S.dfars,truce:S.truce,live:S.projects.length,stalled:S.projects.filter(q=>q.obs.length).length,budget:+S.budget.toFixed(1),pc:Math.round(S.pc),strain:Math.round(S.strain),pcRate:+(pcRate()*52).toFixed(0),div:(S.divIds||[]).length,divLoad:+(S.divLoad||0).toFixed(2),
-    spent:+sumV(S.spendBy||{}).toFixed(1),reforms:REFORMS.filter(R=>passed(R.id)||enacted(R.id)).length,beijing:cnS().rung,started,deals,stop}};
+    spent:+sumV(S.spendBy||{}).toFixed(1),reforms:REFORMS.filter(R=>passed(R.id)||enacted(R.id)).length,beijing:cnS().rung,started,deals,stop,reorders,order:S.order.join(','),guard:(()=>{const R=production(false),z=r0();return Object.keys(LINES).filter(c=>(z[c]||0)>1e-9&&R.out[c].yr<GUARD*z[c])})()}};
  if(START){try{(0,eval)(START)}catch(e){console.error(e)}}
  const marks=[snap()];const mid=scen!=='open'?SCD[scen].mid:weekOf(2030,0,7),dl=scen!=='open'?SCD[scen].dl:weekOf(2035,0,8);
  for(let i=0;i<52*years&&!S.over;i++){tick();events();
-   if(act){problems();if(reform&&i%2===0)reforms();if(i%4===0)build();if(i%13===0&&typeof prioCost==='function'&&S.strain>20)for(const id of (S.divIds||[]).filter(x=>!prioOff(x))){S._R=production(false);if(prioCost(id).pt>-.25)togglePrio(id)}}
+   if(act){problems();if(reform&&i%2===0)reforms();if(i%13===0)tuneOrder();if(i%4===0)build();if(i%13===0&&typeof prioCost==='function'&&S.strain>20)for(const id of (S.divIds||[]).filter(x=>!prioOff(x))){S._R=production(false);if(prioCost(id).pt>-.25)togglePrio(id)}}
    if(S.w===mid||S.w===dl||i===52*years-1||S.over)marks.push(snap())}
  const dump=DUMP?(()=>{try{return (0,eval)(DUMP)}catch(e){return String(e)}})():null;
  return {dump,marks,mid:S.scenMid?{verdict:S.scenMid.verdict,floors:S.scenMid.floors,of:S.scenMid.of,test:S.scenMid.test.ok}:null,scen:S.scenRes?{verdict:S.scenRes.verdict,met:S.scenRes.met,of:S.scenRes.ms.length,floors:S.scenRes.ms.filter(x=>x.ok||x.half).length,test:S.scenRes.test.ok}:null,
