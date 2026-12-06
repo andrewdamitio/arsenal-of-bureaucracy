@@ -967,7 +967,7 @@ body.logmin #main{height:calc(100vh - 56px - 38px - 34px)}body.logmin.hasdec #ma
 .gantt{max-height:46vh;overflow:auto;border:1px solid #d6c9a4;background:#fbf7ec;margin-top:6px}.gr,.gax{display:grid;grid-template-columns:230px 1fr 48px;align-items:center;gap:8px;padding:2px 8px;font:12px "Segoe UI",system-ui,sans-serif}
 .gr:nth-child(odd){background:#f3ecd8}.gn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gt{position:relative;height:12px;background:#ece3c9}.gt i{position:absolute;top:0;bottom:0}.gd{text-align:right}
 .gax{position:sticky;top:0;background:#efe6cf;z-index:1}.gax .gt{background:none;height:14px}.gax .gt span{position:absolute;transform:translateX(-50%);font-size:11px;color:#6b5a35}
-.vfm{margin-left:6px;font:700 11px "Segoe UI",system-ui,sans-serif;padding:0 5px;border-radius:3px;white-space:nowrap}.vfm.hi{background:#dfeccf;color:#2f5a24}.vfm.mid{background:#efe6cf;color:#5a4e38}.vfm.lo{background:#f3e3dc;color:#8a3a2a}.vfm.wait{color:#9a8f72}
+.vfm{margin-left:6px;font:700 11px "Segoe UI",system-ui,sans-serif;padding:0 5px;border-radius:3px;white-space:nowrap}.vfm.hi{background:#dfeccf;color:#2f5a24}.vfm.mid{background:#efe6cf;color:#5a4e38}.vfm.lo{background:#f3e3dc;color:#8a3a2a}.vfm.wait{color:#9a8f72}.vfmw{display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px 0;justify-self:start}.vfm.crowd{background:#f6dccf;color:#8a3a2a;cursor:pointer;font-weight:600}.vfm.crowd:hover{background:#efcbb9}
 .debb{display:flex;gap:8px;flex-wrap:wrap}
 .brief .bd{max-width:900px;font:13.5px/1.45 "Segoe UI",system-ui,sans-serif}.bfh{font:700 18px Georgia,serif;margin-bottom:8px}.bfk{display:flex;flex-wrap:wrap;gap:1px;background:#d6c9a4;border:1px solid #d6c9a4;margin-bottom:8px}.bfk>div{flex:1 1 140px;background:#fbf7ec;padding:6px 10px;display:flex;flex-direction:column}.bfk b{font:700 20px Georgia,serif}.bfk span{font-size:12px;color:#5a4e38}
 .bfc{display:grid;grid-template-columns:1fr 1fr;gap:18px}.brief ul{margin:2px 0 6px;padding-left:18px}.brief li{margin:2px 0}.printonly{display:none}
@@ -3843,12 +3843,15 @@ function impWhy(def,k,isL,withR){const R=S._R||production(false),last=withR.at(-
 // a line that loses output to a plant that helps others: say why (a scarce input they share, or shared crews, tools, test ranges or office)
 function sideWhy(def,rows){const los=rows.filter(r=>r.tot<-LINES[r.c].k*.002).slice(0,2),gain=rows.filter(r=>r.tot>0).map(r=>r.c);if(!los.length)return '';
   const P=(S._R||production(false)).P,bad=id=>P[id]&&['short','tight','cut'].includes(nodeStatus(P[id]));
-  const why=c=>{const up=upOf('L:'+c),sh=[...new Set(gain.flatMap(g=>[...upOf('L:'+g)].filter(u=>up.has(u)&&bad(u))))].slice(0,2);
+  const cw=(()=>{const ls=crowdOf(def);return ls?crowdWhy(def,ls):null})(),nmk=ks=>ks.map(k=>lc(ND[k].n)).join(' and ');
+  const why=c=>{if(cw&&cw.own.some(k=>upOf('L:'+c).has(k)))return `the plant runs on ${nmk(cw.own)}, and US plants are served first, so it would take ${cw.own.length>1?'them':'it'} from ${lc(LINES[c].n)}: secure more ${nmk(cw.own)} first`;
+    if(cw&&cw.shared.some(k=>upOf('L:'+c).has(k)))return `it would leave ${nmk(cw.shared.filter(k=>upOf('L:'+c).has(k)))} short, and the lines this plant helps would take more of it`;
+    const up=upOf('L:'+c),sh=[...new Set(gain.flatMap(g=>[...upOf('L:'+g)].filter(u=>up.has(u)&&bad(u))))].slice(0,2);
     const feeds=p=>{const d=PD[p.def];return d&&(d.t.line===c||(d.t.node&&up.has(d.t.node)))},theirs=S.projects.filter(feeds);
     const pools=poolsOf(def).filter(k=>theirs.some(p=>poolsOf(PD[p.def]).includes(k))).map(k=>POOLS[k].n.toLowerCase()),off=theirs.some(p=>officeOf(PD[p.def])===officeOf(def))?OFFICES[officeOf(def)].n:null;
     const r=[sh.length?`it draws on ${sh.map(id=>lc(ND[id].n)).join(' and ')} too, which ${sh.length>1?'are':'is'} short, and the lines this plant helps would take more of ${sh.length>1?'them':'it'}`:'',pools.length?`its programs queue for the same ${pools.join(' and ')}`:'',off?`the ${off} office would run one more program`:''].filter(Boolean);
     return r.length?r.join('; '):'it competes with them for shared inputs, crews or test time'};
-  return los.map(r=>`<div class="pvc"><b>Why ${lc(LINES[r.c].n)} lose a little:</b> ${why(r.c)}. Which lines get scarce parts first is set on <span class="linkn" data-a="prjump">Bottlenecks</span>.</div>`).join('')}
+  return los.map(r=>{const own=cw&&cw.own.some(k=>upOf('L:'+r.c).has(k));return `<div class="pvc"><b>Why ${lc(LINES[r.c].n)} lose output:</b> ${why(r.c)}. ${own?`See <span class="linkn" data-a="bngo" data-n="${cw.own[0]}">${ND[cw.own[0]].n}</span> on Bottlenecks.`:`Which lines get scarce parts first is set on <span class="linkn" data-a="prjump">Bottlenecks</span>.`}</div>`}).join('')}
 function impTable(cs,A,Bq,at,ts){const y0=dateOf(S.w).getFullYear()+1,yrs=[];for(let y=y0;y<END_Y;y+=2)yrs.push(y);yrs.push(END_Y);
   const wk=y=>y>=END_Y?END_W:weekOf(y,0,1),cell=(rows,y)=>{const r=at(rows,wk(y));return r&&r[4]!=null?r[4]:null};
   let h=`<table class="pvt"><tr><th>A year</th>${yrs.map(y=>`<th>${y}</th>`).join('')}</tr>`;
@@ -8625,6 +8628,10 @@ function starveGroups(R){const cs=Object.keys(LINES),g={};
   return Object.values(g).sort((a,b)=>b.pt-a.pt||b.ls.length-a.ls.length)}
 // ---- the brief: up to three moves, drawn from what the game already works out (the player still chooses)
 // the best-value option to start among ds, once every option’s value for money is known
+// the brief's sentence on what a move would cost other lines, with the way to protect them
+function crowdLine(d){const ls=crowdOf(d);if(!ls?.length)return '';const g=ls.filter(x=>x.guard);
+  const {own,shared}=crowdWhy(d,ls),nm=ks=>ks.map(k=>lc(ND[k].n)).join(' and ');
+  return ` <span class="redt">It would cost ${crowdTxt(ls.slice(0,2))}${ls.length>2?` and ${ls.length-2} more`:''} by 2035${g.length?`, leaving ${g.length===ls.length&&ls.length<=2?'them':lst2(g.map(x=>lc(LINES[x.c].n)))} below 75% of January 2027 (no target counts while a line is)`:''}${own.length?`: it runs on ${nm(own)}, which it would take from them.</span> <span class="linkn" data-a="bngo" data-n="${own[0]}">Secure ${nm(own.slice(0,1))} first →</span>`:`: ${crowdShTxt(d,ls)}.</span> <span class="linkn" data-a="prjump">Set which lines get scarce parts first →</span>`}`}
 function tbPick(ds){const ok=ds.filter(d=>!S.projects.some(p=>p.def===d.id)&&canStart(d)&&(!d.req||passed(d.req))),v=ok.map(d=>[d,vfmOf(d)]);
   if(v.some(x=>x[1]==null))return null; // still being worked out: the move appears once it is known, rather than appearing and then vanishing
   return v.filter(x=>typeof x[1]==='number'&&x[1]>0).sort((a,b)=>b[1]-a[1])[0]?.[0]||null}
@@ -8638,7 +8645,7 @@ function tbMoves(all){if(!S||S.histMode||S.replay||S.over||S.w<PLAY0||S.fac!=='U
   // the part costing the most output, with the best-value fix you can start (skipped if what is under way already closes the gap)
   for(const g of starveGroups(R)){const id=g.id;if(!ND[id]||!R.P[id]||g.pt<.1)continue;const cov=bnCover({id,short:R.P[id].need-R.P[id].avail0},R.P);if(cov.n&&cov.share<=.05)continue;
     const d=tbPick(leversFor(id));if(!d)continue;
-    mv.push({k:'fix:'+id,pt:g.pt,ptl:'up to',lab:'Fix a bottleneck',t:ND[id].n,why:`Built ${g.ls.length>1?'lines':'line'} for ${g.ls.map(x=>lc(LINES[x.c].n)).join(', ')} ${g.ls.length>1?'stand':'stands'} idle for want of it.${cov.n?` What is under way closes ${pct(1-cov.share)} of the gap${cov.lastW?` by about ${dateOf(cov.lastW).getFullYear()}`:''}.`:''} Best value: <b>${d.n}</b> ${vfmChip(d)}`,act:launchBtn(d)});break}
+    mv.push({k:'fix:'+id,pt:g.pt,ptl:'up to',lab:'Fix a bottleneck',t:ND[id].n,why:`Built ${g.ls.length>1?'lines':'line'} for ${g.ls.map(x=>lc(LINES[x.c].n)).join(', ')} ${g.ls.length>1?'stand':'stands'} idle for want of it.${cov.n?` What is under way closes ${pct(1-cov.share)} of the gap${cov.lastW?` by about ${dateOf(cov.lastW).getFullYear()}`:''}.`:''} Best value: <b>${d.n}</b>${crowdLine(d)} ${vfmChip(d)}`,act:launchBtn(d)});break}
   // a quick win: extra shifts at the suppliers of the part costing most output, felt within about three months
   for(const g of starveGroups(R).filter(g=>ND[g.id]&&S.nodes[g.id]?.base>0&&!nshiftOn(g.id)&&g.pt>=.1).slice(0,all?99:1)){{const P=R.P[g.id],add=nshiftAdd(g.id,P),gap=Math.max(1e-9,1-Math.min(1,P.cover)),pt=g.pt*Math.min(1,add/gap);
     if(add>.005)mv.push({k:'quick:'+g.id,quick:1,pt,ptl:'up to',lab:'Quick win',t:`Extra shifts: ${ND[g.id].n}`,why:`Overtime and another shift at the US plants that already make it: +${pct(add)} of demand within about three months, ${add>=gap?'enough to close the gap':'about '+pct(Math.min(1,add/gap))+' of the gap'}, for ${money(NSHIFT_C)} a year. A new plant takes years; this shows in the next bimonthly reports. Crews wear: breakdowns grow likelier.`,act:`<button class="pbtn sm primary" data-a="nshift" data-n="${g.id}" ${S.budget>=NSHIFT_C?'':'disabled'}>Start shifts · ${money(NSHIFT_C)}/yr</button>`})}}
@@ -8648,10 +8655,11 @@ function tbMoves(all){if(!S||S.histMode||S.replay||S.over||S.w<PLAY0||S.fac!=='U
       const d=tbPick(PROJECTS.filter(d=>facOk(d)&&d.t.line===c));if(!d)continue;
       // what it adds is capacity, ready after the whole program at your track record; lines make only what Congress orders
       const ready=S.w+Math.round(planDur(d).reduce((a,b)=>a+b,0)*slipF().f);if(ready>END_W)continue;
-      const add=projGain(d)*lineMultOf(c)*LINES[c].k,room=isFinite(ordOf(c))?Math.max(0,ordOf(c)-o.capYr):add,pt=(suffLine(c,o.yr+add)-suffLine(c,o.yr))/cs.length*100;
+      const add=projGain(d)*lineMultOf(c)*LINES[c].k,room=isFinite(ordOf(c))?Math.max(0,ordOf(c)-o.capYr):add;let pt=(suffLine(c,o.yr+add)-suffLine(c,o.yr))/cs.length*100;
+      const net=VFM.k===vfmKey()?VFM.x[d.id]?.net:null;if(net!=null&&net<pt)pt=Math.max(0,net);
       if(pt>=.1){const z={c,d,add,pt,room,ready,n:S.projects.filter(p=>PD[p.def]?.t.line===c).length};lb.push(z);if(!best||pt>best.pt)best=z}}
     for(const z of (all?lb.sort((a,b)=>b.pt-a.pt):best?[best]:[])){const {c,d,add,pt,n,room,ready}=z,u=LINES[c].u,ord=room<add*.95;
-      mv.push({k:'line:'+c,pt,ptl:ord?'with orders, up to':'up to',lab:'Build line capacity',t:LINES[c].n,why:`The line itself is the limit: it makes ${pct(suffLine(c,R.out[c].yr))} of the requirement with allies.${n?` ${n} program${n>1?'s':''} for it already under way.`:''} Best value: <b>${d.n}</b>: +${fmtN(add)} ${u} a year of capacity, ready about ${dateOf(ready).getFullYear()} at your track record. ${ord?(room>add*.02?`Today’s orders would use only +${fmtN(room)} of it: the rest needs Congress to order more.`:`Congress orders no more than the lines make now, so it adds nothing until you request more orders.`):''} ${vfmChip(d)}`,act:launchBtn(d)})}}
+      mv.push({k:'line:'+c,pt,ptl:ord?'with orders, up to':'up to',lab:'Build line capacity',t:LINES[c].n,why:`The line itself is the limit: it makes ${pct(suffLine(c,R.out[c].yr))} of the requirement with allies.${n?` ${n} program${n>1?'s':''} for it already under way.`:''} Best value: <b>${d.n}</b>: +${fmtN(add)} ${u} a year of capacity, ready about ${dateOf(ready).getFullYear()} at your track record. ${ord?(room>add*.02?`Today’s orders would use only +${fmtN(room)} of it: the rest needs Congress to order more.`:`Congress orders no more than the lines make now, so it adds nothing until you request more orders.`):''}${crowdLine(d)} ${vfmChip(d)}`,act:launchBtn(d)})}}
   // capacity built but not ordered
   {const m=ordIdle(),ls=cs.filter(c=>m[c]);if(ls.length){const pt=ls.reduce((a,c)=>a+m[c].d*100,0),pcs=ls.map(c=>ordPC(c,m[c].add)),pc=pcs.reduce((a,b)=>a+b,0);
     mv.push({k:'ord',pt,lab:'Order idle capacity',t:ls.map(c=>LINES[c].n).join(', '),why:`Built but not ordered: lines make only what Congress orders. Requesting full orders in the next ${billN()} adds this once it passes.`,act:`<button class="pbtn sm primary" data-a="ordall" ${S.pc>=Math.min(...pcs)?'':'disabled'}>Request orders · ${Math.round(pc)} PC</button>`})}}
@@ -9467,14 +9475,38 @@ function timeHTML(){const d=timeData(),x0=PLAY0,x1=Math.max(S.w,PLAY0+26),W=100,
     <div class="gantt"><div class="gax"><span class="gn"></span><span class="gt">${yrs.join('')}</span><span class="gd"></span></div>${rows||'<p class="mini">No programs yet.</p>'}</div>
     </div><div class="ft trft"><button class="pbtn" data-a="briefopen">🖨 One-page brief</button></div></div>`}
 // ---- value for money: points of the 2035 outlook per $1B, worked out in the background for the options on screen
-const VFM={k:'',m:{},q:[],busy:false};
+const VFM={k:'',m:{},x:{},q:[],busy:false};
 function vfmKey(){return S.w+'|'+uidN+'|'+S.projects.length+'|'+JSON.stringify(S.ord||{})}
-function vfmOf(d){const k=vfmKey();if(VFM.k!==k){VFM.k=k;VFM.m={};VFM.q=[]}if(VFM.m[d.id]!=null)return VFM.m[d.id];if(!VFM.q.includes(d.id))VFM.q.push(d.id);if(!VFM.busy){VFM.busy=true;setTimeout(vfmWork,120)}return null}
+function vfmOf(d){const k=vfmKey();if(VFM.k!==k){VFM.k=k;VFM.m={};VFM.x={};VFM.q=[]}if(VFM.m[d.id]!=null)return VFM.m[d.id];if(!VFM.q.includes(d.id))VFM.q.push(d.id);if(!VFM.busy){VFM.busy=true;setTimeout(vfmWork,120)}return null}
 const outlookOfPJ=pj=>{const cs=Object.keys(LINES);return cs.reduce((a,c)=>{const r=(pj.out['L:'+c]||[]).slice(-1)[0];return a+(r&&r[4]!=null?shareAt(c,r[4],END_W):0)},0)/cs.length};
 function vfmWork(){if(!S||S.over||S.speed>0||CFQ){VFM.busy=false;return}const id=VFM.q.shift();if(!id){VFM.busy=false;S._vdirty=true;render();return}
-  const d=PD[id];try{const base=outlookOfPJ(ceilProj({ordFull:1})),w=S.w+planDur(d).reduce((a,b)=>a+b,0),alt=outlookOfPJ(ceilProj({def:d,w,ordFull:1}));VFM.m[id]=w>END_W?'late':Math.abs(alt-base)<1e-6?'zero':(alt-base)*100/Math.max(projCost(d),.01)}catch(e){VFM.m[id]='zero'}
+  const d=PD[id];try{const bP=ceilProj({ordFull:1}),w=S.w+planDur(d).reduce((a,b)=>a+b,0),aP=ceilProj({def:d,w,ordFull:1}),base=outlookOfPJ(bP),alt=outlookOfPJ(aP);
+    // each line's January 2035 output with and without it, for the warning when it takes scarce inputs from another line
+    const end=(P,c)=>{const r=(P.out['L:'+c]||[]).slice(-1)[0];return r&&r[4]!=null?r[4]:null};const cov=(P,k)=>{const r=(P.out[k]||[]).slice(-1)[0];return r&&r[5]>1e-9&&r[8]!=null?Math.min(1,r[8]/r[5]):1},worse=k=>{const a=cov(aP,k);return a<.98&&a<cov(bP,k)-.05};
+    // the items that would run short because of it, where the shortage starts (none of their own inputs ran short too)
+    const sh=ORDER.filter(k=>worse(k)&&!ND[k].in.some(worse)).sort((a,b)=>(cov(aP,a)-cov(bP,a))-(cov(aP,b)-cov(bP,b)));
+    const sa=ORDER.filter(k=>cov(aP,k)<.98).sort((a,b)=>cov(aP,a)-cov(aP,b));
+    VFM.x[id]={net:(alt-base)*100,sh,sa,ls:Object.fromEntries(Object.keys(LINES).map(c=>[c,[end(bP,c),end(aP,c)]]))};VFM.m[id]=w>END_W?'late':Math.abs(alt-base)<1e-6?'zero':(alt-base)*100/Math.max(projCost(d),.01)}catch(e){VFM.m[id]='zero'}
   if(VFM.q.length%4===0){S._vdirty=true;render()}setTimeout(vfmWork,20)}
-function vfmChip(d){if(!S||S.histMode)return '';const v=vfmOf(d);if(v==null)return '<span class="vfm wait" data-tip="Working out its value for money">…</span>';
+// lines a program would cost by 2035: those that lose at least 2% of their output, worst first (null while still being worked out)
+function crowdOf(d){const x=VFM.k===vfmKey()?VFM.x[d.id]:null;if(!x)return null;const r0=S.rec0?.out||{};
+  return Object.entries(x.ls).filter(([c,[b,a]])=>b!=null&&a!=null&&b>1e-9&&a<b*.98).map(([c,[b,a]])=>({c,b,a,f:a/b-1,guard:(r0[c]??0)>1e-9&&a<GUARD*r0[c]&&b>=GUARD*r0[c]})).sort((p,q)=>p.f-q.f)}
+// why: the program's own input that would run short (secure it first), or a scarce input the lines share (set the priority order)
+function crowdWhy(d,ls){const x=VFM.k===vfmKey()?VFM.x[d.id]:null,sh=x?.sh||[],nd=d.t.node,up=new Set(ls.flatMap(l=>[...upOf('L:'+l.c)]));
+  const own=nd?sh.filter(k=>ND[nd].in.includes(k)).slice(0,1):[];
+  // otherwise an input already short that a line it helps shares with the losing ones: the line higher on the list takes more of it
+  const gain=x?Object.entries(x.ls).filter(([c,[b,a]])=>b!=null&&a!=null&&a>b*1.02).map(([c])=>c):[],gu=new Set(gain.flatMap(c=>[...upOf('L:'+c)]));
+  const shared=[...sh.filter(k=>!own.includes(k)&&up.has(k)),...(x?.sa||[]).filter(k=>up.has(k)&&gu.has(k))].filter((k,i,a)=>a.indexOf(k)===i).slice(0,1);return {own,shared,gain}}
+function crowdShTxt(d,ls){const {shared,gain}=crowdWhy(d,ls),g=gain.filter(c=>shared.some(k=>upOf('L:'+c).has(k))).map(c=>lc(LINES[c].n));
+  const lo=Math.min(...ls.map(x=>S.order.indexOf(x.c))),first=gain.filter(c=>shared.some(k=>upOf('L:'+c).has(k))).every(c=>S.order.indexOf(c)<lo);
+  return shared.length&&g.length?`${lst2(g)}, which it helps${first?` and which ${g.length>1?'come':'comes'} first on the priority list`:''}, would take more of the ${lc(ND[shared[0]].n)} they share`:shared.length?`they share ${lc(ND[shared[0]].n)}, which would run short`:'they share scarce inputs, crews or test time'}
+function crowdTxt(ls){return ls.map(x=>`${lc(LINES[x.c].n)}, −${fmtN(x.b-x.a)} a year (−${pct(-x.f)})`).join('; ')}
+function crowdChip(d){const ls=crowdOf(d);if(!ls?.length)return '';const g=ls.filter(x=>x.guard);
+  const {own,shared}=crowdWhy(d,ls),nm=ks=>ks.map(k=>lc(ND[k].n)).join(' and ');
+  const why=own.length?`It runs on ${nm(own)}, and US plants are served first, so it would take ${own.length>1?'them':'it'} from the lines that need ${own.length>1?'them':'it'}: secure more ${nm(own)} first. Click to see ${nm(own.slice(0,1))}.`:`${crowdShTxt(d,ls).replace(/^./,m=>m.toUpperCase())}. Click to set which lines get scarce parts first.`;
+  return `<span class="vfm crowd" ${own.length?`data-a="bngo" data-n="${own[0]}"`:'data-a="prjump"'} data-tip="${tipQ(`<b>It would cost other lines</b><br>By January 2035: ${crowdTxt(ls)}.${g.length?` It would leave ${g.map(x=>lc(LINES[x.c].n)).join(', ')} below 75% of January 2027 output, and no target counts while a line is.`:''}<br>${why}`)}">${g.length?'⚠ ':''}costs ${lc(LINES[ls[0].c].n)}${ls.length>1?` +${ls.length-1}`:''}</span>`}
+function vfmChip(d){if(!S||S.histMode)return '';const cc=crowdChip(d);return cc?`<span class="vfmw">${vfmChip0(d)}${cc}</span>`:vfmChip0(d)}
+function vfmChip0(d){const v=vfmOf(d);if(v==null)return '<span class="vfm wait" data-tip="Working out its value for money">…</span>';
   if(v==='late')return '<span class="vfm lo" data-tip="It would not finish before January 2035, so it adds nothing to the 2035 outlook.">after 2035</span>';
   if(v==='zero')return `<span class="vfm mid" data-tip="${tipQ('<b>No 2035 gain counted</b><br>Either another input holds the lines back first, or it works indirectly (faster qualification, permits or ramp-up for other programs), which this measure does not count.')}">no 2035 gain</span>`;
   return `<span class="vfm ${v>=.5?'hi':v>=.1?'mid':'lo'}" data-tip="${tipQ(`<b>Value for money</b><br>Points of the January 2035 outlook (share of the requirement, you + allies) per $1B, if it lands on schedule and Congress orders what new capacity adds.${v<0?'<br>Negative: the extra supply lets lines higher on the priority list take shared inputs that other lines need, and those lose more than the first gain.':''}`)}">${v>=0?'+':'−'}${fmt(Math.abs(v),Math.abs(v)<1?2:1)} pt/$1B</span>`}
