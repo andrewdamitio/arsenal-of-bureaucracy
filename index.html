@@ -888,6 +888,7 @@ svg.cch{cursor:crosshair}
 .tut-box{width:420px}.tut-b{flex-wrap:wrap}.tut-part{border:1px solid #a8925a;border-radius:4px;background:#fbf7ec;color:#3a3020;font:600 12.5px "Segoe UI",system-ui,sans-serif;padding:5px 10px;cursor:pointer}.tut-part:hover{background:#efe3c4}
 /* phones: the tutorial box takes the screen width and at most half its height; its text scrolls, Next stays in view */
 @media (max-width:560px){.tut-box{width:calc(100vw - 20px)!important;max-height:46vh;display:flex;flex-direction:column}.tut-box .tut-bd{overflow-y:auto;min-height:0;flex:1 1 auto;padding:8px 12px 4px}.tut-box .tut-hd{padding:7px 12px 4px;flex:none}.tut-box .tut-pg{margin:0 12px;flex:none}.tut-box .tut-b{flex:none;padding:7px 12px;gap:10px}}
+/* phones: a popup table too wide for the screen (marked by phStack) shows one card per row */@media (max-width:560px){#ov table.phst,#ov table.phst>tbody{display:block;width:100%!important;min-width:0!important;table-layout:auto}#ov table.phst colgroup,#ov table.phst tr.phh{display:none}#ov table.phst tr{display:flex;flex-wrap:wrap;align-items:flex-start;gap:4px 18px;padding:8px 2px;border-bottom:1px solid #d9cba6}#ov table.phst tr>*{display:block;padding:0!important;border:0!important;text-align:left!important;width:auto!important;max-width:100%;white-space:normal!important}#ov table.phst tr>:first-child,#ov table.phst td[colspan],#ov table.phst td:not([data-l]):not(:first-child){flex:1 1 100%}#ov table.phst td[data-l]::before{content:attr(data-l);display:block;font:600 11px var(--f-body);color:#7a6a45;margin-bottom:1px}#ov table.phst td[data-l]:empty{display:none}#ov table.phst tr.grp>td{padding:4px 8px!important}#ov table.phst .lpair{display:flex;flex-direction:row;flex-wrap:wrap;gap:6px}#ov table.phst .lpair>*{width:auto!important;flex:0 1 auto}}
 /* phones: a rule row stacks; the switch or badge sits beside the rule, and what it does runs full width beneath */@media (max-width:560px){#view table.rbt,#view table.rbt tbody{display:block;overflow:visible}#view table.rbt colgroup{display:none}#view table.rbt tr{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:10px;align-items:center;border-bottom:1px solid #cbbd95;padding:4px 0}#view table.rbt tr.rlon{background:#e7eedd}#view table.rbt td{display:block;border:0;padding:3px 6px;min-width:0}#view table.rbt td:nth-child(3),#view table.rbt td[colspan]{grid-column:1/-1}#view table.rbt td:nth-child(3){padding-top:0}#view table.rbt col:first-child{width:auto!important}}
 /* welcome note: part of the dark page, not a paper card */
 #title.ti2 .ti-welcome{background:none;border:0;border-radius:0;padding:4px 0 18px;margin:0 auto 18px;max-width:1000px;text-align:center;color:#cfc6ad;border-bottom:1px solid var(--line)}
@@ -1516,8 +1517,13 @@ svg.vic.ei{width:1.05em;height:1.05em;vertical-align:-.17em;margin:0 .28em 0 0;d
  #ov{inset:0!important;padding:0!important;z-index:68!important}
  #ov .paper{width:100%!important;max-width:100%!important;max-height:calc(100vh - 58px)!important;border-radius:0!important;margin:0 0 58px}
  .xclose{z-index:69!important}
+ #ov .dtop{position:static!important}
+ #ov .paper.ctp{overflow-y:auto!important}#ov .paper.ctp>.bd{overflow:visible!important;flex:none!important}#ov .paper.ctp>.hd{position:sticky;top:0;z-index:3}
+ .ckm{grid-template-columns:minmax(0,1fr) auto auto}.ckm .ckn{grid-column:1/-1}.ckm.ckmh>span:first-child{display:none}.ckm.ckmh>span:nth-child(2){grid-column:auto}
+ #ov table.dkt tr>:first-child{display:none}#ov table.dkt th{white-space:normal}
  /* charts keep their size and scroll sideways rather than shrink */
- *:has(>svg.ceilsvg),*:has(>svg.pjsvg),*:has(>svg.lc),*:has(>svg.mpch),*:has(>svg.sk),*:has(>svg.rtl){overflow-x:auto}
+ *:has(>svg.ceilsvg),*:has(>svg.pjsvg),*:has(>svg.lc),*:has(>svg.mpch),*:has(>svg.sk),*:has(>svg.rtl),*:has(>svg.gantt),*:has(>svg.sweb){overflow-x:auto}
+ svg.gantt{min-width:820px}svg.sweb{min-width:720px}#ov svg.mpch{min-width:520px}
  svg.ceilsvg{min-width:720px}svg.lc{min-width:420px}svg.sk{min-width:900px}svg.rtl{min-width:640px}
  /* the title screen */
  #title.ti3 .t3-brand h1{font-size:30px!important;letter-spacing:.06em}#title.ti3 .t3-brand h1 small{font-size:16px!important}
@@ -7941,6 +7947,13 @@ const glossKey=t=>t.toLowerCase().replace(/[^a-z0-9#’'&·.:\s()-]/g,' ').repla
 const GLOSS_P=Object.keys(GLOSS).filter(k=>k[0]==='^').map(k=>[k.slice(1),GLOSS[k]]);
 function glossOf(t){const k=glossKey(t);if(GLOSS[k])return GLOSS[k];for(const [p,v] of GLOSS_P)if(k.startsWith(p))return v;return null}
 // chart labels centered on a tick at a chart's edge (the last year on an axis) anchor inward instead of running past the edge
+// phones: a table too wide for the screen becomes one card per row, each value under its column name
+function phStack(root){if(!root||!matchMedia('(max-width:560px)').matches)return;
+  for(const t of root.querySelectorAll('table:not(.phst):not(.dkt)')){if(!t.offsetWidth)continue;const cs=[...t.querySelectorAll('td')];
+    if(!(t.scrollWidth>t.parentElement.clientWidth+2||t.getBoundingClientRect().right>innerWidth+1||cs.some(c=>c.clientWidth&&(c.clientWidth<52&&c.textContent.trim().length>8||c.clientWidth<110&&c.textContent.trim().length>80))))continue;
+    const hr=[...t.rows].find(r=>r.cells.length&&[...r.cells].every(c=>c.tagName==='TH')),hs=hr?[...hr.cells].flatMap(c=>Array(c.colSpan).fill(c.textContent.trim())):[];if(hr)hr.classList.add('phh');
+    for(const r of t.rows){if(r===hr||r.cells.length<2)continue;let k=0;for(const c of r.cells){if(k&&hs[k])c.dataset.l=hs[k];k+=c.colSpan}}
+    t.classList.add('phst')}}
 function svgFit(root){if(!root)return;for(const t of root.querySelectorAll('svg text[text-anchor="middle"]:not([data-fit])')){t.dataset.fit=1;const vb=t.ownerSVGElement?.viewBox?.baseVal;if(!vb||!vb.width)continue;let b;try{b=t.getBBox()}catch(e){continue}if(!b.width)continue;
   if(b.x+b.width>vb.x+vb.width+.5)t.setAttribute('text-anchor','end');else if(b.x<vb.x-.5)t.setAttribute('text-anchor','start')}}
 function tipPass(root){if(!root)return;for(const el of root.querySelectorAll('h3,h4,h5,th,.bh,.bl-sum span,.bltop span,.ctp h4 span,.ctstep b,.ctstep span,.ctsl,.pjbar span,.pjl,.sect>span:first-child')){
@@ -10000,8 +10013,8 @@ function renderModal(){
   html=cz(html);ov.innerHTML=html;ov.classList.toggle('show',!!html);ov.dataset.k=html?mkey:'';if(html)svgFit(ov);
   for(const q in saved){const el=[...ov.querySelectorAll(q)].find(e=>!e.closest('.ov2'));if(el&&(sameK||keepBack||(q==='.dsb'&&sameModal)))el.scrollTop=saved[q]}
   ov.dataset.stk=stk?'1':'';
-  CHctx='v';markOff(ov);
-  if(html&&closable()){const pp=ov.querySelector('.ov2 .paper')||ov.querySelector('.paper');if(pp){const r=pp.getBoundingClientRect(),x=document.createElement('button');x.className='xclose';x.dataset.a=stk?'ctback':'close';x.title='Close (Esc)';x.textContent='✕';x.style.top=(r.top+7)+'px';x.style.left=(r.right-41)+'px';ov.appendChild(x)}}
+  CHctx='v';markOff(ov);phStack(ov);
+  if(html&&closable()){const pp=ov.querySelector('.ov2 .paper')||ov.querySelector('.paper');if(pp){const r=pp.getBoundingClientRect(),x=document.createElement('button');x.className='xclose';x.dataset.a=stk?'ctback':'close';x.title='Close (Esc)';x.textContent='✕';x.style.top=(r.top+7)+'px';ov.appendChild(x);x.style.left=(r.right-x.offsetWidth-9)+'px'}}
   if(S._ovScroll){const el=ov.querySelector(S._ovScroll);if(el){el.scrollIntoView({block:/^#dk-/.test(S._ovScroll)?'center':'start'});el.classList.remove('jumpto');void el.offsetWidth;el.classList.add('jumpto')}S._ovScroll=null}
   // a program page that opens with a decision waiting goes straight to it
   if(S.modal==='prog'&&!sameK&&!stk){const el=ov.querySelector('#stuck.due');if(el){el.scrollIntoView({block:'center'});el.classList.add('jumpto')}}
