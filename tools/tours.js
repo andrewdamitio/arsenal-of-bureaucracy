@@ -46,9 +46,12 @@ const PARTS={
      console.log(`${part.padEnd(10)} ${String(n).padStart(2)}  ${s.has?'      ':'MISSING'}  ${s.t}${s.has?'':'   ['+s.sel+']'}`);if(!s.has)bad++}
    // move on: the Next button, or else make the move the step asks for by clicking what it highlights
    if(s.next)await p.evaluate(()=>{const x=document.querySelector('#tut .tut-next');if(x)_press(x)});
-   else await p.evaluate(()=>{const st=tutStep();const tg=typeof st.sel==='function'?st.sel():st.sel?document.querySelector(st.sel):null;
+   else await p.evaluate(()=>{const st=tutStep();if(!st)return;
+     // the step may have moved on since it was read (the report opened): if it now wants Next, press that, not a link inside it
+     if(st.next){const x=document.querySelector('#tut .tut-next');if(x)_press(x);return}const tg=typeof st.sel==='function'?st.sel():st.sel?document.querySelector(st.sel):null;
      if(st.hide){const o=document.querySelector('#ov .evp [data-a="evopt"]');if(o){_press(o);setTimeout(()=>{const c=document.querySelector('#ov .evp .ft [data-a]');if(c)_press(c)},150);return}const b=[...document.querySelectorAll('#ov .obs [data-a]')].find(e=>e.dataset.a!=='rbgo'&&!e.classList.contains('linkn'));if(b){_press(b);return}const d=document.querySelector('#decbar [data-a]');if(d)_press(d);return}
      if(/Time is running/.test(st.t)){const t=document.querySelector('.turnbtn');if(!S.modal&&!S.queue.length&&!S.speed&&t)_press(t);return}
+     if(S.modal==='contract'&&/Who builds it/.test(st.t)){const f=document.querySelector('#ov .ctft button[data-a]:not([disabled])');if(f){_press(f);return}}
      if(S.modal&&/Close the window|Close the windows/.test(st.t)){S.modal=null;render();return}
      if(/Getting past|A decision is waiting|A program is stuck/.test(st.t)){const o=[...document.querySelectorAll('#ov .obs [data-a]')].find(e=>e.dataset.a!=='rbgo'&&!e.classList.contains('linkn'));if(o){_press(o);return}const d=document.querySelector('#decbar [data-a]');if(d){_press(d);return}}
      {const o=document.querySelector('#ov .evp [data-a="evopt"]');if(o&&/News/.test(st.t)){_press(o);setTimeout(()=>{const c=document.querySelector('#ov .evp .ft [data-a]');if(c)_press(c)},150);return}}
