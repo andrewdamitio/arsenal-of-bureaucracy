@@ -7,7 +7,9 @@
 //       Political Capital, no wait for Congress or implementation) and without it, on the same seeds. Reports the paired
 //       difference in target progress (mean share of each target reached), the campaign test, the production share and
 //       plants finished, with the standard error over the pairs; * marks a difference larger than twice its error.
-//       Results are kept in out/reforms/, so a rerun skips games already played (delete the folder after changing the model).
+//       A reform that changes the bot's choices sends the game down another random path, so all reforms share the luck of the
+//       games without reforms (one run had nearly every reform ahead in Taiwan and behind on the Eastern Flank): treat a few
+//       points as noise. Results are kept in out/reforms/, so a rerun skips games already played (delete the folder after changing the model).
 // The point is to report what the model says, not to tune it: reform sizes follow their sources (see the reform descriptions).
 const {DEFAULT_HTML,CHROME,OUT}=require('./_env');
 const fs=require('fs'),path=require('path'),{spawn}=require('child_process');
