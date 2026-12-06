@@ -27,13 +27,13 @@ const PARTS={
 (async()=>{const b=await chromium.launch({executablePath:CHROME});const c=await b.newContext({viewport:{width:1500,height:950}});
  await c.addInitScript(()=>{let a=12345;Math.random=function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}});
  const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));let bad=0;
- // the way in: from the title screen, Learn to Play, Begin and the brief must open the guide, for a new player and for one
+ // the way in: from the title screen, New game with the guide ticked, Begin and the brief must open the guide, for a new player and for one
  // whose browser has seen it before
  if(!ONLY)for(const seen of [false,true]){await p.goto('file:///'+DEFAULT_HTML);await p.evaluate(x=>{localStorage.clear();if(x)localStorage.setItem('aob.guide.v1',JSON.stringify({open:1,stuck:1}))},seen);await p.reload();await p.waitForTimeout(600);
   const ok=await p.evaluate(async sc=>{const press=el=>el.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,button:0,pointerType:'mouse'}));const w=t=>new Promise(r=>setTimeout(r,t));
-   press(document.querySelector('[data-a="ttut"]'));await w(300);press(document.querySelector(`[data-a="tsel"][data-s="${sc}"]`)||document.body);await w(200);press(document.querySelector('[data-a="tnew"]'));await w(600);
+   press(document.querySelector('[data-a="tscr"][data-s="new"]'));await w(300);{const g=document.querySelector('[data-a="tguide"][data-m="on"]');if(g){press(g);await w(200)}}press(document.querySelector(`[data-a="tsel"][data-s="${sc}"]`)||document.body);await w(200);press(document.querySelector('[data-a="tnew"]'));await w(600);
    if(S.modal==='sbrief'){S.modal=null;render()}await w(900);return S.tut?.g==='open'},scen);
-  console.log(`${'start'.padEnd(10)}     ${ok?'      ':'MISSING'}  Learn to Play opens the guide${seen?', in a browser that saw it before':''}`);if(!ok)bad++}
+  console.log(`${'start'.padEnd(10)}     ${ok?'      ':'MISSING'}  Ticking the guide opens it${seen?', in a browser that saw it before':''}`);if(!ok)bad++}
  for(const [part,prep] of Object.entries(PARTS)){if(ONLY&&!ONLY.includes(part))continue;
   await p.goto('file:///'+DEFAULT_HTML);await p.waitForTimeout(300);
   try{await p.evaluate(base+prep+'render();')}catch(e){console.log(`${part}: could not set up (${e.message})`);bad++;continue}
