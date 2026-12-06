@@ -39,14 +39,15 @@ const PARTS={
   try{await p.evaluate(base+prep+'render();')}catch(e){console.log(`${part}: could not set up (${e.message})`);bad++;continue}
   await p.waitForTimeout(400);let n=0,lastI=-1,same=0;
   while(n<60){const s=await p.evaluate(()=>{if(!S.tut)return null;const st=tutStep();if(!st)return null;const tg=typeof st.sel==='function'?st.sel():st.sel?document.querySelector(st.sel):null;
-     const r=tg?.getBoundingClientRect();return {i:S.tut.i,t:st.t,sel:st.sel?String(st.sel).slice(0,60):'',has:!st.sel||!!(tg&&r.width>0&&r.height>0),next:!!st.next,wait:!!st.wait}});
+     const r=tg?.getBoundingClientRect();return {i:S.tut.i,t:st.hide?'(box hidden: '+(document.querySelector('#ov .evp')?'news':S.modal==='prog'?'stuck program':'decision')+' already explained)':st.t,sel:st.sel?String(st.sel).slice(0,60):'',has:!st.sel||!!(tg&&r.width>0&&r.height>0),next:!!st.next,wait:!!st.wait}});
    if(!s)break;
-   if(s.i+s.t===lastI){if(++same>(/Time is running/.test(s.t)?40:/Getting past|News that|A decision/.test(s.t)?6:2)){await p.evaluate(()=>{S.tut.i++;S.tut.sc=-1;if(S.tut.end!=null&&S.tut.i>S.tut.end)S.tut=null;render()});console.log(`  ${part} ${n}  FORCED  ${s.t}`);bad++;lastI=-1;same=0;continue}}
+   if(s.i+s.t===lastI){if(++same>(/Time is running/.test(s.t)?40:/Getting past|News that|A decision|box hidden/.test(s.t)?6:2)){await p.evaluate(()=>{S.tut.i++;S.tut.sc=-1;if(S.tut.end!=null&&S.tut.i>S.tut.end)S.tut=null;render()});console.log(`  ${part} ${n}  FORCED  ${s.t}`);bad++;lastI=-1;same=0;continue}}
    else{same=0;lastI=s.i+s.t;n++;await p.waitForTimeout(350);await p.screenshot({path:path.join(DIR,`${part}_${String(n).padStart(2,'0')}.png`)});
      console.log(`${part.padEnd(10)} ${String(n).padStart(2)}  ${s.has?'      ':'MISSING'}  ${s.t}${s.has?'':'   ['+s.sel+']'}`);if(!s.has)bad++}
    // move on: the Next button, or else make the move the step asks for by clicking what it highlights
    if(s.next)await p.evaluate(()=>{const x=document.querySelector('#tut .tut-next');if(x)_press(x)});
    else await p.evaluate(()=>{const st=tutStep();const tg=typeof st.sel==='function'?st.sel():st.sel?document.querySelector(st.sel):null;
+     if(st.hide){const o=document.querySelector('#ov .evp [data-a="evopt"]');if(o){_press(o);setTimeout(()=>{const c=document.querySelector('#ov .evp .ft [data-a]');if(c)_press(c)},150);return}const b=[...document.querySelectorAll('#ov .obs [data-a]')].find(e=>e.dataset.a!=='rbgo'&&!e.classList.contains('linkn'));if(b){_press(b);return}const d=document.querySelector('#decbar [data-a]');if(d)_press(d);return}
      if(/Time is running/.test(st.t)){const t=document.querySelector('.turnbtn');if(!S.modal&&!S.queue.length&&!S.speed&&t)_press(t);return}
      if(S.modal&&/Close the window|Close the windows/.test(st.t)){S.modal=null;render();return}
      if(/Getting past|A decision is waiting|A program is stuck/.test(st.t)){const o=[...document.querySelectorAll('#ov .obs [data-a]')].find(e=>e.dataset.a!=='rbgo'&&!e.classList.contains('linkn'));if(o){_press(o);return}const d=document.querySelector('#decbar [data-a]');if(d){_press(d);return}}
