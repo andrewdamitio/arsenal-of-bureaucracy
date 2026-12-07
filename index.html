@@ -1514,6 +1514,7 @@ svg.vic.ei{width:1.05em;height:1.05em;vertical-align:-.17em;margin:0 .28em 0 0;d
  #mnav button{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;height:40px;border-radius:6px;border:1px solid var(--edge2);background:var(--frame2);color:var(--cream);font:600 13.5px var(--f-body)}
  #mnav button.go{background:linear-gradient(#c9952a,#a8781c);border-color:#e0b24a;color:#231a0c}
  #mnav button:disabled{opacity:.4}
+ body.nomnav #mnav{display:none}body.nomnav{padding-bottom:0}body.nomnav #ov .paper{max-height:100vh!important;margin:0!important}
  /* pop-ups fill the screen, with their close button kept in reach */
  #ov{inset:0!important;padding:0!important;z-index:68!important}
  #ov .paper{width:100%!important;max-width:100%!important;max-height:calc(100vh - 58px)!important;border-radius:0!important;margin:0 0 58px}
@@ -10133,6 +10134,8 @@ function undoDo(){if(!undoOK())return;const u=UNDO.pop(),d=JSON.parse(u.txt);S=d
   S._rcpt=null;render();toast(`<b>Undone</b><br><span class="dim">${u.lab.slice(0,140)}</span>`,'good');saveGame()}
 // phones: a bottom bar that always leads back, to the page before or to Command
 function mnav(){let el=document.getElementById('mnav');if(!S||S.over&&S.modal==='end'){if(el)el.remove();return}if(!el){el=document.createElement('div');el.id='mnav';document.body.appendChild(el)}
+  // a popup whose own main button just closes it (the opening brief, the year review, the checkpoint) needs no Close or Command beneath it
+  const own=!!(S.modal&&document.querySelector('#ov.show .ft .primary[data-a="close"]'));document.body.classList.toggle('nomnav',own);if(own){if(el.innerHTML)el.innerHTML='';return}
   const m=closable(),must=S.modal&&!m,home=S.view==='cmd'&&!S.modal;
   const h=`<button data-a="${m?'close':'goback'}" ${m||S.navH?.length?'':'disabled'}>${m?'✕ Close':'‹ Back'}</button><button data-a="home" ${home||must?'disabled':''}>⌂ Command</button>${undoOK()?'<button data-a="undo">↶ Undo</button>':''}`;if(el.innerHTML!==h)el.innerHTML=h}
 // a finger that lands on a button may be starting a scroll: act only when it lifts without moving and the browser did not scroll
