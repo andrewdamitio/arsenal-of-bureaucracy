@@ -1962,6 +1962,11 @@ html body #supply .csec>span:first-child,html body #right h2.csec,html body #rig
 html body #supply .csec,html body #right .csec{padding-top:12px!important;padding-bottom:8px!important}
 #log .loglast{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 /* Command: folded weapon lines */
+#needs .rc-goal{margin-top:7px;padding-top:7px;border-top:1px dashed #3a382c}
+#needs .rc-goal>span:first-child{color:#e8d9a8}
+#needs .rc-goal .nb>i:first-child{background:#5f8fc4!important}#needs .rc-gst{font:12px var(--f-body);color:#b8ad8a;margin:7px 0 2px}#needs .rc-gst .sc-st{margin-right:2px}#needs .rc-gst span:not(.sc-st){display:inline}
+#needs .sct-psum td{padding:6px 0 8px}#needs .sct-pls{display:flex;flex-wrap:wrap;gap:4px 16px}#needs .sct-pl{font-size:13px;cursor:pointer}#needs .sct-pl .sc-st{margin-right:4px}
+#needs .sct-pn{display:block;margin-top:4px;font-size:12px;color:#9c916f}
 #needs .rc-rrow.rc-shut{padding-bottom:10px}#needs .rc-rrow.rc-shut .rc-rh{margin-bottom:6px}
 #needs .rc-sum{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;margin-top:4px;align-items:center;cursor:pointer;font:13px var(--f-body);color:#d8cfb2}
 #needs .rc-sum:hover .rc-sl{color:#f3e6c4}
@@ -8940,13 +8945,10 @@ function scenBriefHTML(){const sc=S.scen&&SCD[S.scen],yr=w=>dateOf(w).getFullYea
      <div class="tra"><span class="trlab">What to watch</span>${sc.lesson}</div></div></div></div>
    <div class="ft trft"><button class="pbtn primary" data-a="close">${S.w<=PLAY0?'Begin January 2027 →':'Back to the game'}</button></div></div>`}
 // the mandate as a table: one row per target, then the two tests; a target's source shows on hovering its name
-function scenCard(){
-  if(!S.scen)return S.w===PLAY0?`<div class="sc-reopen"><button class="btn sm" data-a="scenpick">🎯 Choose a mandate</button><span class="mini">Playing the open race to 2035. You can still pick a scenario until the clock starts.</span></div>`:'';
-  const sc=SCD[S.scen],res=S.scenRes,lst=a=>a.length>1?a.slice(0,-1).join(', ')+' and '+a.at(-1):a.join('');
-  const info=(lab,t)=>`<span class="xph" data-tip="${tipQ(t)}">${lab}</span>`;
-  const nf=NF(sc),my=dateOf(sc.mid).getFullYear();
-  const mark=(ok,tr,half)=>{if(nf&&!ok&&!tr)half=false;return `<span class="sc-st ${ok?'met':tr?'on':half?'half':'no'}">${ok?'✓':tr?'↗':half?'◐':'○'}</span>`};
-  const row=(m,mi,ms)=>{const x=mandVal(m),tm=res?null:trkMand(m,x),t=x.t??m.tgt,f=m.low?Math.min(1,t/Math.max(x.v,1e-9)):Math.min(1,x.v/Math.max(t,1e-9));
+// a mandate's status mark: met, on track, past the 2030 floor, short
+function scMark(ok,tr,half){if(NF(SCD[S.scen])&&!ok&&!tr)half=false;return `<span class="sc-st ${ok?'met':tr?'on':half?'half':'no'}">${ok?'✓':tr?'↗':half?'◐':'○'}</span>`}
+// one mandate's figures, status and bar: the target table uses them, and each weapon line's card shows its production target
+function mandParts(m){const sc=SCD[S.scen],res=S.scenRes,nf=NF(sc);const x=mandVal(m),tm=res?null:trkMand(m,x),t=x.t??m.tgt,f=m.low?Math.min(1,t/Math.max(x.v,1e-9)):Math.min(1,x.v/Math.max(t,1e-9));
     const fl=m.kind==='expo'?(S.rec0?.expo||S.exposure)*x.fl:x.fl,flF=m.low?Math.min(1,fl===0?0:t/fl):Math.min(1,fl/Math.max(t,1e-9)),u=m.c?'/yr':'';
     const tr=tm?.s==='track',col=x.ok?'#76b357':tr?'#4f8fd0':x.half?'#d9a441':'#d0503f';
     const flTip=`The 2030 floor is halfway from where this stood in January 2027 to the 2035 target. It is judged in January 2030.`;
@@ -8956,12 +8958,23 @@ function scenCard(){
     const out=tm&&tm.v!=null&&!x.ok?`<span class="sct-out" data-tip="${tipQ('Where this is headed by January 2035 if every program and deal under way finishes on its current schedule.')}">Heading for ${mFmt(m,tm.v)}${u} by 2035</span>`:'';
     const nm=m.c?`<span class="linkn" data-a="node" data-n="L:${m.c}">${m.n}</span>`:m.kind==='magnets'?`<span class="linkn" data-a="node" data-n="magnets">${m.n}</span>`:m.n;
     const bar=`<div class="nb" data-tip="${nf?'End: the target, judged January 2035.':'Tick: the halfway floor, judged January 2030. End: the target, judged January 2035.'}"><i style="width:${f*100}%;background:${nf&&!x.ok&&!tr?'#d0503f':col}"></i>${m.c&&!res?idleSegs(m.c,f,t,m,susR()):''}${tm&&tm.v!=null&&tm.v/t>f+.005?`<i class="sc-out" style="width:${Math.min(1,tm.v/t)*100}%"></i>`:''}${nf?'':`<span class="mk" style="left:${(flF*100).toFixed(1)}%"></span>`}</div>`;
+
+  return {x,tm,t,f,fl,flF,u,tr,col,st,dis,out,nm,bar,nf}}
+function scenCard(){
+  if(!S.scen)return S.w===PLAY0?`<div class="sc-reopen"><button class="btn sm" data-a="scenpick">🎯 Choose a mandate</button><span class="mini">Playing the open race to 2035. You can still pick a scenario until the clock starts.</span></div>`:'';
+  const sc=SCD[S.scen],res=S.scenRes,lst=a=>a.length>1?a.slice(0,-1).join(', ')+' and '+a.at(-1):a.join('');
+  const info=(lab,t)=>`<span class="xph" data-tip="${tipQ(t)}">${lab}</span>`;
+  const nf=NF(sc),my=dateOf(sc.mid).getFullYear();
+  const mark=scMark;
+  const row=m=>{const {x,tr,t,fl,u,st,dis,out,nm,bar}=mandParts(m);
     return `<tr class="${m.c?'trc':''}"${m.c?` data-n="L:${m.c}"`:''}><td class="sct-n">${mark(x.ok,tr,x.half)}${m.src?`<span class="xph" data-tip="${tipQ((m.src||'').split('[c:').map((y,i)=>i?y.slice(y.indexOf(']')+1):y).join(''))}">${nm}</span>`:nm}</td>
       <td class="num sct-now"><b>${mFmt(m,x.v)}</b>${u}</td><td class="sct-bar">${bar}</td><td class="num">${m.low?'≤ ':''}${mFmt(m,fl)}${u}</td><td class="num">${m.low?'≤ ':''}${mFmt(m,t)}${u}</td><td class="sct-st">${st}${dis}${out}</td></tr>`};
   const prod=sc.mand.filter(m=>m.c),other=sc.mand.filter(m=>!m.c&&m.kind!=='keep'),keep=sc.mand.filter(m=>m.kind==='keep');
   const grp=(t,sub)=>`<tr class="sct-g"><td colspan="6">${t}${sub?` <span>${sub}</span>`:''}</td></tr>`;
   let body='';
-  if(prod.length)body+=grp('Production','a year, you and your allies')+prod.map(row).join('');
+  if(prod.length&&res)body+=grp('Production','a year, US lines only: these are US goals')+prod.map(row).join('');
+  else if(prod.length){const ps=prod.map(mandParts),n=k=>ps.filter(k).length,met=n(p=>p.x.ok),on=n(p=>!p.x.ok&&p.tr),hf=nf?0:n(p=>!p.x.ok&&!p.tr&&p.x.half);
+    body+=grp('Production','a year, US lines only: each is on its weapon line below')+`<tr class="sct-psum"><td colspan="6"><span class="sct-pls">${prod.map((m,i)=>`<span class="sct-pl linkn" data-a="rcgo" data-c="${m.c}" data-tip="${tipQ('See it on its weapon line below')}">${scMark(ps[i].x.ok,ps[i].tr,ps[i].x.half)}${LINES[m.c].n}</span>`).join('')}</span><span class="sct-pn">${met} met · ${on} on track${nf?'':` · ${hf} past the 2030 floor`} · <b class="${prod.length-met-on-hf?'redt':''}">${prod.length-met-on-hf} ${nf?'not on track':'short of the 2030 floor'}</b></span></td></tr>`}
   const race=other.filter(m=>['suff','lines','margin'].includes(m.kind)),sup=other.filter(m=>!race.includes(m));
   if(race.length)body+=grp('The race','all nine lines, you and your allies')+race.map(row).join('');
   if(sup.length)body+=grp('Supply and exposure')+sup.map(row).join('');
@@ -8986,7 +8999,7 @@ function scenCard(){
   if(rd&&!(nf&&S.scenMid)){const cut=!!sc.test.cut,wk=Math.round(S._sc?.[sc.test.t]?.est?.wk||0);
     body+=`<tr class="sct-note"><td colspan="6">${cut?'':`Unlike the targets above, this counts what you hold: weapons in service plus what your lines make during a ${wk}-week fight, against what the fight would use. Higher output raises it mostly as the extra weapons pile up${nf?'':', so a line that reaches its rate in 2034 adds little by 2035'}. `}${nf?`Russia tests the flank in January ${my}, a warning. <b>The test is run again in January 2035: fail it then and the verdict is Shortfall</b>, however many targets you meet.`:'<b>Fail this test in January 2035 and the verdict is Shortfall</b>, however many targets you meet.'}</td></tr>`}
   return `<div class="sc-card ${res?'done':''}"><table class="sct${nf?' nf':''}"><thead><tr><th>Target</th><th class="num">Today</th><th></th><th class="num">2030 floor</th><th class="num">${nf?'Pass or target':'2035 target'}</th><th>Status</th></tr></thead><tbody>${body}</tbody></table>
-    ${prod.length&&!res?scLeg(nf):''}<div class="sc-test">${res?`Test: ${res.test.txt}`:`<span class="sck"><b>✓</b> met</span><span class="sck"><b>↗</b> on track</span>${nf?'<span class="sck"><b>○</b> not on track</span>':'<span class="sck"><b>◐</b> past the 2030 floor</span><span class="sck"><b>○</b> short of the 2030 floor</span>'}<span class="linkn sck" data-a="sbrief">How you are judged →</span>`}</div></div>`}
+    <div class="sc-test">${res?`Test: ${res.test.txt}`:`<span class="sck"><b>✓</b> met</span><span class="sck"><b>↗</b> on track</span>${nf?'<span class="sck"><b>○</b> not on track</span>':'<span class="sck"><b>◐</b> past the 2030 floor</span><span class="sck"><b>○</b> short of the 2030 floor</span>'}<span class="linkn sck" data-a="sbrief">How you are judged →</span>`}</div></div>`}
 function scenPickHTML(){return `<div class="paper wide sc-modal"><div class="hd"><span class="ic">🎯</span>January 2027: choose your mandate</div><div class="bd">
   <p>Each scenario hands you targets drawn from real public goals. In January 2030 you are judged on whether you are halfway there and whether what you hold would be enough that day (on the Eastern Flank, Russia’s test comes in January 2029, with no halfway check). In January 2035 you are judged on the real targets. Under today’s rules the United States is not on track for most of them.</p>
   <div class="sc-opts">${SCENS.map(sc=>`<button class="sc-opt" data-a="scen" data-s="${sc.id}"><span class="sc-ic">${sc.ic}</span><b>${sc.n}</b><span class="sc-dl">${NF(sc)?'Test in':'Halfway by'} ${dateOf(sc.mid).getFullYear()} · ${sc.open?'verdict':'targets'} by ${dateOf(sc.dl).getFullYear()} · ${sc.open?'against the rival you choose':'vs. '+RIVALS[sc.rival].n}</span><span class="sc-th">${sc.threat.replace(/You have until.*$/,'')}</span><span class="sc-m">${sc.mand.map(m=>'• '+m.n+(m.c?`: ${m.dec?fmt(m.tgt,1):fmtN(m.tgt)}/yr`:'')).join('<br>')}</span></button>`).join('')}</div></div>
@@ -9327,12 +9340,15 @@ h+=ordL.map(c=>{const o=out[c],L=LINES[c],us=o.yr,al=allyOut(c),rq=reqOut(c),suf
     const alTip=a?tipQ(`<b>${A.n}</b><br>${alMem().filter(m=>alMemOut(m,c)>0).map(m=>`${m.n} ${fmtN(alMemOut(m,c))}/yr`).join(' · ')}<br>${fmtN(a.out)}/yr in Jan 2027, ${fmtN(a.tgt)}/yr planned by 2030${a.est?' (estimate)':''}<br>${a.src.split('[c:').map((x,i)=>i?x.slice(x.indexOf(']')+1):x).join('')}${dv>.005?`<br><span style='color:#e8a090'>−${pct(dv)}: your emergency buys outrun their suppliers’ spare capacity</span>`:''}${upOf('L:'+c).size&&[...upOf('L:'+c)].some(id=>allyGrowth(id)>.01)?`<br><span style='color:#a8d48e'>Their suppliers are expanding: up to ${pct(Math.max(...[...upOf('L:'+c)].map(allyGrowth)))} of the squeeze closed</span>`:''}`):'';
     const op=openL(c),limT=o.bott||isL?`Held by <b>${isL?'its own line capacity':lc(limName(lim))}</b>${st>0&&loss>.005?` · <span class="rc-sst">${fmtN(st)}/yr built but starved</span>`:''}`:'<span class="green">Nothing short: running at the capacity it has</span>';
     const fixT=fx.length||rp.length?`Fix under way: ${fx.length?projName(fx[0]):rp[0].nm}${fx.length?` ~${yr(Math.round(S.w+remW(fx[0])*sl))}`:''}${fx.length+rp.length>1?` +${fx.length+rp.length-1}`:''}`:(o.bott||isL?'<span class="red">No fix under way</span>':'');
+    const gm=S.scen&&!S.scenRes?SCD[S.scen].mand.find(m=>m.c===c):null,gp=gm?mandParts(gm):null;
+    const goal=gp?`<div class="rc-rb rc-goal"><span class="xph" data-tip="${tipQ(`<b>Your mandate’s goal for this line</b><br>US lines only, judged January 2035${gp.nf?'':', with a halfway floor judged January 2030 (the tick)'}. Unlike the requirement above, allies do not count.<br>${(gm.src||'').split('[c:').map((y,i)=>i?y.slice(y.indexOf(']')+1):y).join('')}`)}">🎯 US goal</span>${gp.bar}<span class="v"><b>${mFmt(gm,gp.x.v)}</b> <span class="dim">/ ${mFmt(gm,gp.t)}</span></span></div>
+      <div class="rc-gst">${scMark(gp.x.ok,gp.tr,gp.x.half)} ${gp.st}${gp.nf?'':` <span class="dim">· 2030 floor ${mFmt(gm,gp.fl)}</span>`}${gp.out?' · '+gp.out:''}${gp.dis?' · '+gp.dis:''}</div>`:'';
     const myT=myOn(c)?` <span class="okt">· orders firm to ${dateOf(S.myo[c].until).getFullYear()}</span>`:'';
     const sum=`<div class="rc-sum" data-a="rcopen" data-c="${c}"><span class="rc-sl">${limT}</span><span class="rc-sf">${fixT}${myT}</span></div>`;
     return `<div class="rc-rrow trc ${op?'rc-open':'rc-shut'}" id="rc-${c}" data-n="L:${c}"${tint}><div class="rc-rh"><span class="rc-ttl">${lineIcon(c,26)}<b class="linkn" data-a="node" data-n="L:${c}">${L.n}</b>${mvBadge(c)}</span><span class="rc-gapw">${gap}${trkChip(tk,'L:'+c)}<button class="rc-tg" data-a="rcopen" data-c="${c}" aria-expanded="${op}" data-tip="${op?'Fold this line':'Show its bars, limits and fixes'}">${op?'Less ▴':'Details ▾'}</button></span></div>
       <div class="rc-rgrid"><div>
        <div class="rc-rb"><span>${F().flag} You + allies</span><div class="nb"><i style="width:${B(us)}%;background:#5f8fc4" data-tip="You: ${fmtN(us)}/yr"></i><i style="left:${B(us)}%;width:${B(al)}%;background:#44cbb9" data-tip="${alTip}"></i>${st/mx>.002?`<i class="sc-starve" style="left:${B(us+al)}%;width:${B(st)}%" data-tip="${tipQ(idleTip(c,'st',st))}"></i>`:''}${un/mx>.002?`<i class="sc-unord" style="left:${B(us+al+st)}%;width:${B(un)}%" data-tip="${tipQ(idleTip(c,'un',un))}"></i>`:''}${up>.5?`<i class="rc-up" style="left:${B(us+al+st+un)}%;width:${B(up)}%" data-tip="${tipQ(`<b>Yours on order: +${fmtN(up)}/yr</b><br>Line capacity from plants under construction and plants still ramping up. Upstream limits can still hold it back.`)}"></i>`:''}<span class="mk rc-req" style="left:${B(rq).toFixed(1)}%" data-tip="Requirement: ${fmtN(rq)}/yr"></span></div><span class="v"><b>${fmtN(us)}</b> + <span data-tip="${alTip}" class="rc-al">${fmtN(al)}</span>${dv>.005?` <span class="red" data-tip="${alTip}">−${pct(dv)}</span>`:''} <span class="dim">/ ${fmtN(rq)}</span></span></div>
-       <div class="rc-rb"><span>${RV().f} ${RV().n}</span><div class="nb"><i style="width:${B(cn)}%;background:#b0453a"></i></div><span class="v">~${fmtN(cn)}/yr <span class="${g>.005?'red':'dim'}">${g>.005?'+'+pct(g):'flat'}</span></span></div></div>
+       <div class="rc-rb"><span>${RV().f} ${RV().n}</span><div class="nb"><i style="width:${B(cn)}%;background:#b0453a"></i></div><span class="v">~${fmtN(cn)}/yr <span class="${g>.005?'red':'dim'}">${g>.005?'+'+pct(g):'flat'}</span></span></div>${goal}</div>
        ${raceSpark(c)}</div>${op?'':sum}
       <div class="rc-mix">${lineMix(c,R).html}</div>
       <div class="rc-rlim">${st>0&&loss>.005?`<b class="rc-loss" data-tip="${tipQ(idleTip(c,'st',st))}">${fmtN(st)}/yr built but starved</b> `:''}${o.ordLim&&!o.bott?`<span class="linkn redt" data-a="node" data-n="L:${c}" data-tip="Congress has funded fewer than the lines could make.">no orders for the rest: order more →</span> `:''}${ladder(c,R,3)}${cutT}${cur&&cur.id===lim&&cur.w>=PLAY0?` <span class="dim">since ${yr(cur.w)}</span>`:''}${!lim.startsWith('L:')?` <button class="btn sm" data-a="bngo" data-n="${lim}" data-tip="${tipQ(`See ${lc(ND[lim].n)} on Bottlenecks: why it is short, what is under way, and every line it holds back.`)}">On Bottlenecks →</button>`:''}</div>
@@ -10383,6 +10399,7 @@ if(S.modal==='prog'&&S.progBack){S.modal=S.progBack.m;S.sel=S.progBack.sel||S.se
     case 'cntalk':cnTalk();break;
     case 'bnsort':S.bnSort=b.dataset.v;S._vdirty=true;break;
     case 'aldeal':alDeal(b.dataset.d);S._vdirty=true;break;
+    case 'rcgo':{const e=document.getElementById('rc-'+b.dataset.c);if(e)e.scrollIntoView({block:'center',behavior:'smooth'});return}
     case 'rcopen':{const c=b.dataset.c;if(S.rcAll){S.rcAll=false;S.rcOpen=Object.fromEntries(Object.keys(LINES).map(k=>[k,1]))}if(!S.rcOpen){const R=S._R||production(false);S.rcOpen={[rcOrder(R.out)[0]]:1}}S.rcOpen[c]=!S.rcOpen[c];break}
     case 'rcall':S.rcAll=!S.rcAll;if(!S.rcAll)S.rcOpen={};break;
     case 'alreq':alReq(b.dataset.d);S._vdirty=true;break;
