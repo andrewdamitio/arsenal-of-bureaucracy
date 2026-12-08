@@ -1620,7 +1620,8 @@ body.g-no-strain #top [data-k="strain"],body.g-no-lev #top [data-k="lev"],body.g
 #supply .sgl{margin-left:12px}#supply .sgrp .ch2{margin-left:0;padding-left:0}
 .rc-mix{margin:2px 0 4px;font:12px var(--f-body);color:var(--muted)}.lmx b{font-weight:600}.rc-mix .lmus{color:#8fb6e0}.rc-mix .lmal{color:#6fd8c8}.rc-mix .amber{color:#e0b44a}.rc-mix .redt{color:#e0806e}.rc-mix .okt{color:#9fd08a}
 .lmxp{margin-top:2px}.lmxp .lmus{color:#2f62a0}.lmxp .lmal{color:#1f8a7e}.lmxp .amber{color:#9a6a12}
-.lmex b{font-weight:700}.lmx .linkn.lmex{color:inherit;text-decoration:underline dotted;text-underline-offset:2px}
+.lmex b{font-weight:700}.lmsep{display:inline-block;width:1px;height:1.05em;background:currentColor;opacity:.4;margin:0 9px;vertical-align:-.2em}
+.lmx .linkn.lmex{color:inherit;text-decoration:underline dotted;text-underline-offset:2px}
 .lmxw{margin:6px 0 4px;font:12.5px var(--f-body);color:#4a3d24}.lmxw .lmus{color:#2f62a0}.lmxw .lmal{color:#1f8a7e}.lmxw .amber{color:#9a6a12}
 .lmxs{font-size:11px}.lmxs .amber{color:#e0b44a}.lmxs .redt{color:#e0806e}.lmxs .okt{color:#9fd08a}
 #app .rc-al{color:#6fd8c8!important}
@@ -4108,7 +4109,8 @@ const myTip=c=>tipQ(`<b>A five-year order</b><br>Written into this year’s NDAA
 // the demand signal: years of orders a firm can count on (a five-year order, or the Multiyear Orders reform for munitions)
 function mySig(c){if(myOn(c))return Math.max(0,(S.myo[c].until-S.w)/52);return passed('multiyear')&&MUN.includes(c)?1.5:0}
 function myAdd(c){if(myOn(c)||myReqs().some(x=>x.c===c)||myWhy(c))return;const k=myPC(c);if(S.pc<k)return;S.pc-=k;spent('pc',k);myReqs().push({c,pc:k,pkg:pkgW()});actRec('myo',{c});
-  log(`🏛 Requested in the FY${pkgFY()} NDAA: a five-year order for ${lc(LINES[c].n)} (${k} PC).`)}
+  const one=ordReqs().find(y=>y.c===c);if(one)ordDrop(c);
+  log(`🏛 Requested in the FY${pkgFY()} NDAA: a five-year order for ${lc(LINES[c].n)} (${k} PC)${one?`; it replaces the one-year request, whose ${one.pc} PC came back`:''}.`)}
 function myDrop(c){const x=myReqs().find(y=>y.c===c);if(x){S.pc+=x.pc;spent('pc',-x.pc)}S.myReq=myReqs().filter(y=>y.c!==c)}
 // a private firm offers to build: about one chance a quarter per line, likelier the more years of orders it can count on
 const poQ=()=>(S.poQ=S.poQ||[]);
@@ -8962,9 +8964,9 @@ function ordSec(c,o){if(!S.ord)return '';if(myOn(c))return `<div class="dsec ord
   const step=L.k<10?.5:L.k<2000?50:L.k<50000?1000:10000,add=Math.max(step,Math.ceil(gap/step)*step);
   return `<div class="dsec ordsec"><h4>Orders</h4><div class="ordrow"><div><b>${fmtN(ord)}</b><span>a year funded by Congress</span></div><div><b>${fmtN(phys)}</b><span>a year the lines could make</span></div><div><b>${unitP(UC[c])}</b><span>each, at recent prices</span></div></div>
    <p class="mini">Lines build only what is ordered and paid for. ${gap>step*.5?`<b class="redt">${fmtN(gap)} a year of capacity has no orders</b> and sits idle.`:'Orders cover the lines’ capacity.'}${ordNo()[c]?` <b class="amb">More orders would not help now:</b> the line would take shared inputs from ${hurtTxt(ordNo()[c].hurt)||'other lines'} and your share of the requirement would not rise.`:ordIdle()[c]?` Ordering it raises your share of the requirement by about ${fmt(ordIdle()[c].d*100,1)} points.`:''}${buys.length?` Bought from the budget: +${fmtN(buys.reduce((a,x)=>a+x.add,0))} a year, ${Math.max(...buys.map(x=>x.left))} weeks left.`:''}</p>
-   <div class="ordb">${q?`<span class="okt mini">🏛 +${fmtN(q.add)} a year requested in the FY${FYOF(q.pkg)} NDAA (Congress votes ~${fmtDate(pkgWhen())}) </span><button class="btn sm" data-a="orddrop" data-c="${c}">Withdraw</button>`:
+   <div class="ordb">${S.fac==='US'&&myReqs().some(x=>x.c===c)?`<span class="okt mini">🏛 Five-year order requested in the FY${pkgFY()} NDAA (Congress votes ~${fmtDate(pkgWhen())}). If it passes, Congress buys whatever these lines can make for five years.</span><button class="btn sm" data-a="mydrop" data-c="${c}" data-tip="Take the five-year order out of the request; its PC comes back.">Withdraw</button>`:`${q?`<span class="okt mini">🏛 +${fmtN(q.add)} a year requested in the FY${FYOF(q.pkg)} NDAA (Congress votes ~${fmtDate(pkgWhen())}) </span><button class="btn sm" data-a="orddrop" data-c="${c}">Withdraw</button>`:
      `<button class="pbtn sm primary" data-a="ordadd" data-c="${c}" data-v="${add}" ${S.pc>=ordPC(c,add)?'':'disabled'}>🏛 Request +${fmtN(add)} a year in the FY${pkgFY()} NDAA · ${ordPC(c,add)} PC</button>`}
-     <button class="pbtn sm" data-a="ordbuy" data-c="${c}" data-v="${add}" ${S.budget>=add*UC[c]?'':'disabled'} data-tip="${tipQ('Pay for a year of extra output now, from your industrial budget.')}">Buy +${fmtN(add)} this year · ${money(add*UC[c])}</button>${S.fac==='US'?(myReqs().some(x=>x.c===c)?' <span class="mini gold">Five-year order in the request</span>':(myWhy(c)?` <span class="mini dim" data-tip="${tipQ(myWhy(c))}">Not eligible for a five-year order</span>`:` <button class="pbtn sm" data-a="myadd" data-c="${c}" ${S.pc>=myPC(c)?'':'disabled'} data-tip="${myTip(c)}">Five-year order in the NDAA · ${myPC(c)} PC</button>`)):''}</div></div>`}
+     <button class="pbtn sm" data-a="ordbuy" data-c="${c}" data-v="${add}" ${S.budget>=add*UC[c]?'':'disabled'} data-tip="${tipQ('Pay for a year of extra output now, from your industrial budget.')}">Buy +${fmtN(add)} this year · ${money(add*UC[c])}</button>${S.fac==='US'?(myWhy(c)?` <span class="mini dim" data-tip="${tipQ(myWhy(c))}">Not eligible for a five-year order</span>`:` <button class="pbtn sm" data-a="myadd" data-c="${c}" ${S.pc>=myPC(c)?'':'disabled'} data-tip="${myTip(c)}">Five-year order in the NDAA · ${myPC(c)} PC</button>`):''}`}</div></div>`}
 function ladder(c,R,max=4){const o=R.out[c],oF=o.ordLim?(o.ordYr/LINES[c].k)/Math.max(lineName(c),1e-9):Infinity,steps=[...(o.lims||[]),{id:'L:'+c,f:Math.min(o.capF??1,oF),ord:o.ordLim}].sort((a,b)=>a.f-b.f);
   const shown0=steps.filter((x,k)=>x.f<=1+1e-9||k===steps.findIndex(y=>y.f>1+1e-9)),shown=shown0.slice(0,max),more=shown0.length-shown.length;
   return `<div class="lad"><span class="lad-h" data-tip="How much of the line’s rated capacity each input (and the line itself) allows, lowest first. Output stops at the first one; fixing it lifts output only to the next.">Limits, lowest first</span>${shown.map((x,k)=>{const isL=x.id.startsWith('L:'),st0=fixStat(x.id,c,R),st=x.f>1+1e-9&&st0.cls==='none'?{cls:'okish',t:'✓ enough'}:st0,ch=isL?[]:chainOf(R.P,x.id);
@@ -9201,8 +9203,8 @@ function rcOrder(out){const k=S.rcSort||'prio',cs=S.order.slice();if(k==='short'
 function lineMix(c,R,compact){const o=R.out[c],us=o.yr,al=allyOut(c),t=us+al,e=o.expo||0;if(!(t>1e-9))return {us,al,sh:1,e,html:''};
   const ec=e>=.2?'redt':e>=.05?'amber':'okt',tip=tipQ(`<b>Where this year’s ${lc(LINES[c].n)} come from</b><br>US plants: ${fmtN(us)} a year (${pct(us/t)}). Allies’ own lines and your deals with them: ${fmtN(al)} (${pct(al/t)}).<br><b>Chinese and Russian content: ${pct(e)}</b> of what goes into the US-made output comes from China or Russia, directly or deeper in the chain. The top bar’s PRC exposure averages these line by line, weighted by output.`);
   const ex=us>1e-9?`<span class="linkn lmex" data-a="why" data-k="expo"><b class="${ec}">${pct(e)}</b> Chinese and Russian content</span>`:'';
-  return {us,al,sh:us/t,e,html:compact?`<span class="lmx" data-tip="${tip}">US ${pct(us/t)} · allies ${pct(al/t)}${us>1e-9?` · <b class="${ec}">${pct(e)}</b> Chinese & Russian content`:''}</span>`
-    :`<span class="lmx" data-tip="${tip}">Made: <b class="lmus">US ${pct(us/t)}</b> · <b class="lmal">allies ${pct(al/t)}</b>${ex?` · US-made: ${ex}`:''}</span>`}}
+  return {us,al,sh:us/t,e,html:compact?`<span class="lmx" data-tip="${tip}">US ${pct(us/t)} · Allies ${pct(al/t)}${us>1e-9?`<i class="lmsep"></i><b class="${ec}">${pct(e)}</b> Chinese & Russian content`:''}</span>`
+    :`<span class="lmx" data-tip="${tip}">Made: <b class="lmus">US ${pct(us/t)}</b> · <b class="lmal">Allies ${pct(al/t)}</b>${ex?`<i class="lmsep"></i>US-made: ${ex}`:''}</span>`}}
 // the masthead: the mandate, where you stand, and the road to its two checkpoints
 function cmMast(R,pick){const sc=S.scen?SCD[S.scen]:null,idx=raceIdx(R.out),o=S.w>=PLAY0&&!S.histMode?trkAll():null,res=S.scenRes,mid=S.scenMid;
   const t0=PLAY0,t1=END_W,X=w=>Math.max(0,Math.min(100,(w-t0)/(t1-t0)*100)),mw=sc?.mid??weekOf(2030,0,7),dw=sc?.dl??END_W;
