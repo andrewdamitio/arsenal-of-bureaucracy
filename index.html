@@ -1962,6 +1962,21 @@ html body #supply .csec>span:first-child,html body #right h2.csec,html body #rig
 html body #supply .csec,html body #right .csec{padding-top:12px!important;padding-bottom:8px!important}
 #log .loglast{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 /* Command: folded weapon lines */
+#needs .sc-card,#needs .cmast{container-type:inline-size}
+@container (max-width:660px){#needs .sct th:nth-child(4),#needs .sct td:nth-child(4),#needs .sct th:nth-child(5),#needs .sct td:nth-child(5){display:none}#needs .sct td.sct-n{min-width:0;white-space:normal}#needs .sct .sct-bar{min-width:70px;width:22%}#needs .sct .sct-st b{white-space:normal}#needs .cm-row{flex-direction:column;align-items:flex-start;gap:10px}#needs .cm-big{border-left:0;padding-left:0}}
+#needs .sct-tier td{padding:12px 0 4px;font:700 11.5px var(--f-body);letter-spacing:.07em;text-transform:uppercase;color:#e8d9a8;border-bottom:1px solid #4a4230}
+#needs .sct-tier td span{margin-left:10px;font-weight:400;letter-spacing:0;text-transform:none;font-size:12px;color:#9c916f}
+#needs .sct-tier.gate td{color:#f0a594;border-bottom-color:#7a3a30}
+#needs .sct-rk td{padding:8px 0;cursor:pointer}#needs .rk{display:flex;gap:8px;align-items:flex-start}#needs .rk-b{flex:1;min-width:0}
+#needs .rk-h{display:flex;justify-content:space-between;align-items:baseline;gap:4px 12px;flex-wrap:wrap}#needs .rk-n{font-size:13.5px;color:#efe6cf}#needs .rk-n .sc-st{margin-right:5px}#needs .rk-st{font-size:12.5px;text-align:right}#needs .rk-st span{color:#9c916f}
+#needs .rk-v{font-size:12.5px;color:#d8cfb2;margin-top:2px}#needs .rk-v b{font:700 15px var(--f-head);color:#f3e6c4}#needs .rk-hd{color:#7fb2e6;white-space:nowrap}#needs .rk-g{color:#9c916f}
+#needs .sct-no{flex:none;display:inline-block;width:20px;height:20px;border-radius:50%;background:#3a3426;color:#e8d9a8;font:700 11.5px/20px var(--f-body);text-align:center;margin-top:1px}
+#needs .sct-rk.top .sct-no{background:#c9952a;color:#1d1a12}#needs .sct-rk.top{background:linear-gradient(90deg,rgba(201,149,42,.10),rgba(201,149,42,0) 70%)}
+#needs .sct-why{display:block;font-size:11.5px;color:#9c916f;margin:2px 0 0;line-height:1.35}
+#needs .sct-sec td{padding:10px 0 6px;font-size:12.5px;color:#b8ad8a;border-top:1px solid #4a4230}
+#needs .sct-sech{font:700 11.5px var(--f-body);letter-spacing:.07em;text-transform:uppercase;color:#8fd16a;margin-right:12px}
+#needs .sct-si{display:inline-block;margin:4px 16px 0 0}#needs .sct-chn{font-size:12px;color:#9c916f}
+#needs .sct-rk.met td{padding:6px 0}#needs .sct-rk.met .sct-no{background:#2f4a26;color:#8fd16a}#needs .sct-rk.met .rk-n{color:#c9d8b8}#needs .sct-si b{color:#8fd16a;margin-right:3px}
 #needs .rc-goal{margin-top:7px;padding-top:7px;border-top:1px dashed #3a382c}
 #needs .rc-goal>span:first-child{color:#e8d9a8}
 #needs .rc-goal .nb>i:first-child{background:#5f8fc4!important}#needs .rc-gst{font:12px var(--f-body);color:#b8ad8a;margin:7px 0 2px}#needs .rc-gst .sc-st{margin-right:2px}#needs .rc-gst span:not(.sc-st){display:inline}
@@ -8599,7 +8614,10 @@ function setTheater(t){if(S.fac!=='US')return;S.theaters=[t];scenUpdate();PJC.cl
 const NF=sc=>!!sc?.noFloors;
 // verdicts are kept as codes (FAR BEHIND, SHORTFALL); shown in title case
 const vT=v=>String(v||'').toLowerCase().replace(/(^|[\s-])([a-z])/g,(m,a,b)=>a+b.toUpperCase()).replace(/, But /,', but ');
-function chooseScen(id){const sc=SCD[id];if(!sc||S.scen||S.w!==PLAY0)return;S.scen=id;if(S.modal==='scenPick')S.modal=null;S.rival=sc.rival;setTheater(sc.rival);S.resH=[];if(sc.order){S.order=[...sc.order,...S.order.filter(c=>!sc.order.includes(c))];S._R=null;log(`⇅ Scarce parts go first to ${sc.order.map(c=>lc(LINES[c].n)).join(", ").replace(/, ([^,]*)$/," and $1")}, the lines your mandate measures. You can change the order under Which lines get scarce parts first.`,"ev")}sc.setup?.();log(`🎯 Scenario: ${sc.n}. ${NF(sc)?`Russia tests the flank ${fmtDate(sc.mid)}`:`Halfway floors judged ${fmtDate(sc.mid)}`}; real targets ${fmtDate(sc.dl)}.`,'ev')}
+function chooseScen(id){const sc=SCD[id];if(!sc||S.scen||S.w!==PLAY0)return;S.scen=id;if(S.modal==='scenPick')S.modal=null;S.rival=sc.rival;setTheater(sc.rival);S.resH=[];if(sc.order){S.order=[...sc.order,...S.order.filter(c=>!sc.order.includes(c))];S._R=null;log(`⇅ Scarce parts go first to ${sc.order.map(c=>lc(LINES[c].n)).join(", ").replace(/, ([^,]*)$/," and $1")}, the lines your mandate measures. You can change the order under Which lines get scarce parts first.`,"ev")}sc.setup?.();
+  // January 2027 as the scenario starts it: its own priority order and setup can move output on day one, and the 75% guard and the floors measure from here
+  if(S.rec0){S._R=null;const o=production(false).out;for(const c of Object.keys(LINES))S.rec0.out[c]=o[c].yr}
+  log(`🎯 Scenario: ${sc.n}. ${NF(sc)?`Russia tests the flank ${fmtDate(sc.mid)}`:`Halfway floors judged ${fmtDate(sc.mid)}`}; real targets ${fmtDate(sc.dl)}.`,'ev')}
 function mandWhy(m){const R=S._R||production(false);
   if(m.c){const o=R.out[m.c],lim=limOf(o,m.c);return lim.startsWith('L:')?'Line capacity: more lines needed':'Short of '+o.chain.map(i=>ND[i].n).join(' ← ')}
   if(m.kind==='magnets'){const P=R.P.magnets;return P.starvedBy?'Short of '+chainOf(R.P,'magnets').slice(1).map(i=>lc(ND[i].n)).join(' ← '):'Not enough non-Chinese magnet capacity yet'}
@@ -8960,6 +8978,30 @@ function mandParts(m){const sc=SCD[S.scen],res=S.scenRes,nf=NF(sc);const x=mandV
     const bar=`<div class="nb" data-tip="${nf?'End: the target, judged January 2035.':'Tick: the halfway floor, judged January 2030. End: the target, judged January 2035.'}"><i style="width:${f*100}%;background:${nf&&!x.ok&&!tr?'#d0503f':col}"></i>${m.c&&!res?idleSegs(m.c,f,t,m,susR()):''}${tm&&tm.v!=null&&tm.v/t>f+.005?`<i class="sc-out" style="width:${Math.min(1,tm.v/t)*100}%"></i>`:''}${nf?'':`<span class="mk" style="left:${(flF*100).toFixed(1)}%"></span>`}</div>`;
 
   return {x,tm,t,f,fl,flF,u,tr,col,st,dis,out,nm,bar,nf}}
+// the targets not yet won, closest first: how near what is under way takes each to its 2035 target
+function scTodo(){const sc=SCD[S.scen],ms=sc.mand.map(m=>({m,p:mandParts(m)}));
+  const cl=({m,p})=>{if(p.x.held)return 3;if(p.tr)return 2;const h=p.tm?.v??p.x.v;return m.low?Math.min(1,p.t/Math.max(h,1e-9)):Math.min(1,h/Math.max(p.t,1e-9))};
+  const done=ms.filter(({p})=>p.x.ok&&!p.x.held);return {done,todo:ms.filter(z=>!done.includes(z)).map(z=>({...z,cl:cl(z)})).sort((a,b)=>b.cl-a.cl)}}
+// what holds a target back, in a line: the binding limit and the fix under way, or the weakest lines of the cutoff test
+function scWhy(m,R){const yr=w=>dateOf(w).getFullYear();
+  if(m.kind==='keep'){const K=keepOf(m.lines),w=m.lines.slice().sort((a,b)=>K.by[a]-K.by[b]).filter(c=>K.by[c]<.995).slice(0,2);return w.length?'Weakest without China: '+w.map(c=>`${lc(LINES[c].n)} ${pct(K.by[c])}`).join(', '):''}
+  if(!m.c)return mandWhy(m)||m.plain||'';const c=m.c,o=R.out[c],lim=limOf(o,c),isL=lim.startsWith('L:');
+  const fx=S.projects.filter(q=>isL?PD[q.def].t.line===c:PD[q.def].t.node===lim),rp=S.plants.filter(pl=>!pl.full&&(isL?pl.kind==='line'&&pl.target===c:pl.target===lim));
+  return `Held by ${isL?(o.ordLim?'too few orders':'its own line capacity'):lc(limName(lim))} · ${fx.length?`fix under way: ${projName(fx[0])}, ~${yr(Math.round(S.w+remW(fx[0])*slipF().f))}`:rp.length?`${rp[0].nm} ramping up`:'<span class="redt">no fix under way</span>'}`}
+// the target table while the game runs, in order of what matters: what can overrule the verdict, then what is still to win
+// (closest first), then what is secured
+function scPrio(sc,nf,guardH,rdH,RDX){const R=S._R||production(false),g=guardOf(),{done,todo}=scTodo();
+  const tier=(t,sub,cls='')=>`<tr class="sct-tier ${cls}"><td colspan="6">${t}${sub?`<span>${sub}</span>`:''}</td></tr>`;
+  const gate=(RDX&&!RDX.pass?rdH:'')+(g.ok?'':guardH);let h='';
+  if(gate)h+=tier('Can overrule your targets',RDX&&!RDX.pass?(nf?'fail the test in January 2035 and the verdict is Shortfall':'fail the test in January 2035 and the verdict is Shortfall, however many targets you meet'):'no target counts while a line is below 75%','gate')+gate;
+  // every target in the mandate, so the count matches the masthead: those still to win, closest first, then those met
+  const n=sc.mand.length,row=({m,p},i,met)=>{const w=met?'':scWhy(m,R),lo=m.low?'≤ ':'',hd=p.tm?.v!=null&&!p.tr&&!p.x.ok?` <span class="rk-hd">→ ${mFmt(m,p.tm.v)}${p.u} by 2035</span>`:'';
+    return `<tr class="sct-rk${met?' met':i===0?' top':''}${m.c?' trc':''}"${m.c?` data-a="rcgo" data-c="${m.c}"`:''}><td colspan="6"><div class="rk"><span class="sct-no">${met?'✓':i+1}</span><div class="rk-b"><div class="rk-h"><span class="rk-n">${met?'':scMark(p.x.ok,p.tr,p.x.half)}${p.nm}</span><span class="rk-st">${p.st}</span></div><div class="rk-v"><b>${mFmt(m,p.x.v)}</b>${p.u} now${hd} <span class="rk-g">· ${nf||met?'':`floor ${lo}${mFmt(m,p.fl)}${p.u} in 2030 · `}target ${lo}${mFmt(m,p.t)}${p.u} in 2035</span></div>${w?`<div class="sct-why">${w}</div>`:''}${p.dis?`<div class="sct-why">${p.dis}</div>`:''}</div></div></td></tr>`};
+  h+=tier(`Your ${n} target${n===1?'':'s'}`,`${done.length} met${todo.length?` · ${todo.length} to go, closest first: where what is under way takes each by January 2035`:''}`)+todo.map((z,i)=>row(z,i,0)).join('')+done.map(z=>row(z,0,1)).join('');
+  // the checks are not targets: they can only overrule them
+  const chk=[...(g.ok?['No line left behind: every line at 75% or more of January 2027']:[]),...(RDX&&RDX.pass?[RDX.cut?`If China cut you off: ${pct(RDX.v)} of output kept, passes`:`${RDX.n[0].toUpperCase()+RDX.n.slice(1)} would hold, ${pct(RDX.v)}`]:[])];
+  if(chk.length)h+=`<tr class="sct-sec"><td colspan="6"><span class="sct-sech">Checks passing</span><span class="sct-chn">not targets: they can only overrule them</span><div>${chk.map(x=>`<span class="sct-si"><b>✓</b> ${x}</span>`).join('')}</div></td></tr>`;
+  return h}
 function scenCard(){
   if(!S.scen)return S.w===PLAY0?`<div class="sc-reopen"><button class="btn sm" data-a="scenpick">🎯 Choose a mandate</button><span class="mini">Playing the open race to 2035. You can still pick a scenario until the clock starts.</span></div>`:'';
   const sc=SCD[S.scen],res=S.scenRes,lst=a=>a.length>1?a.slice(0,-1).join(', ')+' and '+a.at(-1):a.join('');
@@ -8982,10 +9024,12 @@ function scenCard(){
     const how=[K.div.length?`defense orders would take ${K.div.length} item${K.div.length>1?'s’':'’s'} supply from civilian buyers (${K.div.length>3?K.div.slice(0,3).map(id=>lc(ND[id].n)).join(', ')+' and more':lst(K.div.map(id=>lc(ND[id].n)))}), which raises Civilian Strain`:'',K.stk.length?`stockpiles of ${lst(K.stk.slice(0,3).map(id=>lc(ND[id].n)))} would be drawn down`:''].filter(Boolean);
     const long=`<b>Cutoff test: if China stopped selling</b><br>What these five lines would still build in the first months after China cut off its exports, counted against the requirement and compared with January 2027, counting US, allied and neutral supply, stockpiles, and supply taken from civilian buyers. ${K.v>=.995?`Today they keep all of it${how.length?': '+how.join(', and '):', because other suppliers already cover what China sends'}.`:`Weakest: ${weak.join(', ')}.${how.length?' Even so, '+how.join(', and ')+'.':''}`}`;
     body+=grp(info('Cutoff test: if China stopped selling',long),K.v>=.995&&K.div.length?'kept only by taking civilian supply':weak.length?'weakest: '+weak.join(', '):'')+row(m)}
+  const bG=body.length;
   // the guard: no line left behind
   if(!res&&S.rec0){const g=guardOf(),r0=S.rec0.out,out=susR().out,rs=Object.keys(LINES).filter(c=>(r0[c]??0)>1e-9).map(c=>[c,out[c].yr/r0[c]]).sort((a,b)=>a[1]-b[1]),lo=rs[0];
     body+=grp(info('No line left behind',`<b>No line left behind</b><br>A target counts only while every weapon line makes at least 75% of its January 2027 output, so chasing the targets cannot starve the other lines. Lines that share scarce inputs compete for them: set which come first under Which lines get scarce parts first.`),g.ok?'every line at 75% or more of January 2027':`${g.low.length} line${g.low.length>1?'s':''} below: no target counts`)
      +`<tr class="trc" data-a="node" data-n="L:${lo[0]}"><td class="sct-n">${mark(g.ok,false,false)}Lowest: <span class="linkn">${LINES[lo[0]].n}</span></td><td class="num sct-now"><b>${pct(lo[1])}</b></td><td class="sct-bar"><div class="nb"><i style="width:${Math.min(1,lo[1])*100}%;background:${g.ok?'#76b357':'#d0503f'}"></i><span class="mk" style="left:75%"></span></div></td><td class="num">75%</td><td class="num">75%</td><td class="sct-st">${g.ok?'<b class="okt">Holding</b>':`<b class="redt">Below</b><span class="sct-out">${g.low.map(c=>lc(LINES[c].n)).join(', ')}</span>`}</td></tr>`}
+  const guardH=body.slice(bG);let RDX=null;
   // the readiness test
   const rd=(()=>{if(res||!S.rec0)return '';const cut=!!sc.test.cut,pass=cut?.8:CRISIS_WIN;let d,v,lo=null,hi=null;
     // the flank: what the 2029 test found, under the live test
@@ -8994,10 +9038,13 @@ function scenCard(){
     const l=d.ls.find(x=>x.c===d.weak),col=v>=pass?'#76b357':v>=CRISIS_TENSE?'#d9a441':'#d0503f';
     const long=cut?`<b>If China cut you off today</b><br>What your lines would still build with every Chinese and Russian input cut, counted against the requirement and compared with January 2027: more China-free output on any line raises it. The checkpoints judge this figure.`:`<b>If the fight came today</b><br>Your intelligence estimate of how far your stocks and forces would cover ${SCEN[sc.test.t].short}: the middle of the likely outcomes${lo!=null?`. Eight times in ten the true figure lies between ${pct(lo)} and ${pct(hi)}`:''}. The checkpoints judge this estimate; the true figure is revealed afterwards.${l?`<br>${v>=pass?'Weakest':'Weak link'}: ${LINES[l.c].n}: ${ckWhat(d,l)}`:''}`;
     const bar=`<div class="nb"><i style="width:${Math.min(1,v)*100}%;background:${col}"></i>${lo!=null?`<i class="rdyband" style="left:${Math.min(1,lo)*100}%;width:${Math.max(0,Math.min(1,hi)-Math.min(1,lo))*100}%"></i>`:''}<span class="mk" style="left:${pass*100}%"></span></div>`;
+    RDX={pass:v>=pass,v,cut,n:sc.test.n||''};
     return grp(info(cut?'If China cut you off today':'If the fight came today',long),l?`weak link: ${lc(LINES[l.c].n)}`:'')+`<tr class="sct-rdy" data-a="view" data-v="arsenal"><td class="sct-n">${mark(v>=pass,false,v>=CRISIS_TENSE)}${cut?'Output kept, all lines':sc.test.n[0].toUpperCase()+sc.test.n.slice(1)+' (estimate)'}</td><td class="num sct-now"><b>${pct(v)}</b></td><td class="sct-bar">${bar}</td><td class="num">${pct(pass)}</td><td class="num">${pct(pass)}</td><td class="sct-st">${v>=pass?'<b class="okt">Would hold</b>':`<b class="${v>=CRISIS_TENSE?'amber':'redt'}">Would fall short</b>`}${lo!=null?`<span class="sct-out">likely ${pct(lo)}–${pct(hi)}</span>`:''}${prev}</td></tr>`})();
-  body+=rd;
+  const bR=body.length;body+=rd;
   if(rd&&!(nf&&S.scenMid)){const cut=!!sc.test.cut,wk=Math.round(S._sc?.[sc.test.t]?.est?.wk||0);
-    body+=`<tr class="sct-note"><td colspan="6">${cut?'':`Unlike the targets above, this counts what you hold: weapons in service plus what your lines make during a ${wk}-week fight, against what the fight would use. Higher output raises it mostly as the extra weapons pile up${nf?'':', so a line that reaches its rate in 2034 adds little by 2035'}. `}${nf?`Russia tests the flank in January ${my}, a warning. <b>The test is run again in January 2035: fail it then and the verdict is Shortfall</b>, however many targets you meet.`:'<b>Fail this test in January 2035 and the verdict is Shortfall</b>, however many targets you meet.'}</td></tr>`}
+    body+=`<tr class="sct-note"><td colspan="6">${cut?'':`Unlike your targets, this counts what you hold: weapons in service plus what your lines make during a ${wk}-week fight, against what the fight would use. Higher output raises it mostly as the extra weapons pile up${nf?'':', so a line that reaches its rate in 2034 adds little by 2035'}. `}${nf?`Russia tests the flank in January ${my}, a warning. <b>The test is run again in January 2035: fail it then and the verdict is Shortfall</b>, however many targets you meet.`:'<b>Fail this test in January 2035 and the verdict is Shortfall</b>, however many targets you meet.'}</td></tr>`}
+  const rdH=body.slice(bR);
+  if(!res&&S.rec0)body=scPrio(sc,nf,guardH,rdH,RDX);
   return `<div class="sc-card ${res?'done':''}"><table class="sct${nf?' nf':''}"><thead><tr><th>Target</th><th class="num">Today</th><th></th><th class="num">2030 floor</th><th class="num">${nf?'Pass or target':'2035 target'}</th><th>Status</th></tr></thead><tbody>${body}</tbody></table>
     <div class="sc-test">${res?`Test: ${res.test.txt}`:`<span class="sck"><b>✓</b> met</span><span class="sck"><b>↗</b> on track</span>${nf?'<span class="sck"><b>○</b> not on track</span>':'<span class="sck"><b>◐</b> past the 2030 floor</span><span class="sck"><b>○</b> short of the 2030 floor</span>'}<span class="linkn sck" data-a="sbrief">How you are judged →</span>`}</div></div>`}
 function scenPickHTML(){return `<div class="paper wide sc-modal"><div class="hd"><span class="ic">🎯</span>January 2027: choose your mandate</div><div class="bd">
@@ -9304,7 +9351,7 @@ function cmMast(R,pick){const sc=S.scen?SCD[S.scen]:null,idx=raceIdx(R.out),o=S.
 // the masthead's first figure, the score: targets met (and how many more are on track), unless a line has been left behind
 function cmTargets(sc,res){const ms=res?res.ms:sc.mand.map(m=>({...mandVal(m),m})),n=ms.length,met=ms.filter(x=>x.ok).length,g=res?res.guard:guardOf();
   const trk=res?0:ms.filter(x=>!x.ok&&trkMand(x.m,x)?.s==='track').length,held=ms.filter(x=>x.held).length;
-  const sub=g&&!g.ok?`<span class="redt">${held?`${held} reached, not counted: `:''}a line is below 75%</span>`:res?'judged January 2035':trk?`${trk} more on track for 2035`:'none more on track yet';
+  const sub=g&&!g.ok?`<span class="redt">${held?`${held} reached, not counted: `:''}a line is below 75%</span>`:res?'judged January 2035':trk?`${trk} more on track for 2035`:(()=>{const z=scTodo().todo[0];if(!z)return 'none more on track yet';return `closest: ${lc(z.m.n).replace(/ \([^)]*\)/g,'')}`})();
   return `<div class="cm-big cm-tg" data-a="sbrief" data-tip="${tipQ(`<b>The score: your mandate’s targets</b><br>${met} of ${n} met${res?' in January 2035':' today'}. ${sc.open?'The targets are':'The real targets are'} judged in January 2035${NF(sc)?'':', with a halfway check in January 2030'}, together with the test beside this. No target counts while a weapon line has fallen below 75% of its January 2027 output. Click for how you are judged.`)}"><b class="${met===n?'okt':met?'':'redt'}">${met}/${n}</b><span>targets met<br>${sc.open?'in your race':'in your mandate'}</span><i>${sub}</i></div>`}
 // the masthead's second figure: the test that can overrule the targets, next to the production share
 function cmTest(sc,res){const cut=!!sc.test.cut,pass=cut?.8:CRISIS_WIN,o=cut?null:S._sc?.[sc.test.t]?.est,nf=NF(sc),done=nf&&S.scenMid,my=dateOf(sc.mid).getFullYear();
