@@ -8001,7 +8001,6 @@ const GLOSS={
  'congress’s priorities':'About seven weeks before the vote the committees publish their marks: two sectors they back and one they question. Requests in backed sectors are cut less often.',
  '#':'Priority rank for scarce inputs: lines higher up are filled first when a shared input is short.',
  'scarce input':'The input this line is short of, and the other lines that compete for it.',
- 'of requirement':'Your output plus allies, against the requirement.',
  // item pages
  'the race: output per year':'Your output, allied output and the rival’s, against the requirement, year by year.',
  'what limits output':'Each ceiling on output: factory capacity, workers, materials and orders. Output is held to the lowest of them.',
@@ -9403,7 +9402,7 @@ h+=ordL.map(c=>{const o=out[c],L=LINES[c],us=o.yr,al=allyOut(c),rq=reqOut(c),suf
     const mx=Math.max(rq,us+al+st+un+up,cn,1e-9)*1.04,B=v=>Math.min(100,v/mx*100);
     const lim=limOf(o,c),isL=lim.startsWith('L:'),cur=S.lim?.[c];
     const fx=S.projects.filter(q=>isL?PD[q.def].t.line===c:PD[q.def].t.node===lim),rp=S.plants.filter(pl=>!pl.full&&(isL?pl.kind==='line'&&pl.target===c:pl.target===lim));
-    const gap=`<span class="${suf>=.999?'green':suf>=.6?'gold':'red'} whyc" data-a="why" data-k="line" data-c="${c}" data-tip="${tipQ(`<b>Requirement ${fmtN(rq)}/yr</b><br>US: ${REQ_US[c].src.split('[c:').map((x,i)=>i?x.slice(x.indexOf(']')+1):x).join('')}${a?`<br>${A.n}: ${fmtN(a.tgt)}/yr by 2030${a.est?' (estimate)':''}`:''}${rq>REQ_US[c].v+(a?.tgt||0)+1e-6?`<br>Raised ${pct(rq/(REQ_US[c].v+(a?.tgt||0))-1)} as ${RV().n} out-builds its 2027 level`:''}`)}"><b>${pct(suf)}</b> of requirement</span>`;
+    const gap=`<span class="${suf>=.999?'green':suf>=.6?'gold':'red'} whyc" data-a="why" data-k="line" data-c="${c}" data-tip="${tipQ(`<b>Requirement ${fmtN(rq)}/yr</b><br>US: ${REQ_US[c].src.split('[c:').map((x,i)=>i?x.slice(x.indexOf(']')+1):x).join('')}${a?`<br>${A.n}: ${fmtN(a.tgt)}/yr by 2030${a.est?' (estimate)':''}`:''}${rq>REQ_US[c].v+(a?.tgt||0)+1e-6?`<br>Raised ${pct(rq/(REQ_US[c].v+(a?.tgt||0))-1)} as ${RV().n} out-builds its 2027 level`:''}`)}"><b>${pct(suf)}</b> of the ${fmtN(rq)} a year needed</span>`;
     const g=cn/Math.max(cnOut(c,S.w-52),1e-9)-1;
     const Pl=isL?null:R.P[lim],cutF=Pl&&Pl.need>1e-6?Math.min(1,Pl.lost/Pl.need):0,cutWhy=isL?null:S.fac==='US'&&icBars(lim)?['US import controls','source']:S.fac==='US'&&S.dfars&&DFARS_NODES.includes(lim)&&!carveOn('cvDfars')?['the DFARS ban on Chinese and Russian content','source']:["China’s export controls",'export'],
       cutT=cutF>.1?` <span class="linkn rc-cut" data-a="rbgo" data-d="${cutWhy[1]}" data-tip="How this rule works, and who can change it">✂ ${pct(cutF)} of its supply cut off by ${cutWhy[0]}</span>`:'';
