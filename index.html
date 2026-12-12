@@ -4076,7 +4076,7 @@ function ceilStory(k,im,H0,P0,val){const R=S._R||production(false),P=R.P[k];if(!
       fst=[...new Set(ls.map(c=>R.out[c]).filter(o=>o?.bott&&o.chain.at(-1)!==k&&!o.chain.includes(k)).map(o=>o.chain.at(-1)))],
       imp=ORDER.filter(j=>ND[j].in.includes(k)&&R.P[j].usedExt>1e-9);
     if(imp.length&&imp.every(j=>R.P[j].cover>=.995))h+=` For now this costs the lines nothing: imports of ${lst(imp.map(nl))} fill the gap.`;
-    else if(fst.length)h+=` For now this costs the lines nothing: they run out of ${lst(fst.map(nl))} first.`;
+    else if(fst.length){const fixes=P0.some(r=>r[0]>S.w&&(ceil(r)??0)>=(val(r,'N')??Infinity)*.995);h+=` For now this costs the lines nothing: they run out of ${lst(fst.map(nl))} first${fixes?'':`. It will cost output once ${fst.length>1?'those are':'that is'} fixed`}.`}
     else if(imp.length)h+=` For now this costs the lines nothing: imports of ${lst(imp.map(nl))} fill the gap.`}
   if(P.cover<.995){const ok=P0.find(r=>r[0]>S.w&&(ceil(r)??0)>=(val(r,'N')??Infinity)*.995);
     const end=P0.at(-1),imE=end?val(end,'I')||0:0,lim=end&&[['F','factory capacity'],['L','the workforce'],['M','its inputs']].map(([x,n])=>[val(end,x),n]).filter(x=>x[0]!=null).sort((a,b)=>a[0]-b[0])[0];if(lim&&lim[1]==='factory capacity'&&lim[0]<1e-9)lim[1]='no US plants';
@@ -4107,7 +4107,9 @@ function lineStory(c,H0,P0,val){const R=S._R||production(false),o=R.out[c];if(!o
   // a dip along the way
   const fut=P0.filter(r=>r[0]>S.w),lo=fut.reduce((a,r)=>!a||val(r,'O')<val(a,'O')?r:a,null);
   if(lo&&O0>0&&val(lo,'O')<O0*.95){const st=fut.find(r=>val(r,'O')<O0*.97)||lo,x=btAt(lo[0]);
-    h+=` <b>Projected to fall from about ${dateOf(st[0]).getFullYear()}</b>${x==='ord'?': the orders Congress has funded run lower':x==='lab'?': it runs short of workers':part(x)?`: it runs short of ${nl(x)}`:''}.`}
+    const back=fut.find(r=>r[0]>lo[0]&&val(r,'O')>=O0*.97);
+    const y0=dateOf(st[0]).getFullYear(),y1=back?dateOf(back[0]).getFullYear():null;
+    h+=` <b>${y1===y0?`Projected to dip briefly in ${y0}`:`Projected to fall from about ${y0}`}</b>${x==='ord'?': the orders Congress has funded run lower':x==='lab'?': it runs short of workers':part(x)?`: it runs short of ${nl(x)}`:''}${y1&&y1!==y0?`, and to recover by about ${y1}`:''}.`}
   // where it ends up
   if(N1>0&&O1>=N1*.995)h+=` <b>Meets the requirement by 2035</b> if the programs under way land on time.`;
   else{const h1=holds(end,part(btAt(end[0])));
