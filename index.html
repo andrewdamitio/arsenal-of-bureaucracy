@@ -7574,6 +7574,10 @@ const CITES=[
  {id:'aster26',g:'Missiles, motors & engines',t:'MBDA to double Aster air defense missile output in 2026',pub:'Defense News',d:'Mar 2026',url:'https://www.defensenews.com/global/europe/2026/03/26/mbda-to-double-aster-air-defense-missile-output-in-2026/',use:'MBDA doubling Aster interceptor output in 2026 and raising overall production by 40%.'},
  {id:'rafale25',g:'Ships, submarines & readiness',t:'Dassault delivers 26 Rafale fighters in 2025',pub:'StratPost',d:'Jan 2026',url:'https://stratpost.com/dassault-delivers-26-rafale-fighters-in-2025/',use:'26 Rafales delivered in 2025 (15 export, 11 France), up from 21 in 2024.'},
  {id:'krshells',g:'Munitions & energetics',t:'AUSA 2025: Hanwha try to revive munitions production across the West',pub:'Army Technology',d:'Oct 2025',url:'https://www.army-technology.com/news/ausa-2025-hanwha-try-to-revive-munitions-production-across-the-west/',use:'Hanwha projects 300,000 155mm rounds a year at full capacity, with a new modular charge plant in Korea in 2027; Poongsan expanded to about 100,000 a year.'},
+ {id:'eushells27',g:'Munitions & energetics',t:'Europe’s 155mm shell output seen hitting 2 million in 2027, supply may top demand',pub:'Polskie Radio (citing a daily)',d:'Nov 2025',url:'https://www.polskieradio.pl/395/7786/Artykul/3605551,europe’s-155mm-shell-output-seen-hitting-2-million-in-2027-supply-may-top-demand—daily',use:'European 155mm output projected at about 2 million in 2027.'},
+ {id:'eudrones',g:'Munitions & energetics',t:'The goal is to achieve a production capacity of over 100,000 systems per year',pub:'European Security & Defence',d:'Mar 2026',url:'https://euro-sd.com/2026/03/news/industry-news/50150/the-drone-industry-sends-a-clear-message/',use:'European drone makers’ memorandum: capacity for over 100,000 drones and counter-drone systems a year by 2027.'},
+ {id:'helsing',g:'Munitions & energetics',t:'Helsing ramps up drone factories across Europe',pub:'eeNews Europe',d:'2025',url:'https://www.eenewseurope.com/en/helsing-ramps-up-drone-factories-across-europe',use:'First Resilience Factory in southern Germany: initial capacity over 1,000 HX-2 strike drones a month.'},
+ {id:'kf21',g:'Munitions & energetics',t:'First production KF-21 Boramae rolled out of factory in South Korea',pub:'The Aviationist',d:'Mar 2026',url:'https://theaviationist.com/2026/03/26/first-production-kf-21-boramae-rolled-out/',use:'First production KF-21 rolled out in March 2026; deliveries start in 2026.'},
  {id:'twdrones',g:'Munitions & energetics',t:'Taiwan seeks domestic drones for 2026–2027',pub:'The Defense Post',d:'Jul 2025',url:'https://thedefensepost.com/2025/07/24/taiwan-domestic-drones-2027/amp/',use:'Tender for 48,750 drones from domestic makers: 11,270 in 2026 and 37,480 in 2027.'},
  {id:'yard8679',g:'US rulebook',t:'10 U.S.C. 8679: Construction of combatant and escort vessels and assignment of vessel projects',pub:'U.S. Code (govinfo)',d:'2024 ed.',url:'https://www.govinfo.gov/content/pkg/USCODE-2024-title10/pdf/USCODE-2024-title10-subtitleC-partIV-chap863-sec8679.pdf',use:'No Navy vessel, or major component of its hull or superstructure, may be built in a foreign shipyard; the President may authorize exceptions.'},
  {id:'s406',g:'US rulebook',t:'S. 406, Ensuring Naval Readiness Act (119th Congress)',pub:'Congress.gov',d:'Feb 2025',url:'https://www.congress.gov/119/bills/s406/BILLS-119s406is.htm',use:'Would allow Navy ships and major hull components to be built in NATO and Indo-Pacific treaty-ally shipyards when cheaper than a US yard.'},
@@ -9134,12 +9138,12 @@ const REQ_US={
 // allied output in January 2027 (out) and where their own plans take it by 2030 (tgt); est = no published figure
 const ALLY_PROD={
  eu:{n:'European allies',short:'European allies',lines:{
-  shells:{out:1.6e6,tgt:2e6,src:'EU officials claim capacity of about 2 million a year; actual output is not published, and one estimate puts 2 million in 2027.[c:eushells]'},
+  shells:{out:1.6e6,tgt:2e6,src:'EU officials claim capacity of about 2 million a year; actual output is not published. Company plans (Rheinmetall, BAE, STV and others) put output at about 2 million in 2027, when supply may overtake demand.[c:eushells,eushells27]'},
   interceptors:{out:1200,tgt:2600,src:'IRIS-T SLM at about 800–1,000 a year by end-2025 with a plant for about 2,000 more; MBDA doubling Aster output in 2026.[c:irist,aster26]'},
   strike:{out:300,tgt:500,est:1,src:'Storm Shadow/SCALP, Taurus and NSM: no published rates.'},
   a2a:{out:800,tgt:1200,est:1,src:'Meteor, IRIS-T and ASRAAM: no published rates.'},
   fires:{out:300,tgt:1500,est:1,src:'European GMLRS-class rocket lines are just starting.'},
-  drones:{out:1e5,tgt:3e5,est:1,src:'Excludes Ukraine, which builds about 4 million a year for its own war.[c:uadrone]'},
+  drones:{out:3e4,tgt:1.5e5,est:1,src:'Excludes Ukraine, which builds about 4 million a year for its own war.[c:uadrone] Helsing’s first German plant can build over 1,000 strike drones a month, mostly for Ukraine;[c:helsing] European industry’s stated goal is capacity for 100,000 drones and counter-drone systems a year by 2027.[c:eudrones] Output and the 2030 level are estimates.'},
   aircraft:{out:50,tgt:60,src:'Dassault delivered 26 Rafales in 2025;[c:rafale25] about 12 Typhoons and 10 Gripens are estimates.'},
   surface:{out:8,tgt:9,est:1,src:'European frigate and destroyer deliveries: estimate.'},
   subs:{out:3,tgt:3.5,est:1,src:'Astute, Suffren, Type 212 and A26: estimate.'}}},
@@ -9150,7 +9154,7 @@ const ALLY_PROD={
   a2a:{out:150,tgt:300,est:1,src:'Japan’s AAM-4/5 and planned AMRAAM co-production: estimate.'},
   fires:{out:2000,tgt:3000,est:1,src:'Korea’s Chunmoo rockets: estimate.'},
   drones:{out:3e4,tgt:1e5,src:'Taiwan’s tender: 11,270 drones in 2026 and 37,480 in 2027;[c:twdrones] Japan and Korea are estimates.'},
-  aircraft:{out:25,tgt:45,est:1,src:'KF-21 production from 2026 and Japan’s F-35 final assembly: estimate.'},
+  aircraft:{out:25,tgt:45,est:1,src:'The first production KF-21 rolled out in March 2026; KAI plans about 31 in 2027.[c:kf21] Japan assembles some of its F-35s. Totals are estimates.'},
   surface:{out:6,tgt:7,est:1,src:'Japan and Korea each commission about three major surface ships a year: estimate.'},
   subs:{out:2,tgt:2.5,est:1,src:'Japan’s one Taigei-class boat a year plus Korea’s KSS-III: estimate.'}}}};
 const AL=()=>ALLY_PROD[S.rival||'pac'];
