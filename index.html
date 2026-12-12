@@ -8631,7 +8631,7 @@ function mandWhy(m){const R=S._R||production(false);
   if(m.c){const o=R.out[m.c],lim=limOf(o,m.c);return lim.startsWith('L:')?'Line capacity: more lines needed':'Short of '+o.chain.map(i=>ND[i].n).join(' ← ')}
   if(m.kind==='magnets'){const P=R.P.magnets;return P.starvedBy?'Short of '+chainOf(R.P,'magnets').slice(1).map(i=>lc(ND[i].n)).join(' ← '):'Not enough non-Chinese magnet capacity yet'}
   if(m.kind==='hold'){const c=m.lines.reduce((a,c)=>outOf(c)/Math.max(S.rec0?.out?.[c]||1e-9,1e-9)<outOf(a)/Math.max(S.rec0?.out?.[a]||1e-9,1e-9)?c:a);const o=R.out[c];return LINES[c].n+': '+(o.bott?'short of '+ND[o.chain.at(-1)].n:'line capacity')}
-  if(m.kind==='keep'){const {by}=keepOf(m.lines);return 'Without China: '+m.lines.slice().sort((a,b)=>by[a]-by[b]).slice(0,2).map(c=>`${LINES[c].n} ${pct(by[c])}`).join(', ')}
+  if(m.kind==='keep'){const {by}=keepOf(m.lines);const sh=m.lines.filter(c=>by[c]<.995).sort((a,b)=>by[a]-by[b]);return sh.length?'Without China: '+sh.slice(0,2).map(c=>`${LINES[c].n} ${pctN(by[c])}`).join(', '):''}
   if(m.kind==='suff'||m.kind==='lines'){const cs=Object.keys(LINES).map(c=>[c,suffLine(c,R.out[c].yr)]).filter(x=>x[1]<.999).sort((a,b)=>m.kind==='lines'?b[1]-a[1]:a[1]-b[1]);return (m.kind==='lines'?'Closest: ':'Weakest: ')+cs.slice(0,2).map(([c,v])=>`${LINES[c].n} ${pct(v)}`).join(', ')}
   if(m.kind==='margin'){const b=baseAt();return b?`Doing nothing would stand at ${pct(b[1])}`:'The comparison game is still being played'}
   if(m.kind==='expo'){const P=R.P,top=ORDER.filter(id=>P[id].need>1e-6).sort((a,b)=>P[b].prc*(1-P[b].expo*0)-P[a].prc).slice(0,2);return 'Still buying from China: '+top.map(id=>ND[id].n).join(', ')}
