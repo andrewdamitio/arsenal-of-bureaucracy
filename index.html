@@ -3913,7 +3913,8 @@ function ceilProj(alt){const key=alt?(alt.drop!=null?'d'+alt.drop:alt.def?alt.de
       for(const a of added)a.pl.yield=Math.min(1,a.y0+(1-a.y0)*Math.max(0,t-a.w)/a.rw);
       // new capacity is assumed ordered; existing lines keep today’s orders
       if(of0)for(const c in of0)if(of0[c].o!=null)S.ord[c]=of0[c].o+Math.max(0,(lineCap(c)-of0[c].cap)*LINES[c].k);
-      const R=production(false);for(const k of labKeys())(out[k]=out[k]||[]).push(ceilRow(t,ceilVals(R,k)));for(const c in LINES){const o=R.out[c];(bt[c]=bt[c]||[]).push([t,o.bott?o.chain.at(-1)||o.bott:o.ordLim?'ord':o.labF<.98?'lab':null])}}}
+      const R=production(false);for(const k of labKeys())(out[k]=out[k]||[]).push(ceilRow(t,ceilVals(R,k)));for(const c in LINES){const o=R.out[c];(bt[c]=bt[c]||[]).push([t,o.bott?o.chain.at(-1)||o.bott:o.ordLim?'ord':o.labF<.98?'lab':null])}
+        for(const k of ORDER){const p=R.P[k];if(!(p.domRem>1e-6&&p.usedDom<p.dom-1e-6)||!ND[k].in.length)continue;const i=ND[k].in.reduce((a,i)=>{const q=R.P[i],v=q.extRem+q.domRem+q.stockRem;return !a||v<a[1]?[i,v]:a},null);if(i&&i[1]<1e-6)(bt['n:'+k]=bt['n:'+k]||[]).push([t,i[0]])}}}
   catch(err){console.error(err)}finally{S=save;uidN=u}
   const res={w:S.w,n:S.projects.length,u:uidN,g,out,bt};if(alt)S._cpjX.m[key]=res;else S._cpj=res;return res}
 // what a program does against the status quo: this item’s supply over time, and each end item’s output
@@ -4084,11 +4085,14 @@ function ceilStory(k,im,H0,P0,val){const R=S._R||production(false),P=R.P[k];if(!
     h+=ok?` <b>Fixed ${yr===dateOf(S.w).getFullYear()?'later this year':'by about '+yr}</b> if the programs under way land on time${nxt?`; after that, ${nxt} ${/s$/.test(nxt)&&!/capacity$/.test(nxt)?'are':'is'} what limits ${one?'the line':'them'}`:''}.`
       :` <b>Not fixed before 2035</b> by anything under way${lim?(lim[1]==='no US plants'?`: there are no US plants, and imports cover about ${pctN(Math.min(1,imE/Math.max(val(end,'N')||1,1e-9)))} of what is needed`:`: ${lim[1]} ${lim[1]==='its inputs'?'hold':'holds'} supply${imE>1e-9?', with imports,':''} to about ${pctN(Math.min(1,(lim[0]+imE)/Math.max(val(end,'N')||1,1e-9)))} of what is needed${lim[1]==='its inputs'?', so the fix is in the inputs below':''}`):''}.`}
   {const sup=r=>val(r,'T')??val(r,'O'),fut=P0.filter(r=>r[0]>S.w),lo=fut.reduce((a,r)=>!a||sup(r)<sup(a)?r:a,null);
-    if(lo&&T0>0&&sup(lo)<T0*.95&&(ceil(lo)??Infinity)>=T0*.97){const pj=ceilProj(),iO=CEIL_K.indexOf('O')+1,st=fut.find(r=>sup(r)<T0*.97)||lo,why=[];
+    if(lo&&T0>0&&sup(lo)<T0*.95&&(ceil(lo)??Infinity)>=T0*.97){const pj=ceilProj(),iO=CEIL_K.indexOf('O')+1,st=fut.find(r=>sup(r)<T0*.97)||lo,why=[],own=[],back=fut.find(r=>r[0]>lo[0]&&sup(r)>=T0*.97),y0=dateOf(st[0]).getFullYear(),y1=back?dateOf(back[0]).getFullYear():null,when=y1===y0?`Projected to dip briefly in ${y0}`:`Projected to dip from about ${y0}${y1?` until about ${y1}`:''}`;
       for(const c of ls){const L=pj.out['L:'+c]||[],a=L[0],b=L.find(r=>r[0]===lo[0]);if(!a||!b||!(b[iO]<a[iO]*.97))continue;
         const x=(pj.bt?.[c]||[]).find(r=>r[0]===lo[0])?.[1];
-        why.push(lnk([c])[0]+' '+(x==='ord'?'are held to the orders Congress has funded':x==='lab'?'run short of workers':x?`run short of <span class="linkn" data-a="node" data-n="${x}">${lc(ND[x].n)}</span>`:'build less'))}
-      if(why.length)h+=` <b>Projected to dip from about ${dateOf(st[0]).getFullYear()}</b>: ${lst(why)}, so demand for ${it} falls. US plants could still make more of it; the fix is in what holds ${why.length>1?'those lines':'that line'} back.`}}
+        if(x===k){const inp=(pj.bt?.['n:'+k]||[]).find(r=>r[0]===lo[0])?.[1];own.push([c,inp]);continue}
+        why.push(lnk([c])[0]+' '+(x==='ord'?'are held to the orders Congress has funded':x==='lab'?'run short of workers':x?`run short of <span class="linkn" data-a="node" data-n="${x}">${lc(ND[x].n)}</span>${(()=>{const i=(pj.bt?.['n:'+x]||[]).find(r=>r[0]===lo[0])?.[1];return i?` (other lines use up the <span class="linkn" data-a="node" data-n="${i}">${lc(ND[i].n)}</span> its plants need)`:''})()}`:'build less'))}
+      const nl=j=>`<span class="linkn" data-a="node" data-n="${j}">${lc(ND[j].n)}</span>`,ins=[...new Set(own.map(x=>x[1]).filter(Boolean))];
+      if(own.length)h+=` <b>${when}</b>: ${lst(lnk(own.map(x=>x[0])))} run short of ${it}${ins.length?`, because other lines use up the ${lst(ins.map(nl))} its US plants need. The fix is more ${lst(ins.map(nl))}, or a higher place in the parts priority order for ${own.length>1?'those lines':'that line'}`:''}.`;
+      else if(why.length)h+=` <b>${when}</b>: ${lst(why)}, so demand for ${it} falls. US plants could still make more of it; the fix is in what holds ${why.length>1?'those lines':'that line'} back.`}}
   // what the full requirement would take of this item, if the lines could build it
   const ratio=im.mix.reduce((a,m)=>{const o=R.out[m.c];const use=Math.max(Math.min(o.capYr??o.yr,isFinite(o.ordYr)?o.ordYr:Infinity),1e-9);return a+m.s*Math.max(0,reqOut(m.c)-allyOut(m.c))/use},0),need=N0*ratio;
   if(need>N0*1.05)h+=` <b>For the full requirement</b>, ${one?'the line':'the lines'} would need enough ${it} for about ${fmtN(need)} ${u2} a year, ${need>=N0*1.9?`${need>=N0*10?Math.round(need/N0):fmt(need/N0,1)} times`:'more than'} what ${one?'it':'they'} can build now. ${one?'The line':'The lines'} ${one?'has':'have'} to grow first: ${lst(lnk((()=>{const g=ls.filter(c=>{const o=R.out[c];return reqOut(c)-allyOut(c)>(o.capYr??o.yr)*1.05});return g.length?g:ls})()))}.`;
@@ -4109,7 +4113,7 @@ function lineStory(c,H0,P0,val){const R=S._R||production(false),o=R.out[c];if(!o
   if(lo&&O0>0&&val(lo,'O')<O0*.95){const st=fut.find(r=>val(r,'O')<O0*.97)||lo,x=btAt(lo[0]);
     const back=fut.find(r=>r[0]>lo[0]&&val(r,'O')>=O0*.97);
     const y0=dateOf(st[0]).getFullYear(),y1=back?dateOf(back[0]).getFullYear():null;
-    h+=` <b>${y1===y0?`Projected to dip briefly in ${y0}`:`Projected to fall from about ${y0}`}</b>${x==='ord'?': the orders Congress has funded run lower':x==='lab'?': it runs short of workers':part(x)?`: it runs short of ${nl(x)}`:''}${y1&&y1!==y0?`, and to recover by about ${y1}`:''}.`}
+    h+=` <b>${y1===y0?`Projected to dip briefly in ${y0}`:`Projected to fall from about ${y0}`}</b>${x==='ord'?': the orders Congress has funded run lower':x==='lab'?': it runs short of workers':part(x)?`: it runs short of ${nl(x)}${(()=>{const i=(pj.bt?.['n:'+x]||[]).find(r=>r[0]===lo[0])?.[1];return i?`, because other lines use up the ${nl(i)} its plants need`:''})()}`:''}${y1&&y1!==y0?`, and to recover by about ${y1}`:''}.`}
   // where it ends up
   if(N1>0&&O1>=N1*.995)h+=` <b>Meets the requirement by 2035</b> if the programs under way land on time.`;
   else{const h1=holds(end,part(btAt(end[0])));
