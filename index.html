@@ -2656,7 +2656,7 @@ const LINEINFO={
  aircraft:'Fighter output is limited by engines, radars, castings, and magnets more than final assembly.',
  surface:'US battle force ~296 ships (Sep 2024); PLAN >370, projected 395 in 2025 and 435 by 2030 (DoD).[c:cmpr]',
  subs:'Virginia-class ~1.1–1.2 boats/yr since 2022 against 2.0 (then 2.33 with AUKUS).[c:crsva] Four things hold it there: only two yards can build nuclear submarines; they cannot hire and keep enough trades at the wages their contracts fund;[c:saws] suppliers deliver late; and the four public yards that maintain the boats are full, so more than a third of the fleet waits. The Navy says it must hire about 250,000 shipyard workers in ten years.[c:navy250k]',
- drones:'Cheap to assemble; dependent on cells, magnets, boards, fiber, and IR sensors — mostly Chinese-dominated inputs.',
+ drones:'Cheap to assemble; dependent on cells, magnets, boards, fiber, and IR sensors — mostly Chinese-dominated inputs. The Army bought about 50,000 a year before setting out to buy a million;[c:army1m] the Pentagon’s Drone Dominance program ordered 20,000–30,000 small attack drones in its first round in 2026.[c:dronedom] The game starts US output at 50,000 a year.',
  a2a:'AMRAAM ran at about 1,160–1,200 a year in recent lots; a February 2026 framework targets at least 1,900 a year, and a multiyear award of up to $20.7B followed in September 2026.[c:amraam] JATM, the next missile, is entering production. Same motors, seekers and thermal batteries as the interceptors.',
  fires:'GMLRS rockets and PrSM missiles fired from HIMARS and MLRS. GMLRS capacity reached about 14,000 a year in 2025 (all buyers), and the Army is planning for 19,002 a year from FY2028.[c:gmlrs,gmlrs19k] PrSM Increment 1 is ramping toward 400 a year.[c:gmlrs] Every round needs a solid rocket motor.',
 };
@@ -2705,7 +2705,7 @@ const LINES={
  aircraft:    {n:'Combat Aircraft',u:'aircraft',k:110,in:['airframe','fengine','aesa','micro','actuators']},
  surface:     {n:'Surface Combatants',u:'surface ships',k:6,in:['shipyard','hy_steel','propulsion','aesa','pcb']},
  subs:        {n:'Submarines',u:'submarines',k:1.45,in:['sub_yard','hy_steel','sub_parts','propulsion','micro']},
- drones:      {n:'Drones',u:'drones',k:20000,in:['li_cells','actuators','pcb','fiber','fpa']},
+ drones:      {n:'Drones',u:'drones',k:50000,in:['li_cells','actuators','pcb','fiber','fpa']},
  a2a:         {n:'Air-to-Air Missiles',u:'air-to-air missiles',k:1200,in:['srm','rf_seeker','imu','warhead','actuators','thermal_bat']},
  fires:       {n:'Army Precision Fires',u:'rockets & missiles',k:12000,in:['srm','imu','warhead','actuators','composites','fuzes']},
 };
@@ -7479,6 +7479,7 @@ const CITES=[
  {id:'arsenal1',g:'Missiles, motors & engines',t:'Anduril’s Arsenal-1 to create over 4,000 jobs in Ohio’s largest single job creation project',pub:'Assembly Magazine',d:'2025',url:'https://assemblymag.com/articles/99002-andurils-arsenal-1-to-create-over-4-000-jobs-in-ohios-largest-single-job-creation-project',use:'About $1B of investment for 4,000+ direct jobs (with ~8,500 more indirect, by the state’s estimate): a labor-heavy anchor for jobs per dollar.'},
  {id:'bund29',g:'Adversary production',t:'Ready for war in 2029? Is a Russian attack on NATO a real possibility?',pub:'Euronews',d:'Dec 2025',url:'https://euronews.com/2025/12/03/ready-for-war-in-2029-is-a-russian-attack-on-nato-a-real-possibility',use:'Germany’s Chief of Defence points to 2029 as a possible date for a Russian attack on NATO (the date traces to a 2023 NATO threat assessment).'},
  {id:'bnd30',g:'Adversary production',t:'Russia could attack NATO by 2030, German intelligence chief says',pub:'Kyiv Independent',d:'Oct 2024',url:'https://kyivindependent.com/russia-could-attack-nato-by-2030-german-intelligence-chief-says/',use:'BND president Bruno Kahl: Russia will likely be able to attack NATO by the end of the decade.'},
+ {id:'dronedom',g:'Munitions & energetics',t:'Under Drone Dominance push, Pentagon begins receiving small drones',pub:'Breaking Defense',d:'Jun 2026',url:'https://breakingdefense.com/2026/06/under-drone-dominance-push-pentagon-begins-receiving-small-drones/',use:'About $1B over two years for 200,000–340,000 small attack drones; about 20,000 ordered from Gauntlet 1 vendors, rising to 150,000 per round later.'},
  {id:'army1m',g:'Munitions & energetics',t:'Army sets out to buy a million drones by 2028',pub:'The War Zone',d:'Nov 2025',url:'https://www.twz.com/air/army-sets-out-to-buy-a-million-drones-by-2028',use:'The Army plans to buy about a million drones over two to three years, up from about 50,000 a year; Ukraine and Russia each build about 4 million a year.'},
  {id:'mp10x',g:'Critical minerals',t:'MP Materials lands multi-billion Pentagon deal',pub:'Mining.com',d:'Jul 2025',url:'https://www.mining.com/mp-materials-lands-multi-billion-pentagon-deal/',use:'Pentagon stake, an NdPr price floor of $110/kg, and a 10-year offtake for MP’s 10X magnet plant, due to start commissioning in 2028 at ~10,000 t a year.'},
  {id:'hellscape',g:'Wars of 2025–26',t:'Indo-Pacific commander plans ‘hellscape’ for China’s military if it invades Taiwan',pub:'Washington Times',d:'Jun 2024',url:'https://m.washingtontimes.com/news/2024/jun/14/indo-pacific-commander-plans-hellscape-chinas-mili/',use:'Adm. Paparo: thousands of uncrewed submarines, surface vessels and aerial drones would engage an invasion force in the Strait, buying about a month.'},
@@ -8565,7 +8566,7 @@ const SCENS=[
 const SCD=Object.fromEntries(SCENS.map(x=>[x.id,x]));
 /* Where each target stands in January 2027, for the new-game screen, which comes before a game exists. The same for every
    game number. tools/smoke.js recomputes them and reports a drift. */
-const SC_START={taiwan:[600,892.5,1.16,6,19951,.8931],flank:[408000,12000,19951],cutoff:[.3489,.5455,1],open:[.5256,0,0,.5455]};
+const SC_START={taiwan:[600,892.5,1.16,6,49880,.8984],flank:[408000,12000,49880],cutoff:[.3489,.5455,1],open:[.5333,0,0,.5455]};
 // a target's January 2027 level and what it must reach, as two short strings, and the stretch for weapon counts
 function scStartRow(sc,m,i){const v=SC_START[sc.id]?.[i];if(v==null)return null;
   if(m.c){const f=x=>m.dec?fmt(x,1):fmtN(x);return {a:f(v),b:f(m.tgt),x:v>0?`×${fmt(m.tgt/v,1)}`:''}}
