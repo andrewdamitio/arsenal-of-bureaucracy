@@ -5392,7 +5392,7 @@ function congOutlook(B){const fy=B.fy,m=moodOf(fy),mi=S.moods?.[fy]?.i??1,pl=pkg
   const V=billW(),Dd=mkDates(V),M=mkOf(fy),st=(w,done)=>done?'done':S.w>=w?'now':'';
   const sum=x=>{if(!x)return '';const v=Object.values(x.marks||x.res||{}),c=v.filter(y=>y==='cut').length;return `${v.length-c} kept · ${c} cut · ${(x.adds||[]).length} added`};
   const mkSum=()=>{const ks=Object.keys(M.s?.marks||{}),cb=ks.map(k=>mkComb(M,k));return `${cb.filter(x=>x==='keep'||x==='fence').length} kept · ${cb.filter(x=>x==='risk').length} at risk · ${cb.filter(x=>x==='cut').length} cut`},apA=apOf(fy);
-  const steps=[['Committee markup',fmtDate(Dd.s),M.s?mkSum():null,'the request locks'],['Conference',fmtDate(Dd.c),M.c?sum(M.c):null,'the bill settled'],['The vote',fmtDate(Dd.v),null,'the NDAA becomes law'],['Appropriations',apA?.w!=null?(apA.done?'':'~')+fmtDate(apA.w):`from 1 Oct ${fy-1}`,apA?.done?(apA.full?'a full-year continuing resolution':'passed'):null,'pays for what is authorized']];
+  const steps=[['Committee markup',fmtDate(Dd.s),M.s?mkSum():null,'the request locks'],['Conference',fmtDate(Dd.c),M.c?sum(M.c):null,'the final bill is settled'],['The vote',fmtDate(Dd.v),null,'the NDAA becomes law'],['Appropriations',apA?.w!=null?(apA.done?'':'~')+fmtDate(apA.w):`from 1 Oct ${fy-1}`,apA?.done?(apA.full?'a full-year continuing resolution':'passed'):null,'pays for what is authorized']];
   const mkIn=mkInPage(fy),mkCh=M.c?1:0;
   const cyc=`<div class="mkcyc">${steps.map(([n,w,x,d],i)=>`<div class="mkst ${x?'done':''}"><b>${n}</b><span>${w}</span><em>${x||d}</em>${mkIn&&x&&i===mkCh?'<span class="linkn mini mkjump" data-a="brgo" data-v="ndaa" data-t="cong" data-s="#mkin">The full results below ↓</span>':i===3&&apA?.done&&(S.apBills||[])[0]?.fy===fy&&S.w-(S.apBills[0].w)<=60?'<span class="linkn mini mkjump" data-a="brgo" data-v="ndaa" data-t="cong" data-s="#aplast">What it paid for below ↓</span>':''}</div>`).join('')}</div>`;
   const lock=S.w<Dd.s?`<span class="okt">Open:</span> add to the request until the committee markup, ${fmtDate(Dd.s)}.`:S.w<Dd.c?'<span class="amb">Marked up:</span> new items can only be added in conference, with poor odds.':'<span class="redt">Settled:</span> new items wait for next year’s bill.';
@@ -9492,7 +9492,7 @@ function renderGame(){
   const comingH=(()=>{
   // coming next: the dated things that will change your position
   const nx=[],V=billW(),D=mkDates(V),M=S.mk?.[FYOF(V)],cn=S.fac==='US'?cnNext():null,sc=S.scen?SCD[S.scen]:null;
-  if(S.fac==='US'){const st=!M?.s?['Committee markup of the NDAA',D.s,'your request locks']:!M?.c?['NDAA conference',D.c,'the bill settled']:['Congress votes on the NDAA',D.v,'the money line, then law'];nx.push({t:st[0],w:st[1],d:st[2],a:'data-a="view" data-v="ndaa"'})}
+  if(S.fac==='US'){const st=!M?.s?['Committee markup of the NDAA',D.s,'your request locks']:!M?.c?['NDAA conference',D.c,'the final bill is settled']:['Congress votes on the NDAA',D.v,'the money line, then law'];nx.push({t:st[0],w:st[1],d:st[2],a:'data-a="view" data-v="ndaa"'})}
   if(cn&&isFinite(cn.yrsTo))nx.push({t:`Beijing: ${ttl(cn.nx.s)}`,tc:1,w:S.w+Math.max(1,Math.round(cn.yrsTo*52)),d:'possible from about then',est:1,a:'data-a="view" data-v="imports"'});
   if(sc){const cw=S.w<sc.mid?sc.mid:sc.dl;if(cw>S.w)nx.push({t:cw===sc.mid?(sc.midT||'The Halfway Check'):'The Final Verdict',w:cw,d:sc.n,a:'data-a="sbrief"'})}
   {const n=apNext(),q=apQ().length;if(S.fac==='US')nx.push({t:n.full?'Full-year continuing resolution':n.est?'Fiscal year starts':'Appropriations act',w:n.w,d:n.full?'no new starts this year':n.est?'appropriations due, or a continuing resolution':q?`pays for ${q} authorized item${q===1?'':'s'}`:'brings your industrial budget',est:n.est,a:'data-a="view" data-v="ndaa"'})}
@@ -9505,7 +9505,8 @@ function renderGame(){
   if(S.tab==='bott'){
     // what holds your lines back: one ranked list
     const G=starveGroups(R),mL=new Set(S.scen?SCD[S.scen].mand.filter(m=>m.c).map(m=>m.c):[]);
-    const cov=id=>Math.min(1,P[id]?.cover??1),covBar=id=>{const v=cov(id);return `<span class="hb-bar"><i style="width:${(v*100).toFixed(1)}%;background:${v>=.999?'#76b357':v>=.8?'#c9952a':'#d0503f'}"></i></span><span class="hb-pc">${pctN(v)}</span>`};
+    /* what the lines actually got of it: an item can cover its need on paper and still come up short once other lines use up its inputs */
+    const cov=id=>{const p=P[id];if(!p)return 1;const got=p.need>1e-9?(p.usedDom+p.usedExt+p.usedStock)/p.need:1;return Math.min(1,p.cover??1,got)},covBar=id=>{const v=cov(id);return `<span class="hb-bar"><i style="width:${(v*100).toFixed(1)}%;background:${v>=.999?'#76b357':v>=.8?'#c9952a':'#d0503f'}"></i></span><span class="hb-pc">${pctN(v)}</span>`};
     sup+=`<div class="csec"><span>What holds your lines back</span></div>`;
     sup+=G.length?G.slice(0,5).map(g=>`<div class="hb trc" data-n="${g.id}"><div class="hb1"><b class="linkn" data-a="bngo" data-n="${g.id}">${ND[g.id].n}</b><span class="hb-pt" data-tip="${tipQ(g.pt>=.05?`<b>What it costs you</b><br>Fed in full, the lines it holds back would raise your share of the requirement by up to <b>${fmt(g.pt,1)} points</b>.`:'<b>Surplus</b><br>These lines already make enough.')}">${g.pt>=.05?'−'+fmt(g.pt,1)+' pt':'surplus'}</span></div>
       <div class="hb2"><span class="hb-t">T${ND[g.id].t}</span>${covBar(g.id)}<span class="hb-c">of need</span></div>
