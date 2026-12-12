@@ -3897,7 +3897,7 @@ function pjFinish(p,t,added){const def=PD[p.def];if(!def||def.kind==='maint')ret
 function ceilProj(alt){const key=alt?(alt.drop!=null?'d'+alt.drop:alt.def?alt.def.id+'@'+alt.w:'')+(alt.shift?'s'+JSON.stringify(alt.shift):'')+(alt.ordFull?'o':'')+(alt.tag||''):'';
   const ok=c=>c&&(c.w===S.w||(S.speed>0&&S.w-c.w>0&&S.w-c.w<6))&&c.n===S.projects.length&&c.u===uidN;
   if(!alt&&ok(S._cpj))return S._cpj;if(alt){if(!ok(S._cpjX))S._cpjX={w:S.w,n:S.projects.length,u:uidN,m:{}};if(S._cpjX.m[key])return S._cpjX.m[key]}
-  const save=S,u=uidN,snap=JSON.stringify(S,(k,v)=>SAVE_SKIP.has(k)||k==='ceil'?undefined:v),out={};
+  const bt={},save=S,u=uidN,snap=JSON.stringify(S,(k,v)=>SAVE_SKIP.has(k)||k==='ceil'?undefined:v),out={};
   let evs=S.projects.filter(p=>!alt||alt.drop==null||p.uid!==alt.drop).map(p=>({uid:p.uid,w:S.w+remW(p)+Math.round(alt?.shift?.[p.uid]||0)}));
   if(alt&&alt.def)evs.push({fake:{def:alt.def.id,gm:1,adv:0,uid:-1},w:alt.w});
   evs=evs.filter(x=>x.w<=END_W).sort((a,b)=>a.w-b.w);
@@ -3911,9 +3911,9 @@ function ceilProj(alt){const key=alt?(alt.drop!=null?'d'+alt.drop:alt.def?alt.de
       for(const a of added)a.pl.yield=Math.min(1,a.y0+(1-a.y0)*Math.max(0,t-a.w)/a.rw);
       // new capacity is assumed ordered; existing lines keep today’s orders
       if(of0)for(const c in of0)if(of0[c].o!=null)S.ord[c]=of0[c].o+Math.max(0,(lineCap(c)-of0[c].cap)*LINES[c].k);
-      const R=production(false);for(const k of labKeys())(out[k]=out[k]||[]).push(ceilRow(t,ceilVals(R,k)))}}
+      const R=production(false);for(const k of labKeys())(out[k]=out[k]||[]).push(ceilRow(t,ceilVals(R,k)));for(const c in LINES){const o=R.out[c];(bt[c]=bt[c]||[]).push([t,o.bott?o.chain.at(-1)||o.bott:o.ordLim?'ord':o.labF<.98?'lab':null])}}}
   catch(err){console.error(err)}finally{S=save;uidN=u}
-  const res={w:S.w,n:S.projects.length,u:uidN,out};if(alt)S._cpjX.m[key]=res;else S._cpj=res;return res}
+  const res={w:S.w,n:S.projects.length,u:uidN,out,bt};if(alt)S._cpjX.m[key]=res;else S._cpj=res;return res}
 // what a program does against the status quo: this item’s supply over time, and each end item’s output
 // why a program adds nothing by 2035: the item’s own lowest ceiling, or what limits its end items first
 // why an option adds nothing by 2035, read from the projection at January 2035: too late, already covered, or which ceiling binds
@@ -4075,6 +4075,12 @@ function ceilStory(k,im,H0,P0,val){const R=S._R||production(false),P=R.P[k];if(!
     const yr=ok?dateOf(ok[0]).getFullYear():null;
     h+=ok?` <b>Fixed ${yr===dateOf(S.w).getFullYear()?'later this year':'by about '+yr}</b> if the programs under way land on time${nxt?`; after that, ${nxt} ${/s$/.test(nxt)&&!/capacity$/.test(nxt)?'are':'is'} what limits ${one?'the line':'them'}`:''}.`
       :` <b>Not fixed before 2035</b> by anything under way${lim?`: ${lim[1]} ${lim[1]==='its inputs'?'hold':'holds'} supply to about ${pct(Math.min(1,lim[0]/Math.max(val(end,'N')||1,1e-9)))} of what the lines need${lim[1]==='its inputs'?', so the fix is in the inputs below':''}`:''}.`}
+  {const sup=r=>val(r,'T')??val(r,'O'),fut=P0.filter(r=>r[0]>S.w),lo=fut.reduce((a,r)=>!a||sup(r)<sup(a)?r:a,null);
+    if(lo&&T0>0&&sup(lo)<T0*.95&&(ceil(lo)??Infinity)>=T0*.97){const pj=ceilProj(),iO=CEIL_K.indexOf('O')+1,st=fut.find(r=>sup(r)<T0*.97)||lo,why=[];
+      for(const c of ls){const L=pj.out['L:'+c]||[],a=L[0],b=L.find(r=>r[0]===lo[0]);if(!a||!b||!(b[iO]<a[iO]*.97))continue;
+        const x=(pj.bt?.[c]||[]).find(r=>r[0]===lo[0])?.[1];
+        why.push(lnk([c])[0]+' '+(x==='ord'?'are held to the orders Congress has funded':x==='lab'?'run short of workers':x?`run short of <span class="linkn" data-a="node" data-n="${x}">${lc(ND[x].n)}</span>`:'build less'))}
+      if(why.length)h+=` <b>Projected to dip from about ${dateOf(st[0]).getFullYear()}</b>: ${lst(why)}, so ${why.length>1||!one?'they use':'it uses'} less ${it}. The ${it} plants could still make more; the fix is in what holds ${why.length>1?'those lines':'that line'} back.`}}
   // what the full requirement would take of this item, if the lines could build it
   const ratio=im.mix.reduce((a,m)=>{const o=R.out[m.c];const use=Math.max(Math.min(o.capYr??o.yr,isFinite(o.ordYr)?o.ordYr:Infinity),1e-9);return a+m.s*Math.max(0,reqOut(m.c)-allyOut(m.c))/use},0),need=N0*ratio;
   if(need>N0*1.05)h+=` <b>For the full requirement</b>, ${one?'the line':'the lines'} would need enough ${it} for about ${fmtN(need)} ${u2} a year, ${need>=N0*1.9?`${need>=N0*10?Math.round(need/N0):fmt(need/N0,1)} times`:'more than'} what ${one?'it':'they'} can build now. ${one?'The line':'The lines'} ${one?'has':'have'} to grow first: ${lst(lnk(ls))}.`;
