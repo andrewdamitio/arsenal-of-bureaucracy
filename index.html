@@ -4084,7 +4084,7 @@ function ceilSec(k){if(S.fac!=='US')return '';if(!S.lab)return '<div class="dsec
   const H0=(S.ceil?.[k]||[]),P0=ceilProj().out[k]||[],ix=CEIL_K.reduce((a,x,i)=>(a[x]=i+1,a),{});
   const val=(r,x)=>{const v=r[ix[x]];return v==null?null:v/nrm};
   const W=1000,H=290,Lm=62,Rm=150,T=24,B=30,x0=PLAY0,x1=END_W,X=w=>Lm+(W-Lm-Rm)*(w-x0)/(x1-x0);
-  const all=[...H0,...P0];const ref=Math.max(1e-9,...all.flatMap(r=>['F','O','N','T','D'].map(x=>val(r,x)??0)));const top=ref*1.25,Y=v=>T+(H-T-B)*(1-Math.min(v,top)/top);
+  const all=[...H0,...P0];const refO=Math.max(1e-9,...all.flatMap(r=>['F','O','T','D'].map(x=>val(r,x)??0))),refN=Math.max(0,...all.map(r=>val(r,'N')??0)),offN=refN>refO*3,ref=offN?refO:Math.max(refO,refN);/* a far-off requirement would flatten every limit line, so it leaves the chart and is named below */const top=ref*1.25,Y=v=>T+(H-T-B)*(1-Math.min(v,top)/top);
   let g='';for(let q=0;q<=4;q++){const v=top*q/4;g+=`<line x1="${Lm}" x2="${W-Rm}" y1="${Y(v)}" y2="${Y(v)}" stroke="${CHC.grid}" stroke-width=".6"/><text x="${Lm-5}" y="${Y(v)+3}" text-anchor="end">${fmtN(v)}</text>`}
   for(let y=2027;y<=END_Y;y+=2){const w=weekOf(y,0,1);g+=`<line x1="${X(w)}" x2="${X(w)}" y1="${H-B}" y2="${H-B+4}" stroke="#9c8a5c"/><text x="${X(w)}" y="${H-B+15}" text-anchor="middle">${y}</text>`}
   g+=`<line x1="${Lm}" x2="${W-Rm}" y1="${H-B}" y2="${H-B}" stroke="#9c8a5c"/><line x1="${X(S.w)}" x2="${X(S.w)}" y1="${T-6}" y2="${H-B}" stroke="#5a4a28" stroke-dasharray="2 3"/><text class="ax" x="${X(S.w)+4}" y="${H-B-5}">Today</text>`;
@@ -4094,11 +4094,11 @@ function ceilSec(k){if(S.fac!=='US')return '';if(!S.lab)return '<div class="dsec
   const area=(rows,x,fill,op)=>{const pts=rows.filter(r=>val(r,x)!=null);if(pts.length<2)return '';return `<path d="M${X(pts[0][0])},${Y(0)}${pts.map(r=>`L${X(r[0]).toFixed(1)},${Y(val(r,x)).toFixed(1)}`).join('')}L${X(pts.at(-1)[0])},${Y(0)}Z" fill="${fill}" opacity="${op}"/>`};
   g+=area(H0,'O',CHC.us,.22)+area(P0,'O',CHC.us,.11);
   if(!isL)g+=`<path d="${path(H0,'T')}" fill="none" stroke="#5a4e38" stroke-width="1.2" stroke-dasharray="1 3"/><path d="${path(P0,'T')}" fill="none" stroke="#5a4e38" stroke-width="1.2" stroke-dasharray="1 3" opacity=".6"/>`;
-  g+=`<path d="${path(H0,'N')}" fill="none" stroke="${CHC.req}" stroke-width="1.8" stroke-dasharray="6 4"/><path d="${path(P0,'N')}" fill="none" stroke="${CHC.req}" stroke-width="1.4" stroke-dasharray="6 4" opacity=".7"/>`;
+  if(!offN)g+=`<path d="${path(H0,'N')}" fill="none" stroke="${CHC.req}" stroke-width="1.8" stroke-dasharray="6 4"/><path d="${path(P0,'N')}" fill="none" stroke="${CHC.req}" stroke-width="1.4" stroke-dasharray="6 4" opacity=".7"/>`;
   const ser=CEIL_S.filter(([x])=>isL||x!=='D');
   for(const [x,,col] of ser){g+=`<path d="${path(H0,x)}" fill="none" stroke="${col}" stroke-width="2.2"/><path d="${path(P0,x)}" fill="none" stroke="${col}" stroke-width="2" stroke-dasharray="5 3" opacity=".9"/>`}
   // end labels at 2035, nudged apart
-  {const last=P0.at(-1)||H0.at(-1);if(last){const labs=[...ser.map(([x,n,col])=>({n,col,v:val(last,x)})),{n:isL?'Requirement':'Lines’ demand',col:CHC.req,v:val(last,'N')},{n:isL?'Output':'US output',col:CHC.us,v:val(last,'O')}].filter(l=>l.v!=null).map(l=>({...l,y:Y(l.v)})).sort((a,b)=>a.y-b.y);
+  {const last=P0.at(-1)||H0.at(-1);if(last){const labs=[...ser.map(([x,n,col])=>({n,col,v:val(last,x)})),{n:isL?'Requirement':'Lines’ demand',col:CHC.req,v:offN?null:val(last,'N')},{n:isL?'Output':'US output',col:CHC.us,v:val(last,'O')}].filter(l=>l.v!=null).map(l=>({...l,y:Y(l.v)})).sort((a,b)=>a.y-b.y);
     let pr=-99;for(const l of labs){if(l.y<pr+15)l.y=pr+15;pr=l.y}{let lim=H-B+4;for(let i=labs.length-1;i>=0;i--){if(labs[i].y>lim)labs[i].y=lim;lim=labs[i].y-15}}for(const l of labs)g+=`<line x1="${W-Rm+4}" x2="${W-Rm+13}" y1="${l.y}" y2="${l.y}" stroke="${l.col}" stroke-width="3"/><text class="cend" x="${W-Rm+17}" y="${l.y+3.5}" fill="${l.col}">${l.n}${l.v>=top?' ↑':''}</text>`}}
   // programs for this item: expected delivery, with the original plan when it has slipped
   const mine=S.projects.filter(p=>{const d=PD[p.def];return d&&d.kind!=='maint'&&(isL?d.t.line===c:d.t.node===k)}).map(p=>({p,w:S.w+remW(p)})).sort((a,b)=>a.w-b.w);
@@ -4107,7 +4107,7 @@ function ceilSec(k){if(S.fac!=='US')return '';if(!S.lab)return '<div class="dsec
     if(x0p!=null)g+=`<line x1="${x0p}" x2="${xx}" y1="${T-12}" y2="${T-12}" stroke="#a3261c" stroke-width="1.2"/><circle cx="${x0p}" cy="${T-12}" r="3" fill="none" stroke="#a3261c"/>`;
     g+=`<line x1="${xx}" x2="${xx}" y1="${T-6}" y2="${H-B}" stroke="#2b241a" stroke-width=".6" opacity=".35"/><circle cx="${xx}" cy="${T-12}" r="7" fill="#2b241a"/><text class="cmk" x="${xx}" y="${T-8.5}" text-anchor="middle">${i+1}</text>`});
   fin.forEach(x=>{g+=`<text class="cdone" x="${X(x.w)}" y="${T-8}" text-anchor="middle">✓</text>`});
-  const lg=[!isL?`<span><i class="dot3"></i>Total supply, with imports</span>`:'',`<span><i class="dash" style="border-color:#6b5a35"></i>dashed: projected</span>`].join('');
+  const lg=[!isL?`<span><i class="dot3"></i>Total supply, with imports</span>`:'',`<span><i class="dash" style="border-color:#6b5a35"></i>dashed: projected</span>`,offN?`<span>${isL?'The requirement':'Your lines’ demand'} (${fmtN(refN)} by 2035) is off this chart’s scale.</span>`:''].join('');
   const sl=slipF(),rows=mine.map((m,i)=>{const p=m.p,d=PD[p.def],sl2=p.slips||[],late=p.eta0!=null?m.w-p.eta0:0;
     return `<div class="crow"><b class="cmkb">${i+1}</b><div><span class="linkn" data-a="prog" data-u="${p.uid}">${projName(p)}</span> <span class="mini">${d.ally?'allied deal':d.kind==='know'?'workforce program':d.kind==='mod'?'upgrade':'new capacity'} · now in ${STAGE_L[STAGES[p.stage]]?.toLowerCase()||'the request'}</span>
       <div class="mini">Expected ${fmtDate(m.w)}${sl.f>1.05?`, or about ${fmtDate(S.w+Math.round(remW(p)*sl.f))} if it slips like your programs so far`:''}${late>3?` · <span class="redt">planned ${fmtDate(p.eta0)}, ${fmt(late/4.35,0)} months late</span>`:''}</div>
@@ -4448,7 +4448,7 @@ function beginHistory(){
 function endHistory(quiet){ // quiet: the instant run at game start, no handover stamp
   const X=F();while(S.w<PLAY0)tick();
   S.histMode=false;S.sim=false;S.replay=false;S._reel=null;S.queue=[];
-  Object.assign(S,{pc:X.pc0,budget:X.budget0,strain:0,mob:0,mobLow:0,speed:0,cr:0});S.yr0=null;S._yrDue=0;
+  Object.assign(S,{pc:X.pc0,budget:X.budget0,strain:0,mob:0,mobLow:0,speed:0,cr:0});S._R=null;S.yr0=yrSnap();S._yrDue=0;
   for(const k in S.ledger)S.ledger[k]={n:0,wk:0};
   S.log=S.log.filter(l=>!(l.w===PLAY0&&/envelope|funding/.test(l.m)));
   log(`${X.flag} January 2027: you take over. How close the 2025–26 replay came to the record: 📚 Sources → Model check.`,'ev');
@@ -4968,7 +4968,7 @@ function apNext(){const fy=FYOF(S.w),a=apOf(fy);if(a&&!a.done&&a.w!=null)return 
   const d=dateOf(S.w);let y=d.getFullYear();if(d.getMonth()>=9)y++;return {fy:fy+1,w:weekOf(y,9,1),est:1}}
 function fyPay(fy){const a=apOf(fy)||(S.apr[fy]={});if(a.paid)return;a.paid=1;const fb=fyBud(S.w);gainB(fb,'Annual appropriations');S.repro=0;S.nsr=0;
   log(`FY${fy%100} defense appropriations${a.full?' (a full-year continuing resolution)':''}: your industrial-base budget, +${money(fb)}.`,'good');
-  if(fy===IB_RECON_END+1)log(S.reforms?.ibfPerm==='passed'?`Reconciliation money ran out after FY${IB_RECON_END%100}; the permanent Industrial Base Fund keeps your budget at ${money(fb)}.`:`<b>Reconciliation money ran out after FY${IB_RECON_END%100}.</b> Your industrial-base budget falls by ${money(IB_RECON)} a year, to ${money(fb)}. A permanent Industrial Base Fund in the NDAA would restore it.`,S.reforms?.ibfPerm==='passed'?'good':'bad');S._yrDue=1}
+  if(fy===IB_RECON_END+1)log(S.reforms?.ibfPerm==='passed'?`Reconciliation money ran out after FY${IB_RECON_END%100}; the permanent Industrial Base Fund keeps your budget at ${money(fb)}.`:`<b>Reconciliation money ran out after FY${IB_RECON_END%100}.</b> Your industrial-base budget falls by ${money(IB_RECON)} a year, to ${money(fb)}. A permanent Industrial Base Fund in the NDAA would restore it.`,S.reforms?.ibfPerm==='passed'?'good':'bad')}
 // what funding does to each kind of item
 function apApply(x,fy){if(x.t==='plant'){const p=S.projects.find(q=>q.uid===x.uid);if(!p)return false;p.spent=p.req;p.cong=1;p.pkg=null;p.apw=null;p.prog=p.dur[0];if(x.fence){p.dur[1]+=x.fence;pmark(p,{fence:x.fence})}pmark(p,{funded:1});fyLed('cong',x.req);return true}
   if(x.t==='nds'){fyLed('nds',x.req);S.stock[x.id]=(S.stock[x.id]||0)+S.nodes[x.id].scale*ndsWk(x.id);stkMark(x.id,fy);return true}
@@ -6098,7 +6098,7 @@ function tick0(){
   if(S.over)return;
   pcPre();S.w++;if(S.w>=BAAJA_W&&S.reforms.baaja!=='passed'&&S.fac==='US')baajaEnact();
   if(S.fac==='US'&&S.histMode&&fyStart()){S.apr=S.apr||{};Object.assign(S.apr[FYOF(S.w)]=S.apr[FYOF(S.w)]||{},{paid:1,done:1,w:S.apr[FYOF(S.w)]?.w??S.w});const fb=F().fyBudget;gainB(fb,'Annual appropriations');S.repro=0;S.nsr=0;log(`FY${FYOF(S.w)%100} ${S.histMode?'industrial-base funding':billN()+' enacted: your industrial-base budget'}: +${money(fb)}.`,'good');
-   if(!S.histMode&&FYOF(S.w)===IB_RECON_END+1)log(S.reforms?.ibfPerm==='passed'?`Reconciliation money ran out after FY${IB_RECON_END%100}; the permanent Industrial Base Fund keeps your budget at ${money(fb)}.`:`<b>Reconciliation money ran out after FY${IB_RECON_END%100}.</b> Your industrial-base budget falls by ${money(IB_RECON)} a year, to ${money(fb)}. A permanent Industrial Base Fund in the NDAA would restore it.`,S.reforms?.ibfPerm==='passed'?'good':'bad');if(!S.histMode)S._yrDue=1}
+   if(!S.histMode&&FYOF(S.w)===IB_RECON_END+1)log(S.reforms?.ibfPerm==='passed'?`Reconciliation money ran out after FY${IB_RECON_END%100}; the permanent Industrial Base Fund keeps your budget at ${money(fb)}.`:`<b>Reconciliation money ran out after FY${IB_RECON_END%100}.</b> Your industrial-base budget falls by ${money(IB_RECON)} a year, to ${money(fb)}. A permanent Industrial Base Fund in the NDAA would restore it.`,S.reforms?.ibfPerm==='passed'?'good':'bad')}
   if(S.cr>0&&--S.cr===0)log(S.crFull?'The full-year continuing resolution ends with the fiscal year.':'The continuing resolution ends: the full-year appropriations act passes, and new starts may proceed.','good');
   if(!S.histMode){apTick();enactPkg();poTick();cbTick();mkTick();suppTick();billAlertTick();cnTick();alTick();ruTick()}
   S.tmods.forEach(m=>m.left--);S.tmods=S.tmods.filter(m=>m.left>0);
@@ -6116,6 +6116,7 @@ function tick0(){
   if(S.w%2===0)S.hist.push(snapshot());
   {const R0=S._R||production(false);(S.resH=S.resH||[]).push({race:raceIdx(R0.out)*100,budget:S.budget,short:S.order.filter(c=>R0.out[c].bott).length,expo:(S.exposure||0)*100,lev:S.lev,strain:S.strain});if(S.resH.length>4)S.resH.shift()}
   pcPost();
+  if(!S.histMode&&dateOf(S.w+1).getFullYear()>dateOf(S.w).getFullYear())S._yrDue=1; // the year in review closes the calendar year
   if(S._yrDue){S._yrDue=0;yrOpen()}
   if(S.queue.length&&!S.sim)S.speed=0;
   if(S.scen&&!S.scenMid&&!S.scenRes&&S.w>=SCD[S.scen].mid)scenMidJudge();
@@ -6207,11 +6208,11 @@ function refWorthHTML(full){const ids=REFORMS.filter(R=>passed(R.id)).map(R=>R.i
 function yrSnap(){const out=(S._R||production(false)).out,o={};for(const c in LINES)o[c]=out[c].yr;
   return {w:S.w,race:raceIdx(out),out:o,suff:Object.keys(LINES).filter(c=>suffLine(c,out[c].yr,S.w)>=1).length,
     spend:sumV(S.spendBy||{}),inc:sumV(S.incBy||{}),laws:(S.lawLog||[]).length,cn:{heat:cnS().heat,rung:cnS().rung},pc:S.pc}}
-function yrOpen(){if(S.sim||S.histMode||S.replay||S.over)return;const a=S.yr0||yrSnap(),b=yrSnap(),w0=a.w,inW=w=>w>w0&&w<=S.w;
+function yrOpen(){if(S.sim||S.histMode||S.replay||S.over)return;S._R=null;const a=S.yr0||yrSnap(),b=yrSnap(),w0=a.w,inW=w=>w>w0&&w<=S.w;
   const cleared=[];for(const c in S.limH||{})for(const x of S.limH[c])if(x.up&&inW(x.w1))cleared.push({c,id:x.id});
   const bill=(S.bills||[])[0],lim={};for(const c of S.order){const id=S.lim?.[c]?.id;if(id&&!id.startsWith('L:')&&S.lastOut?.[c]?.bott)(lim[id]=lim[id]||[]).push(c)}
   S.yrRev={a,b,y:(()=>{const d=dateOf(S.w);return d.getMonth()<6?d.getFullYear()-1:d.getFullYear()})()/* the year it covers: a review that opens in January is of the year just ended */,cleared,bill:bill&&inW(bill.w)?bill:null,laws:(S.lawLog||[]).filter(x=>inW(x.w)),
-    online:S.plants.filter(p=>p.start!=null&&inW(p.start)&&p.nm).map(p=>p.nm),full:S.plants.filter(p=>p.full&&p.nm&&p.fullW&&inW(p.fullW)).map(p=>p.nm),
+    online:S.plants.filter(p=>p.start!=null&&inW(p.start)&&p.nm).map(p=>{const t=p.target,ls=t?Object.keys(LINES).filter(c=>t==='L:'+c||upOf('L:'+c).has(t)):[],held=ls.filter(c=>b.out[c]<=a.out[c]*1.01&&S.lim?.[c]?.id&&S.lim[c].id!==t);return held.length?`${p.nm} <span class="dim">· ${lst2(held.map(c=>lc(LINES[c].n)))} still held back by ${lc(limName(S.lim[held[0]].id))}</span>`:p.nm}),full:S.plants.filter(p=>p.full&&p.nm&&p.fullW&&inW(p.fullW)).map(p=>p.nm),
     cn:cnS().hist.filter(h=>inW(h.w)),truce:S.truce,pcY:{...(S.pcY||{inc:0,sp:0,ev:0})},lim:Object.entries(lim).sort((x,y)=>y[1].length-x[1].length).slice(0,3)};
   S.pcY={inc:0,sp:0,ev:0};S.procY=0;S.yr0=b;S._rcpt=null;S.modal='year';S.speed=0;const tb=document.getElementById('toasts');if(tb)tb.innerHTML=''}
 function yrHTML(){const r=S.yrRev;if(!r)return '';const {a,b}=r;
@@ -8543,7 +8544,7 @@ const SCENS=[
   midIntro:'Germany’s military chief named 2029 as the year Russia could be ready. Today Russia tests the flank: would what you hold cover a campaign, weapons in service plus what your lines would make while it lasts? This is a warning, not the verdict. Stocks cannot be rebuilt in two years, so what you have today mostly reflects where you started. The same test is run again in January 2035, with the targets: eight years of building count then.',
   world:'Russia is the rival. China still sells under a trade truce, though it can tighten its export controls, so the challenge is volume: more than a million shells a year. In January 2029 Russia tests the flank: a campaign test shows whether your stocks and forces would cover a fight. It is a warning; the same test is run again in January 2035 and decides the verdict with the targets. There is no halfway check.',
   lesson:'A long war is won by volume: energetics, shell bodies, rocket motors and cheap drones, most of whose parts come from China.'},
- {id:'cutoff',n:'The Rare-Earth Cutoff',rival:'pac',ic:'🧲',art:'art/rare-earth-mine.webp',artAlt:'Pen-and-ink drawing of an open-pit mine in a desert valley, with a mountain range behind',artPos:'62% 50%',mid:weekOf(2030,0,7),dl:weekOf(2035,0,8),
+ {id:'cutoff',n:'The Rare-Earth Cutoff',rival:'pac',ic:FLAGS.cn,art:'art/rare-earth-mine.webp',artAlt:'Pen-and-ink drawing of an open-pit mine in a desert valley, with a mountain range behind',artPos:'62% 50%',mid:weekOf(2030,0,7),dl:weekOf(2035,0,8),
   threat:'January 2027: the trade truce collapses. Beijing reimposes its export bans and tightens rare-earth licensing, the way it did in 2023 and 2025.[c:truce] You have until January 2030 to get halfway to a base that keeps running without China, and until January 2035 to finish.',
   setup:()=>{S.truce=false;cnS().heat=30;S.fired.truce27=1;S.inbox=(S.inbox||[]).filter(x=>x.ev!=='truce27');applyChinaBan();cutAll(['ndpr','hree','magnets'],.4);log(`${FLAGS.cn} The truce collapses: export bans are back, and rare-earth licenses stop coming.`,'bad')},
   mand:[{n:'Magnets without China',kind:'magnets',plain:'Magnets you can get without China, against what your lines needed in January 2027.',tgt:.9,pct:1,src:'MP Materials’ 10X plant (2028) and the 2027 DFARS ban on Chinese magnets.[c:mp10x,dfars7018]'},
@@ -8552,7 +8553,7 @@ const SCENS=[
   test:{cut:1,n:'full Chinese cutoff'},
   world:'The game opens with the truce over. Chinese gallium, germanium and antimony fall to about a third of normal supply, graphite and battery cells to half, rare earths and magnets to 40%, with the rest leaking through third countries. There is no war: in January 2030 the test is a full Chinese cutoff, and how much of your output would survive it.',
   lesson:'Independence costs output before it pays: every magnet, cell and wafer not bought from China has to be mined, refined and qualified somewhere else first.'},
- {id:'open',open:1,n:'The Open Race',rival:'pac',ic:'🏁',art:'art/pentagon-ink.webp',artAlt:'Pen-and-ink aerial drawing of the Pentagon and the highways around it',artPos:'50% 55%',mid:weekOf(2030,0,7),dl:weekOf(2035,0,8),
+ {id:'open',open:1,n:'The Open Race',rival:'pac',ic:FLAGS.cn+FLAGS.ru,art:'art/pentagon-ink.webp',artAlt:'Pen-and-ink aerial drawing of the Pentagon and the highways around it',artPos:'50% 55%',mid:weekOf(2030,0,7),dl:weekOf(2035,0,8),
   threat:'No crisis is assigned to you. China and Russia both out-produce the United States, and the gap widens every year. Decide what matters most, and measure yourself against either rival, line by line: choose before you begin. You have until January 2030 for a halfway check, and until January 2035 for the verdict.',
   mand:[{n:'Sufficiency: you and your allies against the requirement',kind:'suff',plain:'What you and your allies build a year against what a war with your rival would need, averaged across all nine lines.',get tgt(){return S?.rival==='eu'?.85:.65},pct:1,src:'Across all nine weapon lines: what you and Japan, South Korea and Taiwan build a year, against what the plan requires against your rival. Each line counts up to 100%. The target is 65% against China and 85% against Russia, whose requirement grows more slowly and whose theater allies cover more of.'},
         {n:'Weapon lines that fully meet their requirement',kind:'lines',plain:'Lines whose output fully meets what a war would need.',tgt:3,src:'Lines where you and your allies build at least what the plan requires, out of nine.'},
