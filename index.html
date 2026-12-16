@@ -1759,6 +1759,16 @@ details.dbg>summary.dbgh::before{content:"▸";font-size:12px}details.dbg[open]>
 #view .pdfixed{margin:2px 0 8px;padding:6px 10px;border-left:3px solid #8a7850;background:#f5eedb;color:#4a3d24;line-height:1.45}
 /* ===== Command, toward the opening screen ===== */
 /* 1. masthead */
+#moment{position:fixed;inset:0;z-index:400;display:flex;align-items:center;justify-content:center;padding:24px;background:radial-gradient(ellipse at 50% 38%,#3a331fee 0%,#15160fF5 62%),#15160f;color:#f3e6c4;opacity:0}
+#moment.mo-show{animation:moIn .6s ease forwards}#moment.mo-show .mo-in>*{animation:moUp .7s ease both}#moment .mo-in>:nth-child(2){animation-delay:.1s}#moment .mo-in>:nth-child(3){animation-delay:.2s}#moment .mo-in>:nth-child(4){animation-delay:.45s}#moment .mo-in>:nth-child(5){animation-delay:.6s}#moment .mo-in>:nth-child(6){animation-delay:.8s}
+@keyframes moIn{to{opacity:1}}@keyframes moUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+#moment .mo-in{max-width:980px;text-align:center;display:flex;flex-direction:column;align-items:center}
+#moment .mo-k{font:700 13px var(--f-body);letter-spacing:.14em;text-transform:uppercase;color:#c9952a}
+#moment .mo-rule{display:block;width:120px;height:2px;margin:18px 0 22px;background:linear-gradient(90deg,transparent,#c9952a,transparent)}
+#moment h1{margin:0;font:700 clamp(40px,7.5vw,84px)/1.02 var(--f-head);letter-spacing:.01em;color:#f3e6c4}
+#moment .mo-v{margin-top:20px;font:600 clamp(19px,2.4vw,26px)/1.25 var(--f-head);color:#f3d98a}#moment .mo-v.good{color:#9fd08a}#moment .mo-v.bad{color:#e8806e}
+#moment p{margin:16px 0 0;max-width:620px;font:16px/1.5 var(--f-body);color:#d8cfb2}
+#moment .mo-go{margin-top:34px;background:linear-gradient(#c9952a,#a8781c);border:1px solid #e0b24a;color:#231a0c;font:700 16px var(--f-head);padding:10px 26px;border-radius:5px;cursor:pointer}#moment .mo-go:hover{background:linear-gradient(#ddb04a,#b8862a)}
 #needs .cmast{container-type:inline-size;position:relative;margin:0;padding:16px 20px 30px;background:radial-gradient(ellipse at 80% 0%,#3a331f 0%,transparent 60%),linear-gradient(#24261d,#1a1c16);border-bottom:1px solid #6b5d38}
 #needs .cm-k{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font:700 10.5px var(--f-body);letter-spacing:.01em;text-transform:none;color:#c9952a}
 #needs .cm-rv{display:flex;align-items:center;gap:6px;color:#b9ae90;letter-spacing:.08em}#needs .cm-rv .rc-pick{display:inline-flex;gap:4px;letter-spacing:0;text-transform:none}
@@ -3406,7 +3416,7 @@ const EVENTS=[
      {l:'Reinstate the Affiliates Rule (+10 PC; Beijing retaliates)',fx:()=>{S.pc+=10;affilOn()}}]},
  
  {id:'truceReview',pre:"November 2025: under the Busan truce, Beijing suspended its mineral export bans for a year, so every renewal is a fresh decision.[c:truce][c:truce26]",once:false,when:()=>{const d=dateOf(S.w);return S.truce&&d.getMonth()===10&&d.getDate()<=7},ic:FLAGS.cn,t:'Annual review of the trade truce',
-  fx:()=>{const p=.15+cnS().heat/120;S._tr=rand('r6')>=p;if(!S._tr){S.truce=false;applyChinaBan()}},
+  fx:()=>{const p=.15+cnS().heat/120;S._tr=rand('r6')>=p;if(!S._tr){S.truce=false;applyChinaBan();moment({k:`${fmtDate(S.w)} · Annual review of the trade truce`,t:'The truce collapses',v:'Gallium, germanium and antimony bans back in force',tone:'bad',x:'Talks break down, and Beijing reimposes the mineral export bans it suspended in November 2025.'})}},
   body:()=>S._tr?"The truce is extended another year. Markets exhale. Your procurement officials do not.":"Talks break down. Beijing reimposes its mineral export bans. Spot prices outside China jump several-fold overnight.",
   o:[{l:'Noted.',fx:()=>{S.pc+=S._tr?0:12}}]},
  {id:'siteRenew',manual:1,once:false,ic:'📋',t:()=>'Permit renewal contested: '+siteName(S._site.k),pre:'September 2024: EPA and the operator of the Radford Army Ammunition Plant, the Army’s main propellant source, signed a Clean Air Act compliance order on consent.[c:raapepa]',
@@ -3752,10 +3762,10 @@ function cnWarnTick(){if(S.histMode||S.fac!=='US'||S.truce)return;const n=cnNext
 function cnBase(c){if(!c.ic0){c.ic0=IC.filter(x=>icOn(x.id)).map(x=>x.id);c.affil0=S.fac==='US'&&ruleOn('rAffil')}}
 function cnTick(){const c=cnS();cnBase(c);if(!S.yr0)S.yr0=yrSnap();c.heat=clamp(c.heat+cnRate()/52,0,100);if(S.w>=c.next){c.next=S.w+13;cnReview()}}
 function cnReview(){const c=cnS();if(S.queue.some(q=>q.ev==='cnRung')||(S.inbox||[]).some(x=>x.ev==='cnRung'))return;
-  if(S.truce){if(S.fac==='US'&&c.heat>=55&&rand('r21')<.15+(c.heat-55)/50){S.truce=false;applyChinaBan();c.heat=Math.max(0,c.heat-8);c.hist.push({w:S.w,k:-1});
+  if(S.truce){if(S.fac==='US'&&c.heat>=55&&rand('r21')<.15+(c.heat-55)/50){S.truce=false;applyChinaBan();moment({k:`${fmtDate(S.w)} · Beijing’s export controls`,t:'Beijing ends the truce',v:'Gallium, germanium and antimony bans back in force',tone:'bad',x:'The December 2024 bans the Busan truce suspended are back, a year early.'});c.heat=Math.max(0,c.heat-8);c.hist.push({w:S.w,k:-1});
     log(`${FLAGS.cn} Beijing ends the truce early: its December 2024 bans on gallium, germanium and antimony are back in force.`,'bad');for(const id of BAN_NODES)flash(id,'bad')}return}
   const k=c.rung;if(k>=CN_RUNGS.length)return;const r=CN_RUNGS[k];
-  if(c.heat>=r.th&&rand('r22')<clamp(.2+(c.heat-r.th)/30,0,.8)){S._cnR=k;queueEvent('cnRung')}}
+  if(c.heat>=r.th&&rand('r22')<clamp(.2+(c.heat-r.th)/30,0,.8)){S._cnR=k;queueEvent('cnRung');moment({k:`${fmtDate(S.w)} · Beijing’s export controls, step ${k+1} of ${CN_RUNGS.length}`,t:'Beijing escalates',v:r.n,tone:'bad',x:(r.d.match(/^.*?[.!?](\s|$)/)||[r.d])[0].trim()})}}
 function cnApply(k,f,how){const r=CN_RUNGS[k],c=cnS();for(const [id,v] of cnNodes(r)){S.cut[id]=Math.min(S.cut[id],1-(1-v)*f);flash(id,'bad')}
   for(const [id,v] of r.ally||[])tmod('ally',id,1-(1-v)*f,99999,'Beijing’s 0.1% rule');
   c.rung=Math.max(c.rung,k+1);c.heat=Math.max(0,c.heat-8);c.hist.push({w:S.w,k,f,how});log(`${FLAGS.cn} Beijing climbs a step: ${r.s.toLowerCase()} (${how}).`,'bad')}
@@ -5093,7 +5103,10 @@ function enactPkg(src){
   S.bills=S.bills||[];S.bills.unshift({fy,src:src||'',w:S.w,got,lost,added,rows:BROWS||[]});BROWS=null;S.bills.length=Math.min(S.bills.length,4);
   if(wOn){const g=worthOf(its.filter(p=>S.projects.includes(p)).map(p=>p.uid));S.bills[0].worth={got:g,lost:Math.max(0,wPre-g)}}
   if(!src){S.apr=S.apr||{};if(!S.apr[fy])S.apr[fy]={w:S.w};const a=S.apr[fy];if(a.done&&!a.full)setTimeout0(()=>apFund(fy))}else if(apQ().length)apFund(fy,1);
-  const n=got.length+added.length;if(!src&&S.mk?.[fy]?.c&&!S.sim)S.queue.push({sys:'mk',ch:'v',fy});
+  const n=got.length+added.length;if(!src&&S.mk?.[fy]?.c&&!S.sim){S.queue.push({sys:'mk',ch:'v',fy});
+    const tot=its.length+nds.length+rfs.length+ors.length+als.length+ivs.length,wt=S.bills[0].worth;
+    moment({k:`${fmtDate(S.w)} · FY${fy} National Defense Authorization Act`,t:'The NDAA is law',v:tot?`${got.length} of your ${tot} requests in it`:'You asked for nothing this year',tone:!tot||got.length<tot/2?'bad':got.length===tot?'good':'',
+      x:wt&&wt.got>=.05?`What it authorizes adds about +${fmt(wt.got,1)} pt to your 2035 outlook${wt.lost>=.05?`; what was cut would have added ${fmt(wt.lost,1)} more`:''}.`:lost.length?`Cut in markup or conference: ${lost.length}.`:added.length?`Congress added ${added.length} you did not ask for.`:''})}
   log(`🏛 ${src||`FY${fy%100} ${billN()}`} enacted: ${got.length} of ${its.length+nds.length+rfs.length+ors.length+als.length+ivs.length} requested items ${src?'funded':'authorized or enacted'}${added.length?`, ${added.length} added`:''}.`,n?'good':'bad');
   if(src||!S.mk?.[fy]?.c)receipt({ic:'🏛',lab:`${src||`FY${fy} ${billN()}`} enacted`,title:`${got.length} funded · ${added.length} added · ${lost.length} not funded`,ok:!lost.length,act:'data-a="bill"',actL:'See the bill →',
     lines:[got.length?`Funded: ${got.join(', ')}. Contracting starts now.`:'',added.length?`Added: ${added.join(', ')}.`:'',lost.length?`<span class="redt">Not funded: ${lost.join(', ')}. The Political Capital is spent. Request it again next year, or build it now from your budget.</span>`:'']})}
@@ -6069,6 +6082,14 @@ const blitzP=()=>clamp((S.lev-40)/60,0,.85);
 const reaF=()=>clamp(S.lev/60,.5,1.6);
 function blitzMaybe(id){if(!PRIME_REF.includes(id)||S.histMode)return;if(rand('rblz'+id+S.w)<blitzP()){S._blz=id;queueEvent('blitz')}}
 function queueEvent(id){S.queue.push({ev:id})}
+// ---- big moments get a full-screen title card (date, title, one line) before their detail: the NDAA, Beijing's and Moscow's escalations, the checkpoints
+function moment(m){if(S.sim||S.histMode)return;(S.moments=S.moments||[]).push({w:S.w,...m})}
+function renderMoment(){let el=document.getElementById('moment');const m=S&&!S.sim?S.moments?.[0]:null;
+  if(!m){if(el)el.remove();return}
+  if(!el){el=document.createElement('div');el.id='moment';document.body.appendChild(el)}
+  const key=m.w+'|'+m.t;if(el.dataset.k===key)return;el.dataset.k=key;
+  el.innerHTML=`<div class="mo-in"><div class="mo-k">${m.k}</div><i class="mo-rule"></i><h1>${ttl(m.t)}</h1>${m.v?`<div class="mo-v ${m.tone||''}">${m.v}</div>`:''}${m.x?`<p>${m.x}</p>`:''}<button class="mo-go" data-a="moNext">Continue ▸</button></div>`;
+  el.classList.remove('mo-show');void el.offsetWidth;el.classList.add('mo-show')}
 function infoOnly(q){if(q.read||q.sys==='outcome'||q.sys==='mk'||q.sys==='apx')return false;if(q.sys)return true;if(!q.ev)return false;const e=ED[q.ev];if(!q.fxDone&&e.fx){e.fx();q.fxDone=1}const o=V(e.o)||[{l:'OK'}];return o.length===1&&!o[0].pc&&!o[0].$}
 function drainInfo(){S.inbox=S.inbox||[];S.queue=S.queue.filter(q=>{if(!infoOnly(q)){if(true)return true;if(S.inbox.some(x=>x.ev===q.ev))return false; // already waiting on you: one decision covers both
     const e=ED[q.ev];S.inbox.push({ev:q.ev,due:S.w+DECIDE_WK,w:S.w});return false}
@@ -8824,6 +8845,8 @@ function rdyRow(sc){if(S.scenRes||!S.rec0)return '';const cut=!!sc.test.cut,pass
 function scenMidJudge(){const sc=SCD[S.scen],ms=sc.mand.map(m=>({n:m.n,...mandVal(m),m})),t=scenTest(sc),fl=ms.filter(x=>x.half).length;
   const verdict=NF(sc)?(t.ok?'FLANK HELD':'FLANK EXPOSED'):fl===ms.length?(t.ok?'ON TRACK':'ON TRACK, BUT EXPOSED'):fl>=ms.length/2?'BEHIND':'FAR BEHIND';
   S.scenMid={w:S.w,verdict,floors:fl,of:ms.length,guard:guardOf(),dis:disAll(),ms:ms.map(x=>({why:x.half?'':mandWhy(x.m),n:x.n,v:x.v,ok:x.ok,half:x.half,held:x.held,fl:x.m.kind==='expo'?(S.rec0?.expo||0)*x.fl:x.fl,t:x.t??x.m.tgt,pct:!!x.m.pct,dec:!!x.m.dec,low:x.m.kind==='expo',kind:x.m.kind})),test:{v:t.v,ok:t.ok,txt:t.txt,worst:t.worst,d:t.d}};
+  {const tn=sc.test.cut?'cut-off test':sc.test.n+' test',pm=sc.test.cut?.8:CRISIS_WIN,tl=`The ${tn} ${t.ok?'passed':'failed'}: ${pct(t.v)}, against ${pct(pm)} needed.`,good=NF(sc)?t.ok:fl===ms.length&&t.ok;
+    moment({k:`${fmtDate(S.w)} · ${sc.n}`,t:sc.midT||'The halfway check',v:vT(verdict),tone:good?'good':(NF(sc)||fl<ms.length/2)?'bad':'',x:NF(sc)?`${tl} Your targets are judged in January ${dateOf(sc.dl).getFullYear()}.`:`${fl} of ${ms.length} halfway floors met. ${tl}`})}
   log(`🎯 ${sc.n}, ${fmtDate(S.w)}: ${vT(verdict)} (${NF(sc)?`test ${t.ok?'passed':'failed'}`:`${fl} of ${ms.length} floors; test ${t.ok?'passed':'failed'}`}). Real targets are judged ${fmtDate(sc.dl)}.`,(NF(sc)?t.ok:fl===ms.length)?'good':'bad');if(!S.sim){S.modal='scenMid';S.speed=0}}
 function scenMidHTML(){const sc=SCD[S.scen],r=S.scenMid;
   return `<div class="paper wide ckp trp"><div class="hd"><span class="ic">${sc.ic}</span>${sc.n}: January ${dateOf(sc.mid).getFullYear()}, ${sc.midN||'the halfway check'}</div><div class="bd">
@@ -8833,6 +8856,8 @@ function scenMidHTML(){const sc=SCD[S.scen],r=S.scenMid;
 function scenJudge(){const sc=SCD[S.scen],ms=sc.mand.map(m=>({n:m.n,...mandVal(m),m})),t=scenTest(sc),met=ms.filter(x=>x.ok).length;
   const half=ms.filter(x=>x.half).length,verdict=NF(sc)?(!t.ok?'SHORTFALL':met===ms.length?'MANDATE MET':met>=ms.length/2?'ENOUGH, BARELY':'TARGETS MISSED'):sc.open?(!t.ok?'SHORTFALL':met===ms.length?'ARSENAL RESTORED':met>=ms.length/2?'GAINED GROUND':'OUT-BUILT'):!t.ok?'SHORTFALL':met===ms.length?'MANDATE MET':half===ms.length?'ENOUGH, BARELY':'TARGETS MISSED';
   S.scenRes={w:S.w,verdict,met,half:ms.filter(x=>x.half).length,guard:guardOf(),dis:disAll(),ms:ms.map(x=>({why:x.ok?'':mandWhy(x.m),n:x.n,v:x.v,ok:x.ok,half:x.half,held:x.held,fl:x.m.kind==='expo'?(S.rec0?.expo||0)*x.fl:x.fl,t:x.t??x.m.tgt,pct:!!x.m.pct,dec:!!x.m.dec,low:x.m.kind==='expo',kind:x.m.kind})),test:{v:t.v,ok:t.ok,rob:t.rob,txt:t.txt,worst:t.worst,d:t.d}};
+  {const tn=sc.test.cut?'cut-off test':sc.test.n+' test',pm=sc.test.cut?.8:CRISIS_WIN;
+    moment({k:`${fmtDate(S.w)} · ${sc.n}`,t:'The final verdict',v:vT(verdict),tone:/MET|RESTORED/.test(verdict)?'good':/SHORTFALL|OUT-BUILT|MISSED/.test(verdict)?'bad':'',x:`${met} of ${ms.length} targets met. The ${tn} ${t.ok?'passed':'failed'}: ${pct(t.v)}, against ${pct(pm)} needed.`})}
   log(`🎯 ${sc.n}: ${vT(verdict)} (${met} of ${ms.length} ${sc.open?'targets':'mandates'}; test ${t.ok?'passed':'failed'}).`,t.ok?'good':'bad');S.modal='scenEnd';S.speed=0;S.over=true;S.queue=[];S.verdict=verdict;S.overWhy=''}
 const mFmt=(x,v)=>x.kind==='margin'?`${v>=0?'+':'−'}${fmt(Math.abs(v)*100,1)} pt`:x.kind==='lines'?`${Math.round(v)} of ${Object.keys(LINES).length}`:x.pct?pct(v):x.dec?(Math.abs(v-Math.round(v))<1e-6?Math.round(v)+'':fmt(v,1)):fmtN(v);
 // the picker before play starts, then the mandate card
@@ -9394,7 +9419,7 @@ function ruDrivers(){return ruDrvAll().filter(x=>x.on&&x.v).map(x=>[x.k,x.v])}
 const ruRate=()=>ruDrivers().reduce((a,x)=>a+x[1],0);
 function ruTick(){if(!ruOn())return;const c=ruS();c.heat=clamp(c.heat+ruRate()/52,0,100);if(S.w>=c.next){c.next=S.w+13;
   if(S.queue.some(q=>q.ev==='ruRung')||(S.inbox||[]).some(x=>x.ev==='ruRung')||c.rung>=RU_RUNGS.length)return;const r=RU_RUNGS[c.rung];
-  if(c.heat>=r.th&&rand('r53')<clamp(.2+(c.heat-r.th)/30,0,.8)){S._ruR=c.rung;queueEvent('ruRung')}}}
+  if(c.heat>=r.th&&rand('r53')<clamp(.2+(c.heat-r.th)/30,0,.8)){S._ruR=c.rung;queueEvent('ruRung');moment({k:`${fmtDate(S.w)} · Russia’s campaign against Europe’s arms makers, step ${c.rung+1} of ${RU_RUNGS.length}`,t:'Moscow escalates',v:r.n,tone:'bad',x:(r.d.match(/^.*?[.!?](\s|$)/)||[r.d])[0].trim()})}}}
 function ruApply(k,f,how){const r=RU_RUNGS[k],c=ruS();for(const [m,cc,mm,wk] of r.hits){const keys=m==='*'?ALLY_MEM.eu.map(x=>x.k):[m];for(const kk of keys)alHit(kk,cc,1-(1-mm)*f,wk,r.s.toLowerCase())}
   c.rung=Math.max(c.rung,k+1);c.heat=Math.max(0,c.heat-8);c.hist.push({w:S.w,k,f,how})}
 function ruGuard(){const c=ruS();if(c.guardTo>S.w||S.pc<RU_GUARD)return;actRec('ruguard',{});S.pc-=RU_GUARD;spent('pc',RU_GUARD);c.guardTo=S.w+52;c.heat=Math.max(0,c.heat-6);log(`🛡 Joint counter-sabotage with European services (${RU_GUARD} PC): pressure eases for a year.`,'ev')}
@@ -10370,7 +10395,7 @@ function renderReceipt(){let el=document.getElementById('receipt');if(!el){el=do
 const nodeVerdict=id=>launchVerdict({t:{node:id}});
 function sbxFill(){if(S&&S.sandbox){if(S.pc<5000)S.pc=9999;if(S.budget<5000)S.budget=9999}}
 function topFit(){const t=document.getElementById('top');if(!t)return;t.classList.remove('tfit1','tfit2');const over=()=>{const b=t.querySelector('.turnbtn');return t.scrollWidth>t.clientWidth+1||(b&&b.getBoundingClientRect().right>document.documentElement.clientWidth-2)};if(!over())return;t.classList.add('tfit1');if(over())t.classList.add('tfit2')}
-function render(){if(!S){renderTitle();return}{const tb=document.getElementById('toasts');if(tb)tb.style.visibility=TQ_M.includes(S.modal)?'hidden':''} /* no news pop-ups over a review or verdict */if(TQ.length&&!TQ_M.includes(S.modal)){const q=TQ.slice(-3);TQ=[];setTimeout(()=>q.forEach(a=>toast(...a)),300)}if(S._trnDue&&S.trnRep&&!S.modal&&!S.queue.length&&!decisionsPending()&&!S.sim){S._trnDue=0;S.modal='turn'}if(S.pc<0)S.pc=0;try{mcheck();if(!S.mh?.length)mhist(true)}catch(e){console.error(e)}if(!S.sim&&S.w>=PLAY0&&!(S.base&&S.base.done&&S.base.k===baseKey())&&!BASEQ.busy){BASEQ.busy=true;setTimeout(()=>{BASEQ.busy=false;baseTick()},1500)}sbxFill();try{trkUpdate()}catch(e){console.error(e)}renderGame();renderModal();try{mnav();guideBody()}catch(e){console.error(e)}try{ttlPass(document.getElementById('app'));ttlPass(document.getElementById('ov'));xpPass(document.getElementById('app'));xpPass(document.getElementById('ov'));tipPass(document.getElementById('app'));tipPass(document.getElementById('ov'))}catch(e){console.error(e)}rehover();renderReceipt();try{topFit()}catch(e){}}
+function render(){if(!S){renderTitle();return}{const tb=document.getElementById('toasts');if(tb)tb.style.visibility=TQ_M.includes(S.modal)?'hidden':''} /* no news pop-ups over a review or verdict */if(TQ.length&&!TQ_M.includes(S.modal)){const q=TQ.slice(-3);TQ=[];setTimeout(()=>q.forEach(a=>toast(...a)),300)}if(S._trnDue&&S.trnRep&&!S.modal&&!S.queue.length&&!decisionsPending()&&!S.sim){S._trnDue=0;S.modal='turn'}if(S.pc<0)S.pc=0;try{mcheck();if(!S.mh?.length)mhist(true)}catch(e){console.error(e)}if(!S.sim&&S.w>=PLAY0&&!(S.base&&S.base.done&&S.base.k===baseKey())&&!BASEQ.busy){BASEQ.busy=true;setTimeout(()=>{BASEQ.busy=false;baseTick()},1500)}sbxFill();try{trkUpdate()}catch(e){console.error(e)}renderGame();renderModal();renderMoment();try{mnav();guideBody()}catch(e){console.error(e)}try{ttlPass(document.getElementById('app'));ttlPass(document.getElementById('ov'));xpPass(document.getElementById('app'));xpPass(document.getElementById('ov'));tipPass(document.getElementById('app'));tipPass(document.getElementById('ov'))}catch(e){console.error(e)}rehover();renderReceipt();try{topFit()}catch(e){}}
 
 /* ---------- saving: autosave in this browser, plus a file to download or load ---------- */
 const SAVE_K='aob.save.v1',SAVE_SKIP=new Set(['_cpjX','_cpj','_R','_RS','_RSof','_tbA','_prC','_sc','_np','_pvc','_sp','_reel','_flW','_handT0']);
@@ -10622,6 +10647,7 @@ if(S.modal==='prog'&&S.progBack){S.modal=S.progBack.m;S.sel=S.progBack.sel||S.se
     case 'mkndaa':S.queue.shift();S.modal=null;S.view='ndaa';S.ndTab='cong';S._scrollTo=b.dataset.s||'#mkin';S._vdirty=true;break;
     case 'ruguard':ruGuard();S._vdirty=true;break;
     case 'yrrec':S.modal=null;S.view='rec';break;
+    case 'moNext':S.moments?.shift();break;
     case 'xpi':{const k=b.dataset.k;if(XP_OPEN.has(k))XP_OPEN.delete(k);else XP_OPEN.add(k);const el=b.nextElementSibling;if(el&&el.classList.contains('xp')){el.classList.toggle('xpshow');b.textContent=el.classList.contains('xpshow')?'Hide details':'Details'}return}
     case 'cfgo':cfStart();return;
     case 'cfopen':S.modal='cf';break;
@@ -10646,6 +10672,7 @@ document.addEventListener('dragover',e=>{if(!PDRAG)return;const tr=e.target.clos
 document.addEventListener('drop',e=>{if(!PDRAG)return;e.preventDefault();const {i,to}=PDRAG;PDRAG=null;prClr();if(to==null)return;const j=to>i?to-1:to;if(j!==i){prioMove(i,j);S._vdirty=true;render()}});
 document.addEventListener('dragend',()=>{PDRAG=null;prClr();document.querySelectorAll('.prtab tr.prdrag').forEach(x=>x.classList.remove('prdrag'))});
 document.addEventListener('keydown',e=>{
+  if(S?.moments?.length&&['Enter','Escape',' '].includes(e.key)){e.preventDefault();S.moments.shift();render();return}
   if(!S||S.over||e.target.tagName==='INPUT')return;
   if(e.altKey&&e.key==='ArrowLeft'){e.preventDefault();navBackG();render();return}
   if((e.ctrlKey||e.metaKey)&&e.key==='z'&&undoOK()){e.preventDefault();undoDo();return}
