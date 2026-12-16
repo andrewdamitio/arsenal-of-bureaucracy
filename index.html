@@ -1477,7 +1477,7 @@ svg.vic.ei{width:1.05em;height:1.05em;vertical-align:-.17em;margin:0 .28em 0 0;d
 /* the mandate card: quieter section breaks */
 #app .sc-sep{font:600 11px var(--f-body);letter-spacing:.01em;text-transform:none;color:var(--muted);border-top:1px solid var(--edge);margin-top:10px;padding-top:8px}
 #app .sc-sub{font-size:12px;color:#a89f86}
-#app .panel .brk{flex-wrap:nowrap;min-width:0}#app .panel .brk>span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#app .panel .brk>b{flex:none;white-space:nowrap;font-size:11px;letter-spacing:0}#app .panel .brk .brx{margin-left:2px}
+#app .panel .brk{flex-wrap:nowrap;min-width:0}#app .panel .brk>span{flex:1;min-width:0}#app .panel .brk>b{flex:none;white-space:nowrap;font-size:11px;letter-spacing:0}#app .panel .brk .brx{margin-left:2px}
 #app .panel .brt{font-size:13.5px;line-height:1.25}
 #app .tag.tight,#app .tag.short,#app .tag.ok,#app .tag.t{text-transform:none}#app .tag.tight::first-letter,#app .tag.short::first-letter,#app .tag.ok::first-letter,#app .tag.t::first-letter{text-transform:uppercase}
 /* ---- charts: one text scale and one ink across every chart ---- */
@@ -8433,8 +8433,10 @@ function evProject(q){if(q._pj&&q._pj.w===S.w)return q._pj;const e=ED[q.ev],opts
   const R1=S._R||production(false);q._pj={w:S.w,now:raceIdx(R1.out),ex0:R1.exposure,res,labs:opts.map(o=>optSplit(V(o.l))[0])};return q._pj}
 function pjChart(pj,pick){if(!pj||!pj.res.some(Boolean))return '';const W=420,H=150,L=52,Rr=92,T=12,B=34,all=pj.res.filter(Boolean).flatMap(r=>r.pts);
   let lo=Math.min(...all),hi=Math.max(...all);const pad=Math.max(.01,(hi-lo)*.25);lo=Math.max(0,lo-pad);hi=hi+pad;
+  // round the axis to an even step so the tick labels are evenly spaced
+  const stp=[.001,.002,.0025,.005,.01,.02,.025,.05,.1,.2,.25].find(v=>(hi-lo)/v<=3.0001)||.5;lo=Math.max(0,Math.floor(lo/stp+1e-9)*stp);hi=lo+3*stp;while(hi<Math.max(...all))hi+=stp;const nT=Math.round((hi-lo)/stp);
   const n=pj.res.find(Boolean).pts.length,x=i=>L+(W-L-Rr)*i/(n-1),y=v=>T+(H-T-B)*(1-(v-lo)/(hi-lo));
-  let g='';for(let k=0;k<=3;k++){const v=lo+(hi-lo)*k/3;g+=`<line x1="${L}" x2="${W-Rr}" y1="${y(v)}" y2="${y(v)}" stroke="#d6c9a4" stroke-width=".6"/><text x="${L-5}" y="${y(v)+3}" text-anchor="end">${hi-lo<.04?fmt(v*100,1)+'%':pct(v)}</text>`}
+  let g='';for(let k=0;k<=nT;k++){const v=lo+stp*k;g+=`<line x1="${L}" x2="${W-Rr}" y1="${y(v)}" y2="${y(v)}" stroke="#d6c9a4" stroke-width=".6"/><text x="${L-5}" y="${y(v)+3}" text-anchor="end">${fmt(v*100,Number.isInteger(Math.round(stp*1e5)/1e3)?0:Number.isInteger(Math.round(stp*1e5)/1e2)?1:2)}%</text>`}
   // x axis: a tick every three months, measured in weeks from today
   const xw=wk=>L+(W-L-Rr)*wk/((n-1)*PJ_STEP),bY=H-B;
   g+=`<line x1="${L}" x2="${W-Rr}" y1="${bY}" y2="${bY}" stroke="#9c8a5c"/><line x1="${L}" x2="${L}" y1="${T}" y2="${bY}" stroke="#9c8a5c"/>`;
