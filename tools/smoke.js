@@ -11,7 +11,7 @@ const res=await p.evaluate(async()=>{const out=[];const sleep=ms=>new Promise(r=
   S._R=null;SCD[sc].mand.forEach((m,i)=>{const v=mandValRaw(m).v,w=SC_START[sc]?.[i];if(w==null||Math.abs(v-w)>Math.max(.01,Math.abs(w)*.03))console.error(`SC_START drift: ${sc}, ${m.n}: stored ${w}, model ${v}`)});
   for(const [v] of VIEWS){S.view=v;S._vdirty=true;render();await sleep(30)}
   // every item the US base makes at the start has at least one plant on the map, and every plant page opens
-  {const have=new Set(MAP_EX.flatMap(e=>e[4]));for(const l of Object.keys(LINES))if(S.lines[l].base>0&&!have.has('L:'+l))console.error('map: no plant for line '+l);for(const id of ORDER){const nd=S.nodes[id];if(nd.base>.02*nd.scale&&!have.has(id))console.error('map: no plant for '+id)}
+  {const have=new Set(MAP_EX.flatMap(e=>e[4]));for(const l of Object.keys(LINES))if(S.lines[l].base>0&&!have.has('L:'+l))console.error('map: no plant for line '+l);for(const id of ORDER){const nd=S.nodes[id];if(nd.base>0&&!have.has(id))console.error('map: no plant for '+id)}
    MAP_EX.forEach((e,i)=>{S.modal='site';S.siteSel=i;render()});S.modal=null}
   if(S.view!=='cmd'){S.view='cmd';render()}
   // every item page, a program page, an award, the bill, save
