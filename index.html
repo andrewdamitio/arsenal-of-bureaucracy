@@ -199,7 +199,7 @@ table.oob td b{font-family:Georgia;font-size:12.5px}table.oob .d{display:block;f
 #main.vmode.vwide{grid-template-columns:minmax(0,1fr) 330px}.rng{display:flex;gap:3px}
 .lgi{cursor:pointer;user-select:none}.lgi:hover{text-decoration:underline}.lgi.off{opacity:.38;text-decoration:line-through}
 #tip{position:fixed;z-index:200;display:none;pointer-events:none;background:#1d1b15f2;color:#ece4cc;border:1px solid var(--brass);padding:6px 9px;font:12px/1.4 "Segoe UI",system-ui,sans-serif;max-width:320px;box-shadow:0 4px 14px #000a;border-radius:3px}
-#tip .th{font-weight:700;color:var(--brass2);margin-bottom:3px}#tip .cr{color:#f0a090;font-weight:600}
+#tip .th{font-weight:700;color:var(--brass2);margin-bottom:3px}#tip .cr{color:#f0a090;font-weight:600}#tip .tcb{display:block;margin-top:6px;padding-top:5px;border-top:1px solid rgba(201,149,42,.35);color:#e9d8a6}
 #tip .tr{display:grid;grid-template-columns:12px 1fr auto;gap:6px;align-items:center}#tip .tr i{width:10px;height:10px;display:inline-block;border-radius:2px}#tip .tr i.dl{height:0;border-top:2px dashed;border-radius:0}
 #tip .tr b{text-align:right;color:#fff}
 svg.lc .hit{cursor:crosshair}
@@ -5898,11 +5898,11 @@ function cbDone(p){if(S.histMode||S.sim||CF_RUN||p.inh)return;const def=PD[p.def
   const verb=def.ally||def.nt?'came online':def.kind&&def.kind!=='cap'?'was completed':'opened';
   const lede=net>=4?`, about ${net} weeks sooner than without your choices`:net<=-4?`, about ${-net} weeks later than it could have`:'';
   const t=`<b>${projName(p)}</b> ${verb}${lede}${parts.length?`: ${parts.join('; ')}`:''}.${neg?' '+neg:''}${p.priv&&def.t.line?` It was built with private money, on the strength of the five-year order for ${lc(LINES[def.t.line].n)}.`:''}`;
-  cbAdd('done',p.priv?Math.max(net,30):net,t)}
+  cbAdd('done',p.priv?Math.max(net,30):net,t,{uid:p.uid})}
 // a finished plant waiting on its transformer, when a remedy on offer would have cut the wait
 function cbXf(p){const X=xfS(),left=Math.round((p.xf?.due??S.w)-S.w);if(left<13||(X.resBought&&X.dpa))return;
   const fx=[!X.resBought?`a strategic transformer reserve would have delivered one in ${XF_RES_WK} weeks`:'',!X.dpa?'DPA priority for defense transformer orders would cut the wait by 40%':''].filter(Boolean);
-  cbAdd('xf',-(X.resBought?left*.4:left-XF_RES_WK),`<b>${projName(p)}</b> stands finished and waits about ${left} weeks for its large power transformer. ${capF(fx.join(', and '))}. You have ${fx.length>1?'taken neither':'not taken it'}.`)}
+  cbAdd('xf',-(X.resBought?left*.4:left-XF_RES_WK),`<b>${projName(p)}</b> stands finished and waits about ${left} weeks for its large power transformer. ${capF(fx.join(', and '))}. You have ${fx.length>1?'taken neither':'not taken it'}.`,{uid:p.uid})}
 const stkMark=(id,fy)=>{if(!S.histMode)(S.stkBy=S.stkBy||{})[id]={w:S.w,fy}};
 // a stockpile you bought being drawn in a shortage: counted in weeks, reported when the draw ends
 function stkRunTick(P){if(!S.stkBy||S.histMode)return;const R=(S.stkRun=S.stkRun||{});
@@ -5943,6 +5943,14 @@ function cbTick(){if(S.fac!=='US'||S.histMode||S.sim)return;cvTick();
 // one line per stockpile in the final report: its draws added up
 function cbMerge(L){const out=[],st={};for(const x of L){if(x.k!=='stock'||!x.id){out.push(x);continue}const m=st[x.id];if(!m){st[x.id]={...x};out.push(st[x.id]);continue}m.n+=x.n;m.w=Math.max(m.w,x.w);m.a=Math.min(m.a,x.a);m.v=Math.round(m.n*.5);m.t=`The ${lc(ND[x.id].n)} stockpile you added to through the NDAA covered ${m.n} weeks of shortfall in all, between ${monYr(m.a)} and ${monYr(m.w)}.`}return out}
 const cbRow=x=>`<div class="trn ${x.v<0?'bad':'good'}"><span class="trdt">${monYr(x.w)}</span><span>${x.t}</span></div>`;
+// a map pin's hover: what your choices did to this program. Finished: its callback; under way: the same count so far
+function cbPin(p,done){const mine=x=>x.uid!=null?x.uid===p.uid:x.t.startsWith(`<b>${p.nm||projName(p)}</b>`),it=t=>t.replace(/^<b>[^<]*<\/b> /,'It ');
+  const xs=cbs().filter(x=>(x.k==='done'||x.k==='xf')&&mine(x)).map(x=>it(x.t));
+  if(!done&&!xs.length&&!p.inh){const rs=Object.entries(p.rw||{}).filter(([,x])=>x>=2).sort((a,b)=>b[1]-a[1]),os=p.cbo||[],good=os.filter(o=>o.d>0).sort((a,b)=>b.d-a.d),bad=os.filter(o=>o.d<0).sort((a,b)=>a.d-b.d);
+    const parts=[...rs.slice(0,2).map(([r,x])=>`${cbRefN(r)} cut about ${Math.round(x)} weeks`),...good.slice(0,1).map(o=>`choosing “${lc(o.ch)}” on <i>${o.n}</i> in ${monYr(o.w)} saved about ${o.d} weeks`),
+      ...bad.slice(0,1).map(o=>o.auto?`leaving <i>${o.n}</i> undecided in ${monYr(o.w)} cost about ${-o.d} weeks`:`choosing “${lc(o.ch)}” over “${lc(o.al)}” on <i>${o.n}</i> in ${monYr(o.w)} cost about ${-o.d} weeks`)];
+    if(parts.length)xs.push(`So far, ${parts.join('; ')}.`)}
+  return xs.length?`<br><span class="tcb">↺ ${xs.join(' ')}</span>`:''}
 function cbRep(a,b){const xs=cbs().filter(x=>x.w>a&&x.w<=b);if(!xs.length)return '';
   const g=xs.filter(x=>x.v>=0).sort((p,q)=>q.v-p.v).slice(0,3),n=xs.filter(x=>x.v<0).sort((p,q)=>p.v-q.v).slice(0,1);
   return `<div class="trcol cbrep"><div class="trh"><b>Your earlier choices</b><span>what they did in these two months</span></div>${[...g,...n].map(cbRow).join('')}</div>`}
@@ -6419,7 +6427,7 @@ function pbHTML(){if(S.fac!=='US')return '';const sites=mapSites(),place=mapPlac
   for(const e of MAP_EX){const [x,y]=place(e[2],e[3]),big=e[4].some(k=>k.startsWith('L:'));pins.push(`<circle class="mpx mpdim" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${big?3.4:2.6}" data-tip="${tipQ(`<b>${e[0]}</b><br>${e[1]} · running when you took office`)}"/>`)}
   const prog=(p,f,l)=>{const st=sites.get(p.uid);if(!st)return;const [x,y]=place(st.la,st.lo),s0=Math.max(PLAY0,p.started??PLAY0),nm=p.nm||projName(p);
     const when=l!=null?`lost ${MY(l)}: ${p.cancelled||'canceled'}`:f!=null?`producing from ${MY(f)}`:'still under way at the end';
-    pins.push(`<circle class="mpp pbp mpbld" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="5.6" data-s="${s0}"${f!=null?` data-f="${f}"`:''}${l!=null?` data-l="${l}"`:''} data-tip="${tipQ(`<b>${nm}</b><br>${st.real?st.pl:'Illustrative site: '+st.pl}<br>${p.started>PLAY0?'Started '+MY(p.started):'Under way when you took office'}, ${when}.`)}"/>`)};
+    pins.push(`<circle class="mpp pbp mpbld" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="5.6" data-s="${s0}"${f!=null?` data-f="${f}"`:''}${l!=null?` data-l="${l}"`:''} data-tip="${tipQ(`<b>${nm}</b><br>${st.real?st.pl:'Illustrative site: '+st.pl}<br>${p.started>PLAY0?'Started '+MY(p.started):'Under way when you took office'}, ${when}.${cbPin(p,f!=null)}`)}"/>`)};
   for(const p of S.done)if(!PD[p.def]?.ally)prog(p,p.w,null);
   for(const p of S.projects)if(!PD[p.def]?.ally)prog(p,null,null);
   for(const p of S.gone)if(!PD[p.def]?.ally)prog(p,null,p.w);
@@ -8345,8 +8353,8 @@ function mapPins(o={}){const sites=mapSites(),pins=[],R=S._R||production(false),
     const where=st.real?`${st.n?st.n+', ':''}${st.pl}${st.up?' (expanding the existing plant)':''}`:`Illustrative site: ${st.pl}. ${st.cor}.`;
     if(o.mini){const h=p.h||[],mv=h.filter(e=>e.st>0&&inW(e.w)).at(-1),what=done?(inW(p.w)?'Finished':null):p.started>=o.w0&&p.started<=o.w1?(cong?'Requested from Congress':'Started'):h.some(e=>e.ob&&inW(e.w))?'Held up'+(ob?`: ${lc(V(OD[ob.id].n))}`:', now moving again'):mv?`Moved to ${STEP_N[STAGES[mv.st]].toLowerCase()}`:null;
       if(what)chg.push({cls,nm,what,pl:st.real?st.pl:st.pl+' (illustrative)'});
-      pins.push(`<circle class="mpp ${cls}${what?' mpchg':''}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${what?7:4.6}" data-tip="${tipQ(`<b>${nm}</b><br>${where}<br>${what?what+' in these two months. ':''}${stat}.`)}"/>`);return}
-    pins.push(`<circle class="mpp ${cls}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="5.6" data-a="prog" data-u="${p.uid}" data-tip="${tipQ(`<b>${nm}</b><br>${where}<br>${stat}.${!st.real?'<br><span class="dim">New plants are placed by type along real industrial corridors and transport routes; the game does not pick the actual site.</span>':''}`)}"/>`)};
+      pins.push(`<circle class="mpp ${cls}${what?' mpchg':''}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${what?7:4.6}" data-tip="${tipQ(`<b>${nm}</b><br>${where}<br>${what?what+' in these two months. ':''}${stat}.${cbPin(p,done)}`)}"/>`);return}
+    pins.push(`<circle class="mpp ${cls}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="5.6" data-a="prog" data-u="${p.uid}" data-tip="${tipQ(`<b>${nm}</b><br>${where}<br>${stat}.${cbPin(p,done)}${!st.real?'<br><span class="dim">New plants are placed by type along real industrial corridors and transport routes; the game does not pick the actual site.</span>':''}`)}"/>`)};
   for(const p of S.done)if(PD[p.def]&&!PD[p.def].ally)prog(p,true);
   for(const p of S.projects){if(PD[p.def]?.ally){nA++;continue}prog(p,false)}
   if(o.mini)for(const p of S.gone){if(!inW(p.w)||PD[p.def]?.ally)continue;const st=sites.get(p.uid);if(!st)continue;const [x,y]=place(st.la,st.lo);chg.push({cls:'mplost',nm:p.nm,what:`Lost: ${p.cancelled||'canceled'}`,pl:st.real?st.pl:st.pl+' (illustrative)'});pins.push(`<circle class="mpp mplost mpchg" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="7" data-tip="${tipQ(`<b>${p.nm}</b><br>Lost ${fmtDate(p.w)}: ${p.cancelled||'canceled'}.`)}"/>`)}
