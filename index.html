@@ -1774,6 +1774,9 @@ svg.usmap circle{stroke:#efe6cf;stroke-width:1.3;cursor:pointer}svg.usmap circle
 #view .mplg i.mpx{background:#4a4030}#view .mplg i.mpbld{background:#c9952a}#view .mplg i.mphold{background:#b23a2a}#view .mplg i.mpcong{background:#efe6cf;border:1.5px dashed #8a7850;box-shadow:none}#view .mplg i.mpok{background:#4f8a3a}
 svg.usmap .mpdec,#view .mplr .mpdec{animation:mpPulse 1.4s ease-in-out infinite}@keyframes mpPulse{50%{stroke:#b23a2a;stroke-width:4}}
 #view .mpsrc{margin-top:6px}
+.pbbar{display:flex;align-items:center;gap:12px;margin:2px 0 6px}.pbbar input{flex:1;accent-color:#a8781c}.pbbar .pbd{font:700 17px var(--f-head);min-width:84px;text-align:right}
+.pbn{display:flex;flex-wrap:wrap;gap:4px 18px;font:13px var(--f-body);color:#3a3020;margin:0 0 6px}.pbcard .tmm{background:#efe6cf;border:1px solid #c9b88a;border-radius:4px;padding:4px}.pbcard svg.usmap{max-height:440px}
+.pbcard .mpdim,.trmap .mpdim{fill:#9c8c68;opacity:.55;stroke-width:.6}.pbcard svg.usmap circle{cursor:default}.pbhide{display:none}.pbcard .hmleg{display:flex;flex-wrap:wrap;gap:4px 14px;padding:6px 2px 0;font:12px var(--f-body);color:#3a3020}.pbcard .hmleg span{display:inline-flex;align-items:center;gap:5px}.pbcard .hmleg svg{overflow:visible}.pbcard .hmleg circle{stroke:#efe6cf;stroke-width:1.3}
 .trmap .tmg{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:14px;align-items:start}.trmap .tmm{background:#efe6cf;border:1px solid #c9b88a;border-radius:4px;padding:4px}.trmap svg.usmap{max-height:300px}
 .trmap .mpdim{fill:#9c8c68;opacity:.55;stroke-width:.6}.trmap svg.usmap circle{cursor:default}.trmap .mpchg{stroke:#231a0c!important;stroke-width:2.2}.mplost{fill:#8a8070}
 .trmap .tmr{display:flex;gap:7px;align-items:flex-start;padding:4px 0;border-bottom:1px dotted #d8c9a0;font:13px/1.35 var(--f-body)}.trmap .tmr svg{flex:none;margin-top:3px;overflow:visible}.trmap .tmr circle{stroke:#efe6cf;stroke-width:1.3}.trmap .tmr em{display:block;font-style:normal;font-size:11.5px;color:#7a6a48}
@@ -6405,11 +6408,42 @@ function endHTML(L,tot){const out=S.lastOut||production(false).out,idx=raceIdx(o
     return card('What held you back','and the reforms that cut it',`<p class="endp hb-lede">Your biggest limit was <b>${lc(LAYERS[k0].n)}</b>: ${Math.round(v0.wk/Math.max(1,tot)*100)}% of the program-weeks your programs lost. Below, the three largest causes and the reforms that make each one rarer or shorter; those you passed are checked. <span class="linkn" data-a="cfopen">What it would have taken →</span></p>${lines}`)})();
   const bt=billTable();
   return `<div class="paper wide yrp trp"><div class="hd"><span class="ic">${vic('ndaa',22)}</span>After-action report · ${fmtDate(S.w)}</div><div class="bd">
-    ${lead}${tiles}${held}${cbEnd(card)}${outT}<div class="trgrid">${rec}${time}</div>
+    ${lead}${tiles}${pbHTML()}${held}${cbEnd(card)}${outT}<div class="trgrid">${rec}${time}</div>
     ${card('Debrief','go deeper',debCards())}
     ${card('What your reforms were worth','',refWorthHTML(true))}
     ${bt?card('The bill','everything the effort has cost, by fiscal year (Oct–Sep)',bt.replace(/^<div class="pdg">[\s\S]*?<\/div>/,'')):''}
     </div><div class="ft trft"><button class="pbtn" data-a="restart">Play again</button>${S.gameNo?`<button class="pbtn" data-a="share" data-tip="${tipQ('Copies your result and a link to the same world: whoever opens it plays game '+S.gameNo+' with the same luck.')}">Share this result</button>`:''}<button class="pbtn primary" data-a="recgo">${vic('rec')}See the full record</button></div></div>`}
+// the after-action report: eight years on the map, played back. Each of your plants appears when it started, turns green when it produced, and greys when it was lost
+const MY=w=>`${MON[dateOf(w).getMonth()]} ${dateOf(w).getFullYear()}`;
+function pbHTML(){if(S.fac!=='US')return '';const sites=mapSites(),place=mapPlacer(),pins=[],w1=S.w;
+  for(const e of MAP_EX){const [x,y]=place(e[2],e[3]),big=e[4].some(k=>k.startsWith('L:'));pins.push(`<circle class="mpx mpdim" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${big?3.4:2.6}" data-tip="${tipQ(`<b>${e[0]}</b><br>${e[1]} · running when you took office`)}"/>`)}
+  const prog=(p,f,l)=>{const st=sites.get(p.uid);if(!st)return;const [x,y]=place(st.la,st.lo),s0=Math.max(PLAY0,p.started??PLAY0),nm=p.nm||projName(p);
+    const when=l!=null?`lost ${MY(l)}: ${p.cancelled||'canceled'}`:f!=null?`producing from ${MY(f)}`:'still under way at the end';
+    pins.push(`<circle class="mpp pbp mpbld" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="5.6" data-s="${s0}"${f!=null?` data-f="${f}"`:''}${l!=null?` data-l="${l}"`:''} data-tip="${tipQ(`<b>${nm}</b><br>${st.real?st.pl:'Illustrative site: '+st.pl}<br>${p.started>PLAY0?'Started '+MY(p.started):'Under way when you took office'}, ${when}.`)}"/>`)};
+  for(const p of S.done)if(!PD[p.def]?.ally)prog(p,p.w,null);
+  for(const p of S.projects)if(!PD[p.def]?.ally)prog(p,null,null);
+  for(const p of S.gone)if(!PD[p.def]?.ally)prog(p,null,p.w);
+  const ser=S.hist.filter(h=>h.prod&&h.w>=PLAY0&&h.w<=w1&&h.w%4===0).map(h=>[h.w,Math.round(raceIdx(null,h.w,c=>h.prod[c])*1000)/10]);
+  const sw=(c,t)=>`<span><svg width="12" height="12" viewBox="0 0 16 16"><circle class="mpp ${c}" cx="8" cy="8" r="5.6"/></svg>${t}</span>`;
+  return `<div class="trcol pbcard"><div class="trh"><b>${dateOf(w1).getFullYear()-dateOf(PLAY0).getFullYear()>=8?'Eight Years, Plant by Plant':'Your Years, Plant by Plant'}</b><span>January 2027 to ${dateOf(w1).toLocaleString('en-US',{month:'long'})} ${dateOf(w1).getFullYear()}</span></div>
+    <div class="pbbar"><button class="pbtn sm primary" data-a="pbplay">▶ Play from 2027</button><input type="range" id="pbr" min="${PLAY0}" max="${w1}" step="1" value="${w1}" aria-label="Date"><b class="pbd">${MY(w1)}</b></div>
+    <div class="pbn"></div>
+    <div class="tmm pbmap" data-r='${JSON.stringify(ser)}'>${usMapSVG(pins)}</div>
+    <div class="hmleg pbleg">${sw('mpbld','Under way')}${sw('mpok','Producing')}${sw('mplost','Lost')}${sw('mpx mpdim','Running in 2027')}</div></div>`}
+const PB={t:null,run:false,last:0};
+function pbSet(w){const m=document.querySelector('.pbmap');if(!m)return;w=Math.round(w);let nu=0,np=0,nl=0;
+  for(const c of m.querySelectorAll('circle.pbp')){const s0=+c.dataset.s,f=c.dataset.f?+c.dataset.f:1e9,l=c.dataset.l?+c.dataset.l:1e9,k=w<s0?'pbhide':w>=l?'mplost':w>=f?'mpok':'mpbld';
+    if(c._k!==k){c.setAttribute('class','mpp pbp '+k);c._k=k}if(k==='mpbld')nu++;else if(k==='mpok')np++;else if(k==='mplost')nl++}
+  const ser=m._ser||(m._ser=JSON.parse(m.dataset.r||'[]'));let r=null;for(const [x,v] of ser){if(x>w)break;r=v}
+  const d=document.querySelector('.pbd');if(d)d.textContent=MY(w);const sl=document.getElementById('pbr');if(sl&&+sl.value!==w)sl.value=w;
+  const n=document.querySelector('.pbn');if(n)n.innerHTML=`<span><b>${nu}</b> under way</span><span><b>${np}</b> producing</span>${nl?`<span><b>${nl}</b> lost</span>`:''}${r!=null?`<span>share of the requirement <b>${fmt(r,0)}%</b></span>`:''}`}
+function pbBtn(){const b=document.querySelector('[data-a=pbplay]');if(!b)return;const sl=document.getElementById('pbr');b.textContent=PB.run?'❚❚ Pause':sl&&PB.t!=null&&PB.t<+sl.max?'▶ Play':'▶ Play from 2027'}
+function pbLoop(now){if(!PB.run)return;const sl=document.getElementById('pbr');if(!sl){PB.run=false;return}const dt=Math.min(100,now-(PB.last||now));PB.last=now;
+  PB.t=Math.min(+sl.max,PB.t+dt*.03);pbSet(PB.t);if(PB.t>=+sl.max){PB.run=false;pbBtn();return}requestAnimationFrame(pbLoop)}
+function pbPlay(){const sl=document.getElementById('pbr');if(!sl)return;if(PB.run){PB.run=false;pbBtn();return}if(PB.t==null||PB.t>=+sl.max)PB.t=+sl.min;PB.run=true;PB.last=0;pbBtn();requestAnimationFrame(pbLoop)}
+// after each redraw of the report, put the map back at the date it was on
+function pbMount(){const m=document.querySelector('.pbmap');if(!m||m.dataset.on)return;m.dataset.on=1;pbSet(PB.t??S.w);pbBtn();if(PB.run)requestAnimationFrame(pbLoop)}
+addEventListener('input',e=>{if(e.target?.id==='pbr'){PB.run=false;PB.t=+e.target.value;pbSet(PB.t);pbBtn()}});
 function gameOver(why){
   if(S.over)return;S.over=true;S.queue=[];S.overWhy=why;S.speed=0;
   if(why)S.verdict='DEFEAT';else{const x=raceIdx(S.lastOut||production(false).out),h0=S.hist.find(h=>h.w>=PLAY0&&h.prod),x0=h0?raceIdx(null,h0.w,c=>h0.prod[c]):x;S.race0=x0;S.verdict=x>=1?'ARSENAL RESTORED':x>=.75?'WITHIN REACH':x>=x0+.05?'GAINED GROUND':'OUT-BUILT'}
@@ -8294,8 +8328,10 @@ function siteHTML(i){const e=MAP_EX[i];if(!e)return '';const sites=mapSites(),mi
     <p class="mini">Its output is counted with the rest of the US base for each item; the game does not model plants one by one.</p></div>
     <div class="ft trft"><button class="pbtn primary" data-a="close">Close</button></div></div>`}
 // every pin on the US map: the plants running in 2027, and your programs where they are built
+// pins that land on the same spot are fanned out around it
+function mapPlacer(){const at=new Map();return (la,lo)=>{const [x,y]=usPrj(la,lo),key=Math.round(x/7)+','+Math.round(y/7),n=at.get(key)||0;at.set(key,n+1);if(!n)return [x,y];const a=n*2.4,r=7+2*Math.floor(n/6);return [x+r*Math.cos(a),y+r*Math.sin(a)]}}
 function mapPins(o={}){const sites=mapSites(),pins=[],R=S._R||production(false),P=R.P,chg=[],inW=w=>w>o.w0&&w<=o.w1;
-  const at=new Map(),place=(la,lo)=>{const [x,y]=usPrj(la,lo),key=Math.round(x/7)+','+Math.round(y/7),n=at.get(key)||0;at.set(key,n+1);if(!n)return [x,y];const a=n*2.4,r=7+2*Math.floor(n/6);return [x+r*Math.cos(a),y+r*Math.sin(a)]};
+  const place=mapPlacer();
   const whatOf=k=>k.startsWith('L:')?LINES[k.slice(2)]?.n:ND[k]?.n;
   const exNow=k=>{if(k.startsWith('L:')){const o=R.out[k.slice(2)];return o?`${LINES[k.slice(2)].n}: ${fmtN(o.yr)} a year now`:''}const q=P[k];return q&&q.need>1e-6?`${ND[k].n}: US plants cover ${pct(Math.min(q.cover,9.99))} of need`:''};
   for(const e of MAP_EX){const [x,y]=place(e[2],e[3]),big=e[4].some(k=>k.startsWith('L:'));
@@ -10649,7 +10685,7 @@ function renderReceipt(){let el=document.getElementById('receipt');if(!el){el=do
 const nodeVerdict=id=>launchVerdict({t:{node:id}});
 function sbxFill(){if(S&&S.sandbox){if(S.pc<5000)S.pc=9999;if(S.budget<5000)S.budget=9999}}
 function topFit(){const t=document.getElementById('top');if(!t)return;t.classList.remove('tfit1','tfit2');const over=()=>{const b=t.querySelector('.turnbtn');return t.scrollWidth>t.clientWidth+1||(b&&b.getBoundingClientRect().right>document.documentElement.clientWidth-2)};if(!over())return;t.classList.add('tfit1');if(over())t.classList.add('tfit2')}
-function render(){if(!S){renderTitle();return}{const tb=document.getElementById('toasts');if(tb)tb.style.visibility=TQ_M.includes(S.modal)?'hidden':''} /* no news pop-ups over a review or verdict */if(TQ.length&&!TQ_M.includes(S.modal)){const q=TQ.slice(-3);TQ=[];setTimeout(()=>q.forEach(a=>toast(...a)),300)}if(S._trnDue&&S.trnRep&&!S.modal&&!S.queue.length&&!decisionsPending()&&!S.sim){S._trnDue=0;S.modal='turn'}if(S.pc<0)S.pc=0;try{mcheck();if(!S.mh?.length)mhist(true)}catch(e){console.error(e)}if(!S.sim&&S.w>=PLAY0&&!(S.base&&S.base.done&&S.base.k===baseKey())&&!BASEQ.busy){BASEQ.busy=true;setTimeout(()=>{BASEQ.busy=false;baseTick()},1500)}sbxFill();try{trkUpdate()}catch(e){console.error(e)}renderGame();renderModal();renderMoment();try{mnav();guideBody()}catch(e){console.error(e)}try{ttlPass(document.getElementById('app'));ttlPass(document.getElementById('ov'));xpPass(document.getElementById('app'));xpPass(document.getElementById('ov'));tipPass(document.getElementById('app'));tipPass(document.getElementById('ov'))}catch(e){console.error(e)}rehover();renderReceipt();try{topFit()}catch(e){}}
+function render(){if(!S){renderTitle();return}{const tb=document.getElementById('toasts');if(tb)tb.style.visibility=TQ_M.includes(S.modal)?'hidden':''} /* no news pop-ups over a review or verdict */if(TQ.length&&!TQ_M.includes(S.modal)){const q=TQ.slice(-3);TQ=[];setTimeout(()=>q.forEach(a=>toast(...a)),300)}if(S._trnDue&&S.trnRep&&!S.modal&&!S.queue.length&&!decisionsPending()&&!S.sim){S._trnDue=0;S.modal='turn'}if(S.pc<0)S.pc=0;try{mcheck();if(!S.mh?.length)mhist(true)}catch(e){console.error(e)}if(!S.sim&&S.w>=PLAY0&&!(S.base&&S.base.done&&S.base.k===baseKey())&&!BASEQ.busy){BASEQ.busy=true;setTimeout(()=>{BASEQ.busy=false;baseTick()},1500)}sbxFill();try{trkUpdate()}catch(e){console.error(e)}renderGame();renderModal();pbMount();renderMoment();try{mnav();guideBody()}catch(e){console.error(e)}try{ttlPass(document.getElementById('app'));ttlPass(document.getElementById('ov'));xpPass(document.getElementById('app'));xpPass(document.getElementById('ov'));tipPass(document.getElementById('app'));tipPass(document.getElementById('ov'))}catch(e){console.error(e)}rehover();renderReceipt();try{topFit()}catch(e){}}
 
 /* ---------- saving: autosave in this browser, plus a file to download or load ---------- */
 const SAVE_K='aob.save.v1',SAVE_SKIP=new Set(['_cpjX','_cpj','_R','_RS','_RSof','_tbA','_prC','_sc','_np','_pvc','_sp','_reel','_flW','_handT0']);
@@ -10912,6 +10948,7 @@ if(S.modal==='prog'&&S.progBack){S.modal=S.progBack.m;S.sel=S.progBack.sel||S.se
     case 'briefprint':document.body.classList.add('printing');setTimeout(()=>{window.print();setTimeout(()=>document.body.classList.remove('printing'),500)},50);return;
     case 'rail':UIP.rail=!UIP.rail;uiSave();if(b.dataset.t)S.rtab=b.dataset.t;break;
     case 'logt':UIP.log=!UIP.log;uiSave();logKey='';break;
+    case 'pbplay':pbPlay();return;
     case 'hmap':UIP.hmapOff=!UIP.hmapOff;uiSave();break;
     case 'savem':saveGame();S.modal='save';S._svMsg='';S.speed=0;break;
     case 'savedl':saveGame();saveDownload();break;
