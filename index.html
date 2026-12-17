@@ -1774,6 +1774,8 @@ svg.usmap circle{stroke:#efe6cf;stroke-width:1.3;cursor:pointer}svg.usmap circle
 #view .mplg i.mpx{background:#4a4030}#view .mplg i.mpbld{background:#c9952a}#view .mplg i.mphold{background:#b23a2a}#view .mplg i.mpcong{background:#efe6cf;border:1.5px dashed #8a7850;box-shadow:none}#view .mplg i.mpok{background:#4f8a3a}
 svg.usmap .mpdec,#view .mplr .mpdec{animation:mpPulse 1.4s ease-in-out infinite}@keyframes mpPulse{50%{stroke:#b23a2a;stroke-width:4}}
 #view .mpsrc{margin-top:6px}
+#needs .hmap{margin:0 0 4px;border:1px solid #8a7850;border-radius:4px;background:#efe6cf;box-shadow:inset 0 0 0 3px #efe6cf,inset 0 0 0 4px #c9b88a;padding:6px 8px 4px}#needs .hmap svg.usmap{max-height:min(420px,52vh)}
+#needs .hmleg{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;padding:4px 4px 2px;border-top:1px solid #d8c9a0;font:12px var(--f-body);color:#3a3020}#needs .hmleg span{display:inline-flex;align-items:center;gap:5px}#needs .hmleg svg{overflow:visible}#needs .hmleg circle{stroke:#efe6cf;stroke-width:1.3}#needs .hmleg .linkn{margin-left:auto;color:#6a4a10;font-weight:600}
 @media(max-width:760px){svg.usmap circle{r:9px;stroke-width:2}svg.usmap circle.mpbig,svg.usmap circle.mpp{r:11px}}
 #moment{position:fixed;inset:0;z-index:400;display:flex;align-items:center;justify-content:center;padding:24px;background:radial-gradient(ellipse at 50% 38%,#3a331fee 0%,#15160fF5 62%),#15160f;color:#f3e6c4;cursor:pointer}
 #moment.mo-show{animation:moIn .6s ease}#moment.mo-static,#moment.mo-static *{animation:none!important}@media (prefers-reduced-motion:reduce){#moment,#moment *{animation:none!important}}#moment.mo-show .mo-in>*{animation:moUp .7s ease both}#moment .mo-in>:nth-child(2){animation-delay:.1s}#moment .mo-in>:nth-child(3){animation-delay:.2s}#moment .mo-in>:nth-child(4){animation-delay:.45s}#moment .mo-in>:nth-child(5){animation-delay:.6s}#moment .mo-in>:nth-child(6){animation-delay:.8s}
@@ -8284,7 +8286,8 @@ function siteHTML(i){const e=MAP_EX[i];if(!e)return '';const sites=mapSites(),mi
     <div class="pdg">Your programs here</div>${pr?`<table class="ctable"><tr><th>Program</th><th>Status</th></tr>${pr}</table>`:'<p class="mini">None yet. Expansions and upgrades of this kind of plant are built here; new plants go to sites of their own.</p>'}
     <p class="mini">Its output is counted with the rest of the US base for each item; the game does not model plants one by one.</p></div>
     <div class="ft trft"><button class="pbtn" data-a="view" data-v="map">Back to the map</button><button class="pbtn primary" data-a="close">Close</button></div></div>`}
-function mapBody(){const sites=mapSites(),pins=[],R=S._R||production(false),P=R.P;
+// every pin on the US map: the plants running in 2027, and your programs where they are built
+function mapPins(){const sites=mapSites(),pins=[],R=S._R||production(false),P=R.P;
   const at=new Map(),place=(la,lo)=>{const [x,y]=usPrj(la,lo),key=Math.round(x/7)+','+Math.round(y/7),n=at.get(key)||0;at.set(key,n+1);if(!n)return [x,y];const a=n*2.4,r=7+2*Math.floor(n/6);return [x+r*Math.cos(a),y+r*Math.sin(a)]};
   const whatOf=k=>k.startsWith('L:')?LINES[k.slice(2)]?.n:ND[k]?.n;
   const exNow=k=>{if(k.startsWith('L:')){const o=R.out[k.slice(2)];return o?`${LINES[k.slice(2)].n}: ${fmtN(o.yr)} a year now`:''}const q=P[k];return q&&q.need>1e-6?`${ND[k].n}: US plants cover ${pct(Math.min(q.cover,9.99))} of need`:''};
@@ -8299,10 +8302,23 @@ function mapBody(){const sites=mapSites(),pins=[],R=S._R||production(false),P=R.
     pins.push(`<circle class="mpp ${cls}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="5.6" data-a="prog" data-u="${p.uid}" data-tip="${tipQ(`<b>${nm}</b><br>${where}<br>${stat}.${!st.real?'<br><span class="dim">New plants are placed by type along real industrial corridors and transport routes; the game does not pick the actual site.</span>':''}`)}"/>`)};
   for(const p of S.done)if(PD[p.def]&&!PD[p.def].ally)prog(p,true);
   for(const p of S.projects){if(PD[p.def]?.ally){nA++;continue}prog(p,false)}
+  return {pins,nB,nH,nP,nA}}
+const usMapSVG=pins=>`<svg class="usmap" viewBox="0 0 975 610" role="img" aria-label="Map of US defense plants"><path class="mpland" d="${USMAP.o}"/><path class="mpst" d="${USMAP.i}"/>${pins.join('')}</svg>`;
+function mapBody(){const {pins,nB,nH,nP,nA}=mapPins();
   const sw=(c,r=5.6)=>`<svg width="16" height="16" viewBox="0 0 16 16"><circle class="${c}" cx="8" cy="8" r="${r}"/></svg>`,row=(c,t,r)=>`<div class="mplr">${sw(c,r)}<span>${t}</span></div>`;
   const leg=`<div class="mpleg"><b>Legend</b><div class="mplh">Running when you took office</div>${row('mpx mpbig','Final assembly',5.2)}${row('mpx','Parts, materials and repair',4)}<div class="mplh">Yours</div>${row('mpbld','Under way')}${row('mphold','Held up')}${row('mphold mpdec','Held up: your decision')}${row('mpcong','Waiting on Congress')}${row('mpok','Producing')}<p>New plants sit at illustrative sites for their type, on real industrial corridors. Hover a pin for details.</p><p>Boundaries: US Census Bureau, 2023 [c:census20m].</p></div>`;
   return `<div class="mpw"><div class="mphd"><b>${nB+nH}</b> of your plants under way${nH?`, <b class="redt">${nH}</b> held up`:''} · <b>${nP}</b> finished · <b>${MAP_EX.length}</b> major plants already running; thousands of smaller suppliers are not shown${nA?` · ${nA} deal${nA>1?'s':''} abroad`:''}</div>
-    <div class="mpframe"><svg class="usmap" viewBox="0 0 975 610" role="img" aria-label="Map of US defense plants"><path class="mpland" d="${USMAP.o}"/><path class="mpst" d="${USMAP.i}"/>${pins.join('')}</svg>${leg}</div></div>`}
+    <div class="mpframe">${usMapSVG(pins)}${leg}</div></div>`}
+// the same map on Command, under the masthead: your plants across the country, folded to one line if you wish
+function homeMap(){if(S.histMode||S.fac!=='US')return '';const {pins,nB,nH,nP}=mapPins(),open=!UIP.hmapOff;
+  const st=[nB+nH?`<b>${nB+nH}</b> of your plants under way`:'none of your plants under way yet',nH?`<b class="redt">${nH}</b> held up`:'',nP?`<b>${nP}</b> finished`:''].filter(Boolean).join(' · ');
+  const sw=(c,t)=>`<span><svg width="12" height="12" viewBox="0 0 16 16"><circle class="${c}" cx="8" cy="8" r="5.6"/></svg>${t}</span>`;
+  return `<div class="csec hmsec"><span>Your Plants</span><span>${st}</span><button class="rc-all" data-a="hmap">${open?'Fold':'Show the map'}</button></div>${open?(HM.pins=pins.join(''),`<div class="hmap"><div id="hmslot"></div><div class="hmleg">${sw('mpx mpbig','Running in 2027')}${sw('mpbld','Under way')}${sw('mphold','Held up')}${sw('mpcong','Waiting on Congress')}${sw('mpok','Producing')}<span class="linkn" data-a="view" data-v="map">The full map →</span></div></div>`):''}`}
+// the state outlines are drawn once and kept across redraws; only the pins are redrawn
+const HM={el:null,pins:'',drawn:null};
+function mountHomeMap(){const slot=document.getElementById('hmslot');if(!slot)return;
+  if(!HM.el){const d=document.createElement('div');d.innerHTML=`<svg class="usmap" viewBox="0 0 975 610" role="img" aria-label="Map of US defense plants"><path class="mpland" d="${USMAP.o}"/><path class="mpst" d="${USMAP.i}"/><g class="hmpins"></g></svg>`;HM.el=d.firstChild;HM.drawn=null}
+  if(HM.drawn!==HM.pins){HM.el.querySelector('.hmpins').innerHTML=HM.pins;HM.drawn=HM.pins}slot.replaceWith(HM.el)}
 function viewHTML(){
   const T={map:['🗺','Map','every plant you inherited and every one you are building, where it is'],allies:['🤝','Allies','who builds alongside you, what counts toward your requirement, the deals you can strike, and what hits them at home'],imports:['🌍','Raw materials','where US imports of 18 raw materials come from, from USGS data, and your supply in the game now'],ndaa:['🏛',S.fac==='US'?'NDAA':'Budget law & Council','the annual bill you request, the reforms you push, and what Congress funds, cuts and adds'],rec:['📊','The record','everything that changed since you took over in January 2027'],fac:['🏭','Factories','every plant you are building or running: construction, permits, ramp-up and trouble'],permits:['📋','Permits','every permit across your programs and plants: who holds it, where it stands'],bn:['⛓','Bottlenecks','where output is lost, why, what is being done, and what is in the way'],rules:['📋','Permit docket','every permit your plants need: agency, dates and status'],policy:['⚖','Rules, by area','how each process works, what governs it, and what you can change'],src:['📚','Sources & assumptions',CITES.length+' citations'],stats:['📊','How the numbers work','every statistic and what it changes'],flow:['⇶','Supply flows','this week’s flows, from raw sources to end items'],arsenal:['📈','Stocks & needs','projections hold today’s production constant; the enemy keeps growing'],pipe:['🏗','Production pipeline','what’s coming, what’s stuck, what’s billed'],ready:['🔧','Readiness','built but not available']}[S.view];
   const body=S.view==='rec'?recBody():S.view==='fac'?facBody():S.view==='permits'?(S.view='rules',permitsBody()):S.view==='bn'?bnBody():S.view==='rules'?permitsBody():S.view==='src'?srcBody():S.view==='stats'?statsBody():S.view==='flow'?flowBody():S.view==='arsenal'?stockBody():S.view==='allies'?alliesBody():S.view==='imports'?wmBody():S.view==='ndaa'?ndaaBody():S.view==='policy'?polBody():S.view==='pipe'?pipeBody():S.view==='map'?mapBody():readyBody();
@@ -9933,7 +9949,7 @@ function renderGame(){
   pr+=capH;
   const dp=decisionsPending(),rtab=S.rtab||'prog';
   const rt=`<div class="rtabs">${[['prog','🏗 Development pipeline'],['fac','🏭 Factories'],['home','🏛 Home front']].map(([k,l])=>`<button class="vbtn ${rtab===k?'on':''}" data-a="rtab" data-t="${k}">${ttl(l)}</button>`).join('')}</div>`+(rtab==='home'?home:rtab==='fac'?fc:pr);
-  const nd=`${cmMast(R,`<span class="rc-pick">${S.scen&&!(SCD[S.scen].open&&S.w===PLAY0)?`<span class="btn sm on rc-fixed" data-tip="${tipQ(SCD[S.scen].open?'Chosen at the start of the open race; it holds to 2035.':`Set by <b>${SCD[S.scen].n}</b>. The open race lets you choose.`)}">${RV().f} ${RV().n}</span>`:Object.entries(RIVALS).map(([t,v])=>`<button class="btn sm ${(S.rival||'pac')===t?'on':''}" data-a="rival" data-t="${t}">${v.f} ${v.n}</button>`).join('')}</span>`)}${raceHTML(R)}`;
+  const nd=`${cmMast(R,`<span class="rc-pick">${S.scen&&!(SCD[S.scen].open&&S.w===PLAY0)?`<span class="btn sm on rc-fixed" data-tip="${tipQ(SCD[S.scen].open?'Chosen at the start of the open race; it holds to 2035.':`Set by <b>${SCD[S.scen].n}</b>. The open race lets you choose.`)}">${RV().f} ${RV().n}</span>`:Object.entries(RIVALS).map(([t,v])=>`<button class="btn sm ${(S.rival||'pac')===t?'on':''}" data-a="rival" data-t="${t}">${v.f} ${v.n}</button>`).join('')}</span>`)}${homeMap()}${raceHTML(R)}`;
   const lg=`<div id="log"><h2><button class="logt" data-a="logt" data-tip="${UIP.log?'Fold the timeline to one line':'Open the timeline'}">${UIP.log?'▾':'▸'} Timeline</button>${!UIP.log&&S.log[0]?`<span class="loglast">${fmtDate(S.log[0].w)} · ${(t=>t.length<=150?t:t.slice(0,150).replace(/\s+\S*$/,'').replace(/[,;:·\s]+$/,'')+'…')(S.log[0].m.replace(/<[^>]+>/g,'').replace(/\[c:[^\]]+\]/g,''))}</span>`:''}</h2>${S.log.slice(0,60).map(l=>`<div class="${l.cls}"><span class="d">${fmtDate(l.w)}</span>${linkify(l.m)}</div>`).join('')}</div>`;
   const sc=['supply','needs','right'].map(id=>document.getElementById(id)?.scrollTop);
   const vs=viewEl&&viewEl.isConnected?viewEl.scrollTop:null;
@@ -9941,7 +9957,7 @@ function renderGame(){
   BODY_KEEP=document.body.scrollTop>0&&(S.view&&S.view!=='cmd'?viewKey===S.view:viewKey==='')?document.body.scrollTop:null;
   document.body.classList.toggle('replaying',!!S.replay);
   const db=decBar();document.body.classList.toggle('hasdec',!!db);document.body.classList.toggle('logmin',!UIP.log);const rail=!UIP.rail;app.innerHTML=cz(top+viewStrip()+db+(S.view&&S.view!=='cmd'?`<div id="main" class="vmode${S.view==='flow'?' vwide':''}${rail?' railmin':''}"><div id="viewslot"></div><div class="panel" id="right">${rail?railHTML():`<button class="railx" data-a="rail" data-tip="Fold this panel to a rail on tabs other than Command.">⟩ Hide panel</button>`+rt}</div></div>`:`<div id="main"><div class="panel" id="supply">${sup}</div><div class="panel" id="needs">${nd}</div><div class="panel" id="right">${rt}</div></div>`))+reelHTML();
-  mountLog(lg);
+  mountLog(lg);mountHomeMap();
   ['supply','needs','right'].forEach((id,i)=>{const el=document.getElementById(id);if(el&&sc[i]!=null)el.scrollTop=sc[i]});
   if(S._rtTop){const el=document.getElementById('right');if(el)el.scrollTop=0;S._rtTop=false}
   if(S.view&&S.view!=='cmd'){mountView(vs)}else{viewKey='';if(BODY_KEEP!=null)document.body.scrollTop=BODY_KEEP}BODY_KEEP=null;
@@ -10879,6 +10895,7 @@ if(S.modal==='prog'&&S.progBack){S.modal=S.progBack.m;S.sel=S.progBack.sel||S.se
     case 'briefprint':document.body.classList.add('printing');setTimeout(()=>{window.print();setTimeout(()=>document.body.classList.remove('printing'),500)},50);return;
     case 'rail':UIP.rail=!UIP.rail;uiSave();if(b.dataset.t)S.rtab=b.dataset.t;break;
     case 'logt':UIP.log=!UIP.log;uiSave();logKey='';break;
+    case 'hmap':UIP.hmapOff=!UIP.hmapOff;uiSave();break;
     case 'savem':saveGame();S.modal='save';S._svMsg='';S.speed=0;break;
     case 'savedl':saveGame();saveDownload();break;
     case 'saveul':saveUpload();break;
