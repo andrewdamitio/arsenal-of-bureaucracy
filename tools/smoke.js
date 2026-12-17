@@ -12,7 +12,7 @@ const res=await p.evaluate(async()=>{const out=[];const sleep=ms=>new Promise(r=
   for(const [v] of VIEWS){S.view=v;S._vdirty=true;render();await sleep(30)}
   // every item the US base makes at the start has at least one plant on the map, and every plant page opens
   {const have=new Set(MAP_EX.flatMap(e=>e[4]));for(const l of Object.keys(LINES))if(S.lines[l].base>0&&!have.has('L:'+l))console.error('map: no plant for line '+l);for(const id of ORDER){const nd=S.nodes[id];if(nd.base>0&&!have.has(id))console.error('map: no plant for '+id)}
-   for(const d of PROJECTS)if(d.kind==='test'&&!MAP_TR[MAP_TEST[d.t.node]])console.error('map: no test facility for '+d.id);MAP_EX.forEach((e,i)=>{S.modal='site';S.siteSel=i;render()});S.modal=null}
+   for(const d of PROJECTS)if(d.kind==='test'&&!MAP_TR[MAP_TEST[d.t.node]])console.error('map: no test facility for '+d.id);for(const [D,M] of [[OD,OPT_S],[OPSD,OPS_S]])for(const id in D){const n=(D[id].o||[]).length;if((M[id]||[]).length!==n)console.error('cards: '+id+' has '+n+' options but '+(M[id]||[]).length+' sentences')}MAP_EX.forEach((e,i)=>{S.modal='site';S.siteSel=i;render()});S.modal=null}
   if(S.view!=='cmd'){S.view='cmd';render()}
   // every item page, a program page, an award, the bill, save
   for(const id of [...ORDER,...Object.keys(LINES).map(c=>'L:'+c)]){S.modal='node';S.sel=id;render()}
