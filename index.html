@@ -1770,7 +1770,7 @@ svg.usmap{width:100%;height:auto;max-height:calc(100vh - 210px);display:block;ma
 @media(max-width:900px){#view .mpframe{grid-template-columns:1fr}#view .mpleg{border-left:0;border-top:1px solid #c9b88a;display:grid;grid-template-columns:1fr 1fr;column-gap:12px}#view .mpleg>b,#view .mpleg p,#view .mplh{grid-column:1/-1}}
 .sitep .sitex{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px dotted #cbbd95}.sitep .sitex .lpair{flex:none;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 @media(max-width:760px){.sitep .sitex{flex-direction:column;align-items:stretch}.sitep .sitex .lpair{justify-content:flex-start}}
-.sitep .sitepl{margin:0 0 6px;color:#6a5a36}
+.sitep .sitepl{margin:0 0 6px;color:#6a5a36}.sitep .sitesup{margin:4px 0 10px}.sitep .sitesup>.linkn{font-weight:600}
 svg.usmap .mpland{fill:#e6dbbd;stroke:#3a3020;stroke-width:1.1;stroke-linejoin:round}svg.usmap .mpst{fill:none;stroke:#9c8a60;stroke-width:.55;stroke-linejoin:round}
 svg.usmap circle{stroke:#efe6cf;stroke-width:1.3;cursor:pointer}svg.usmap circle:hover{stroke:#231a0c;stroke-width:2}
 .mpx{fill:#6a5c40}.mpx.mpbig{fill:#2b241a}.mpbld{fill:#c9952a}.mphold{fill:#b23a2a}.mpcong{fill:#efe6cf;stroke:#8a7850!important;stroke-dasharray:2 1.5}.mpok{fill:#4f8a3a}
@@ -3303,7 +3303,7 @@ const OPS=[
   o:[{l:'Hire allied process engineers',$:.1,pc:6,wait:6,know:12},{l:'Bring in OEM technical reps',$:.15,wait:10,know:5},{l:'Learn by trial and error',wait:26,know:8}]},
  {id:'scaleup',layer:'EXPERT',mult:.4,n:"Process Doesn’t Scale",
   t:"The pilot line worked beautifully. The full-scale line has a heat-transfer problem nobody saw at pilot scale.",
-  o:[{l:'Re-engineer the line',$:.3,wait:20,know:4},{l:'Run permanently at reduced rate',yieldMul:.8},{l:'License the process from an ally',$:.2,pc:8,wait:10,know:10}]},
+  o:[{l:'Re-engineer the line',$:.3,wait:20,know:4},{l:'Restart at a reduced rate and ramp back up',yieldMul:.8},{l:'License the process from an ally',$:.2,pc:8,wait:10,know:10}]},
  {id:'zero',layer:'EXPERT',tags:['metal','shell','heavy','assembly','energetic'],mult:0,n:'Plant built, zero usable parts',
   t:"The plant is finished and every part fails inspection. It happens: as of March 2026 a $469M US shell-body plant had produced zero usable parts.",
   o:[{l:'Bring in an experienced operator',$:.2,wait:26,know:10},{l:'Redesign the process',wait:52,know:6},{l:'Cut the plan to two lines',yieldMul:.66,wait:12}]},
@@ -6919,12 +6919,12 @@ function bnBody(){
        ${p.div>1e-9?`<div class="bnc mini">🏭 Defense orders already take ${pct(p.div/Math.max(p.need,1e-9))} of need from civilian buyers</div>`:prioOff(id)?`<div class="bnc"><button class="pbtn sm" data-a="prio" data-n="${id}">🏭 Restore defense priority</button></div>`:''}</div></div></div>`}).join('');
   return h+prS}
 /* ---------- getting around: one back stack for every jump, and a finder for everything ---------- */
-const NAV_ACTS=new Set(['why','blgo','brgo','prjump','pmgo','home','view','node','prog','bngo','rbgo','flow','cite','arsenal','map','cat','yrrec','recgo']);
+const NAV_ACTS=new Set(['site','why','blgo','brgo','prjump','pmgo','home','view','node','prog','bngo','rbgo','flow','cite','arsenal','map','cat','yrrec','recgo']);
 // where Back goes, in words
 function backLbl(){const t=S.navH?.at(-1);if(!t)return '';if(t.modal==='node'&&t.sel)return t.sel.startsWith('L:')?LINES[t.sel.slice(2)]?.n:ND[t.sel]?.n;
-  if(t.modal==='prog'){const r=progRec(t.selP);return r?(r.p.nm||PD[r.p.def].n):'the program'}if(t.modal)return ({turn:'the bimonthly report',year:'the year in review',end:'the after-action report',brief:'the one-page brief',time:'Where the time went',cf:'What it would have taken',why:'the explanation',bill:'the request',cat:'New order',contract:'the award',pv:'the preview',suppc:'the supplemental'})[t.modal]||'the previous page';return SUBN[t.view]||(VIEWS.find(v=>v[0]===t.view)?.[1]||'the map')}
+  if(t.modal==='prog'){const r=progRec(t.selP);return r?(r.p.nm||PD[r.p.def].n):'the program'}if(t.modal==='site'){const i=String(t.siteSel);if(i[0]==='u'){const r=progRec(+i.slice(1));return r?mapNm(r.p):'the plant'}return MAP_EX[+i]?.[0]||'the plant'}if(t.modal)return ({turn:'the bimonthly report',year:'the year in review',end:'the after-action report',brief:'the one-page brief',time:'Where the time went',cf:'What it would have taken',why:'the explanation',bill:'the request',cat:'New order',contract:'the award',pv:'the preview',suppc:'the supplemental'})[t.modal]||'the previous page';return SUBN[t.view]||(VIEWS.find(v=>v[0]===t.view)?.[1]||'the map')}
 const crumb=()=>S.navH?.length?`<div class="crumb"><span data-a="goback" data-tip="Alt+←">← ${backLbl()||'Back'}</span></div>`:'';
-const navSnap=()=>({view:S.view,modal:S.modal,sel:S.sel,selP:S.selP,rtab:S.rtab,whyK:S.whyK,whyC:S.whyC});
+const navSnap=()=>({view:S.view,modal:S.modal,sel:S.sel,selP:S.selP,siteSel:S.siteSel,rtab:S.rtab,whyK:S.whyK,whyC:S.whyC});
 function navPush(){const s=navSnap(),t=S.navH?.at(-1);if(t&&JSON.stringify(t)===JSON.stringify(s))return;(S.navH=S.navH||[]).push(s);if(S.navH.length>40)S.navH.shift()}
 // a page opened from a report (bimonthly report, year in review, an explanation…): closing it goes back to that report
 function closeToReport(){if(['why','cat'].includes(S.modal)){const H=S.navH||[],t=H.at(-1);if(t&&t.modal&&t.modal!==S.modal&&!S.queue.length){S.navH=H.slice(0,-1);Object.assign(S,t);S._vdirty=true;return true}return false}
@@ -8365,13 +8365,19 @@ function siteHTML(i){if(String(i)[0]==='u')return mySiteHTML(+String(i).slice(1)
   const R0=S._R||production(false),ex=e[4].flatMap(k=>PROJECTS.filter(d=>siteExp(d,k)).map(d=>[d,k]));
   const exH=S.fac!=='US'?'':ex.length?ex.map(([d,k])=>{const L=k.startsWith('L:')?LINES[k.slice(2)]:null,eff=L?`+${fmtN(projGain(d)*L.k)} ${L.u} a year of capacity, once ramped up`:leverEffect(d,R0.P).replace(' from a new domestic plant',', built at this plant'),dn=leverDone(d);
       return `<div class="sitex"><div><b>${d.n}</b> <span class="mini">· ${nmOf(k)}</span><div class="mini">${eff} · ${money(projCost(d))} · about ${yrs(planDur(d).reduce((a,b)=>a+b,0))}</div></div>${dn?'<span class="okt">✓ Done</span>':launchBtn(d)}</div>`}).join(''):`<p class="mini">The game has no upgrade for existing plants of this kind; new capacity is built as new plants. ${e[4].map(k=>`<span class="linkn" data-a="node" data-n="${k}">Ways to add ${lc(nmOf(k))} →</span>`).join(' ')}</p>`;
-  return `<div class="paper wide sitep"><div class="hd"><span class="ic">${vic('fac',22)}</span>${e[0]}</div><div class="bd">
-    <p class="sitepl">${e[1]} · running when you took office</p><p><b>${e[5]}.</b></p>
-    <div class="pdg">What It Makes</div><table class="ctable"><tr><th>Item</th><th>Made in the US now</th><th>Who makes it</th></tr>${rows}</table>
-    <p class="mini">The game counts US output by item, not plant by plant, so a plant’s own figure shows only where it is the sole US maker.</p>
-    <div class="pdg">Your Programs Here</div>${pr?`<table class="ctable"><tr><th>Program</th><th>Status</th></tr>${pr}</table>`:'<p class="mini">None yet.</p>'}
-    ${exH?`<div class="pdg">Expand This Plant</div>${exH}`:''}</div>
-    <div class="ft trft"><button class="pbtn primary" data-a="close">Close</button></div></div>`}
+  const h=`${crumb()}<div class="dhead"><span class="dic dvic">${vic('fac',30)}</span><div><h3>${e[0]}</h3><div class="sub2">${e[1]} · running when you took office · <span class="linkn" data-a="view" data-v="map">On the map →</span></div></div></div>
+   <div class="pstat">${e[5]}.</div>
+   <div class="dsec"><h4>What It Makes</h4><table class="ctable"><tr><th>Item</th><th>Made in the US now</th><th>Who makes it</th></tr>${rows}</table>
+    <p class="mini">The game counts US output by item, not plant by plant, so a plant’s own figure shows only where it is the sole US maker.</p></div>
+   ${siteSup(e[4],R0)}
+   <div class="dsec"><h4>Your Programs Here</h4>${pr?`<table class="ctable"><tr><th>Program</th><th>Status</th></tr>${pr}</table>`:'<p class="mini">None yet.</p>'}</div>
+   ${exH?`<div class="dsec"><h4>Expand This Plant</h4>${exH}</div>`:''}${siteRec(e[0])}`;
+  return `<div class="paper xl sitep" style="display:flex;flex-direction:column;max-height:94vh"><div class="dmain">${pinTop(h)}</div></div>`}
+// where each item a plant makes comes from now, the same bar as on the item’s own page
+function siteSup(ks,R0){const n=ks.filter(k=>!k.startsWith('L:')&&R0.P[k]&&R0.P[k].need>1e-6);if(!n.length)return '';
+  return `<div class="dsec"><h4>Where Your Supply Comes From</h4>${n.map(k=>`<div class="sitesup"><span class="linkn" data-a="node" data-n="${k}">${ND[k].n}</span>${srcViz(k,R0.P[k])}</div>`).join('')}</div>`}
+// what the record says about this plant
+function siteRec(nm){const lg=S.log.filter(l=>l.m.includes(nm)).slice(0,12);return lg.length?`<div class="dsec"><h4>Record</h4>${lg.map(l=>`<div class="mini" style="padding:2px 0;border-bottom:1px dotted #cbbd95"><b>${fmtDate(l.w)}</b> · ${l.m}</div>`).join('')}</div>`:''}
 // the page of a plant you built at a site of its own: the same layout as a plant running in 2027, with its own output, which the game does model
 function mySiteHTML(uid){const r=progRec(uid);if(!r)return '';const {p,live}=r,d=PD[p.def],sites=mapSites(),st=sites.get(uid);if(!d||!st)return '';
   const k=d.t.line?'L:'+d.t.line:d.t.node,nmK=k.startsWith('L:')?LINES[k.slice(2)].n:ND[k].n,nm=mapNm(p),R0=S._R||production(false);
@@ -8381,13 +8387,14 @@ function mySiteHTML(uid){const r=progRec(uid);if(!r)return '';const {p,live}=r,d
     :gone?`Lost ${fmtDate(p.w)}: ${p.cancelled}`:live?`Nothing yet: first output about ${fmtDate(S.w+remW(p))}`:d.kind&&d.kind!=='cap'?`Done ${fmtDate(p.w)}: ${leverEffect(d,R0.P)}`:'—';
   const oth=MAP_EX.map((x,j)=>[x,j]).filter(([x])=>x[4].includes(k));
   const pr=here.map(q=>{const dn=!q.obs,ob=!dn&&q.obs[0];return `<tr><td><span class="linkn" data-a="prog" data-u="${q.uid}">${mapNm(q)}</span></td><td>${dn?`Done ${fmtDate(q.w)}`:`${FSTEP[q.stage]||'Building'}${ob?`: held up by ${lc(V(OD[ob.id].n))}`:''} · first output about ${fmtDate(S.w+remW(q))}`}</td></tr>`}).join('');
-  return `<div class="paper wide sitep"><div class="hd"><span class="ic">${vic('fac',22)}</span>${nm}</div><div class="bd">
-    <p class="sitepl">${st.real?`${st.n?st.n+', ':''}${st.pl}${st.tr?': '+st.tr:''}`:`Illustrative site: ${st.pl}. ${st.cor}.`} · yours, ${p.inh?'under way when you took office':'started '+fmtDate(p.started)}</p>
-    <div class="pdg">What It Makes</div><table class="ctable"><tr><th>Item</th><th>This plant</th><th>Made in the US now</th><th>Who else makes it</th></tr>
+  const h=`${crumb()}<div class="dhead"><span class="dic dvic">${vic('fac',30)}</span><div><h3>${nm}</h3><div class="sub2">${st.real?`${st.n?st.n+', ':''}${st.pl}`:`Illustrative site: ${st.pl}`} · yours, ${p.inh?'under way when you took office':'started '+fmtDate(p.started)} · <span class="linkn" data-a="view" data-v="map">On the map →</span> · <span class="linkn" data-a="prog" data-u="${uid}">The program →</span></div></div></div>
+   ${st.tr||st.cor?`<div class="pstat">${st.tr?st.tr+'.':st.cor+'.'}</div>`:''}
+   <div class="dsec"><h4>What It Makes</h4><table class="ctable"><tr><th>Item</th><th>This plant</th><th>Made in the US now</th><th>Who else makes it</th></tr>
      <tr><td><span class="linkn" data-a="node" data-n="${k}">${nmK}</span></td><td>${own}</td><td>${exStat(k)}</td><td>${oth.length?oth.slice(0,4).map(([x,j])=>`<span class="linkn" data-a="site" data-s="${j}">${x[0]}</span>`).join(', ')+(oth.length>4?` and ${oth.length-4} more`:''):'No other US plant'}</td></tr></table>
-    ${st.real?'':'<p class="mini">New plants are placed by type along real industrial corridors and transport routes; the game does not pick the actual site.</p>'}
-    <div class="pdg">Your Programs Here</div><table class="ctable"><tr><th>Program</th><th>Status</th></tr>${pr}</table>${(t=>t?`<p class="pgcb">↺ ${t}</p>`:'')(cbTxt(p,!live&&!gone))}</div>
-    <div class="ft trft"><button class="pbtn" data-a="prog" data-u="${uid}">Open the program →</button><button class="pbtn primary" data-a="close">Close</button></div></div>`}
+    ${st.real?'':'<p class="mini">New plants are placed by type along real industrial corridors and transport routes; the game does not pick the actual site.</p>'}</div>
+   ${siteSup([k],R0)}
+   <div class="dsec"><h4>Your Programs Here</h4><table class="ctable"><tr><th>Program</th><th>Status</th></tr>${pr}</table>${(t=>t?`<p class="pgcb">↺ ${t}</p>`:'')(cbTxt(p,!live&&!gone))}</div>${siteRec(nm)}`;
+  return `<div class="paper xl sitep" style="display:flex;flex-direction:column;max-height:94vh"><div class="dmain">${pinTop(h)}</div></div>`}
 // every pin on the US map: the plants running in 2027, and your programs where they are built
 // pins that land on the same spot are fanned out around it
 // phones draw pins larger to tap them, so pins on one site fan out wider there
