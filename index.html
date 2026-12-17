@@ -6427,7 +6427,7 @@ function endHTML(L,tot){const out=S.lastOut||production(false).out,idx=raceIdx(o
 const MY=w=>`${MON[dateOf(w).getMonth()]} ${dateOf(w).getFullYear()}`;
 function pbHTML(){if(S.fac!=='US')return '';const sites=mapSites(),place=mapPlacer(),pins=[],w1=S.w;
   for(const e of MAP_EX){const [x,y]=place(e[2],e[3]),big=e[4].some(k=>k.startsWith('L:'));pins.push(`<circle class="mpx mpdim" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${big?3.4:2.6}" data-tip="${tipQ(`<b>${e[0]}</b><br>${e[1]} · running when you took office`)}"/>`)}
-  const prog=(p,f,l)=>{const st=sites.get(p.uid);if(!st)return;const [x,y]=place(st.la,st.lo),s0=Math.max(PLAY0,p.started??PLAY0),nm=p.nm||projName(p);
+  const prog=(p,f,l)=>{const st=sites.get(p.uid);if(!st)return;const [x,y]=place(st.la,st.lo),s0=Math.max(PLAY0,p.started??PLAY0),nm=mapNm(p);
     const when=l!=null?`lost ${MY(l)}: ${p.cancelled||'canceled'}`:f!=null?`producing from ${MY(f)}`:'still under way at the end';
     pins.push(`<circle class="mpp pbp mpbld" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="5.6" data-s="${s0}"${f!=null?` data-f="${f}"`:''}${l!=null?` data-l="${l}"`:''} data-tip="${tipQ(`<b>${nm}</b><br>${st.real?st.pl:'Illustrative site: '+st.pl}<br>${p.started>PLAY0?'Started '+MY(p.started):'Under way when you took office'}, ${when}.${cbPin(p,f!=null)}`)}"/>`)};
   for(const p of S.done)if(!PD[p.def]?.ally)prog(p,p.w,null);
@@ -8314,12 +8314,27 @@ const MAP_NG={tnt:'energetics',rdx:'energetics',nc:'energetics',ap:'energetics',
  sub_parts:'yard',propulsion:'yard',shipyard:'yard',sub_yard:'yard'};
 const MAP_LG={shells:'shells',interceptors:'missile',strike:'missile',a2a:'missile',fires:'missile',aircraft:'aero',surface:'yard',subs:'yard',drones:'drones'};
 const MAP_DEPOT={subs:'depotSub',surface:'depotSurf',aircraft:'depotAir'};
+// test and qualification capacity is built at the government facility that tests that kind of item: [facility, place, lat, lon, why there]
+const MAP_TR={IH:['Naval Surface Warfare Center Indian Head','Indian Head, MD',38.594,-77.162,'the Navy’s energetics center for rocket propellants'],
+  PIC:['Picatinny Arsenal','Picatinny, NJ',40.948,-74.560,'the Army’s energetics and insensitive-munitions qualification center'],
+  AEDC:['Arnold Engineering Development Complex','Arnold AFB, TN',35.385,-86.090,'the altitude test cells for rocket motors and jet engines'],
+  RSA:['Redstone Arsenal','Huntsville, AL',34.684,-86.654,'Army missile hardware-in-the-loop simulation'],
+  EG:['Kinetic Kill Vehicle Hardware-in-the-Loop Simulator (KHILS)','Eglin AFB, FL',30.483,-86.525,'the hardware-in-the-loop test facility for infrared seekers'],
+  HOL:['746th Test Squadron','Holloman AFB, NM',32.852,-106.106,'inertial and GPS guidance testing, and the high-speed test track'],
+  ED:['Benefield Anechoic Facility','Edwards AFB, CA',34.905,-117.884,'the anechoic chamber for radar and electronic-warfare testing'],
+  CL:['Naval Air Weapons Station China Lake','China Lake, CA',35.688,-117.690,'Navy warhead and ordnance testing'],
+  WP:['Air Force Research Laboratory structures test','Wright-Patterson AFB, OH',39.826,-84.048,'full-scale structural testing of airframes'],
+  NS:['Naval Sea Systems Command','Washington Navy Yard, DC',38.873,-76.995,'NAVSEA headquarters, where Navy ship design and planning are run']};
+const MAP_TEST={propchem:'IH',ap:'IH',imx:'PIC',rdx:'PIC',tnt:'PIC',nc:'PIC',primers:'PIC',srm:'AEDC',turbofan:'AEDC',fengine:'AEDC',rf_seeker:'RSA',ir_seeker:'EG',imu:'HOL',aesa:'ED',warhead:'CL',airframe:'WP',shipyard:'NS',sub_yard:'NS'};
+// a pin’s name: test and qualification capacity says what it tests
+const mapNm=p=>{const d=PD[p.def],n=p.nm||projName(p);return d?.kind==='test'&&ND[d.t.node]&&!n.includes(ND[d.t.node].n)?`${n}: ${ND[d.t.node].n}`:n};
 const exAt=(k,h)=>{const xs=MAP_EX.filter(e=>e[4].includes(k));return xs.length?xs[h%xs.length]:null};
 // where a program goes: its real site if it is one you inherited; an upgrade or an incumbent's expansion at the existing plant;
 // otherwise an illustrative site for its type, the least-used one in its group first, so new plants spread along the corridors
 function mapSites(){const all=[...S.projects,...S.done,...S.gone].filter(p=>p.uid!=null&&PD[p.def]&&!PD[p.def].ally).sort((a,b)=>a.uid-b.uid),use={},out=new Map();
   for(const p of all){const d=PD[p.def],nm=p.nm||d.n,h=(p.uid*2654435761)>>>0,k=d.t.line?'L:'+d.t.line:d.t.node;let st=null;
-    if(d.kind==='know'||d.kind==='power'||d.kind==='test'||d.id==='m_air_spares')continue;
+    if(d.kind==='know'||d.kind==='power'||d.id==='m_air_spares')continue;
+    if(d.kind==='test'){const t=MAP_TR[MAP_TEST[d.t.node]];if(t)out.set(p.uid,{n:t[0],pl:t[1],la:t[2],lo:t[3],real:1,tr:t[4]});continue}
     if(p.inh){const m=MAP_INH.find(([re])=>re.test(nm));if(m){if(typeof m[1]==='string'){const e=MAP_EX.find(x=>x[0]===m[1]);if(e)st={n:e[0],pl:e[1],la:e[2],lo:e[3],real:1}}else st={pl:m[1][0],la:m[1][1],lo:m[1][2],real:1}}}
     if(!st&&(d.kind==='mod'||d.kind==='cap'&&(d.tags||[]).includes('brownfield')||(d.tags||[]).includes('prime')&&d.t.line)){const e=exAt(k,h);if(e)st={n:e[0],pl:e[1],la:e[2],lo:e[3],real:1,up:1}}
     if(!st){const g=d.kind==='maint'?(d.id==='m_subs_priv'?'yard':MAP_DEPOT[d.t.line]):d.id==='l_sub_out'?'yard':d.t.line?MAP_LG[d.t.line]:MAP_NG[d.t.node]||(ND[d.t.node]?.arch==='mine'?'mine':'metals');
@@ -8350,18 +8365,18 @@ function mapPins(o={}){const sites=mapSites(),pins=[],R=S._R||production(false),
     if(o.mini){pins.push(`<circle class="mpx mpdim" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${big?3.4:2.6}" data-tip="${tipQ(`<b>${e[0]}</b><br>${e[1]} · running when you took office`)}"/>`);continue}
     pins.push(`<circle class="mpx${big?' mpbig':''}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${big?5.2:4}" data-a="site" data-s="${MAP_EX.indexOf(e)}" data-tip="${tipQ(`<b>${e[0]}</b><br>${e[1]} · running when you took office<br>${e[5]}.${e[4].map(exNow).filter(Boolean).map(t=>'<br>'+t).join('')}<br><span class="dim">Click for the plant’s page.</span>`)}"/>`)}
   let nB=0,nH=0,nP=0,nA=0;
-  const prog=(p,done)=>{const st=sites.get(p.uid);if(!st)return;const d=PD[p.def],nm=p.nm||d.n,[x,y]=place(st.la,st.lo);
+  const prog=(p,done)=>{const st=sites.get(p.uid);if(!st)return;const d=PD[p.def],nm=mapNm(p),[x,y]=place(st.la,st.lo);
     const ob=!done&&p.obs?.[0],dec=ob&&!ob.wait,cong=!done&&(p.pkg||p.apw),cls=done?'mpok':ob?'mphold'+(dec?' mpdec':''):cong?'mpcong':'mpbld';
     if(done)nP++;else if(ob)nH++;else nB++;
     const stat=done?`Producing since ${fmtDate(p.w)}`:cong?`Waiting on Congress: ${p.pkg?'in your NDAA request':'authorized, awaiting appropriations'}`:`${FSTEP[p.stage]||'Building'}${ob?`: held up by ${lc(V(OD[ob.id].n))}${dec?' (your decision)':''}`:''} · first output about ${fmtDate(S.w+remW(p))}`;
-    const where=st.real?`${st.n?st.n+', ':''}${st.pl}${st.up?' (expanding the existing plant)':''}`:`Illustrative site: ${st.pl}. ${st.cor}.`;
+    const where=st.real?`${st.n?st.n+', ':''}${st.pl}${st.up?' (expanding the existing plant)':''}${st.tr?`: ${st.tr}`:''}`:`Illustrative site: ${st.pl}. ${st.cor}.`;
     if(o.mini){const h=p.h||[],mv=h.filter(e=>e.st>0&&inW(e.w)).at(-1),what=done?(inW(p.w)?'Finished':null):p.started>=o.w0&&p.started<=o.w1?(cong?'Requested from Congress':'Started'):h.some(e=>e.ob&&inW(e.w))?'Held up'+(ob?`: ${lc(V(OD[ob.id].n))}`:', now moving again'):mv?`Moved to ${STEP_N[STAGES[mv.st]].toLowerCase()}`:null;
       if(what)chg.push({cls,nm,what,pl:st.real?st.pl:st.pl+' (illustrative)'});
       pins.push(`<circle class="mpp ${cls}${what?' mpchg':''}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${what?7:4.6}" data-tip="${tipQ(`<b>${nm}</b><br>${where}<br>${what?what+' in these two months. ':''}${stat}.${cbPin(p,done)}`)}"/>`);return}
     pins.push(`<circle class="mpp ${cls}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="5.6" data-a="prog" data-u="${p.uid}" data-tip="${tipQ(`<b>${nm}</b><br>${where}<br>${stat}.${cbPin(p,done)}${!st.real?'<br><span class="dim">New plants are placed by type along real industrial corridors and transport routes; the game does not pick the actual site.</span>':''}`)}"/>`)};
   for(const p of S.done)if(PD[p.def]&&!PD[p.def].ally)prog(p,true);
   for(const p of S.projects){if(PD[p.def]?.ally){nA++;continue}prog(p,false)}
-  if(o.mini)for(const p of S.gone){if(!inW(p.w)||PD[p.def]?.ally)continue;const st=sites.get(p.uid);if(!st)continue;const [x,y]=place(st.la,st.lo);chg.push({cls:'mplost',nm:p.nm,what:`Lost: ${p.cancelled||'canceled'}`,pl:st.real?st.pl:st.pl+' (illustrative)'});pins.push(`<circle class="mpp mplost mpchg" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="7" data-tip="${tipQ(`<b>${p.nm}</b><br>Lost ${fmtDate(p.w)}: ${p.cancelled||'canceled'}.`)}"/>`)}
+  if(o.mini)for(const p of S.gone){if(!inW(p.w)||PD[p.def]?.ally)continue;const st=sites.get(p.uid);if(!st)continue;const [x,y]=place(st.la,st.lo);chg.push({cls:'mplost',nm:mapNm(p),what:`Lost: ${p.cancelled||'canceled'}`,pl:st.real?st.pl:st.pl+' (illustrative)'});pins.push(`<circle class="mpp mplost mpchg" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="7" data-tip="${tipQ(`<b>${p.nm}</b><br>Lost ${fmtDate(p.w)}: ${p.cancelled||'canceled'}.`)}"/>`)}
   return {pins,nB,nH,nP,nA,chg}}
 // the two-month report: your plants on a small map, the ones that changed in these two months ringed and listed
 function trnMap(w0,w1){if(S.fac!=='US')return '';const {pins,chg}=mapPins({mini:1,w0,w1});
