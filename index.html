@@ -1768,6 +1768,8 @@ svg.usmap{width:100%;height:auto;max-height:calc(100vh - 210px);display:block;ma
 #view .mplh{margin:8px 0 3px;font:600 11px var(--f-body);color:#8a7850}#view .mplr{display:flex;align-items:center;gap:7px;margin:3px 0}#view .mplr svg{flex:none;overflow:visible}#view .mplr circle{stroke:#efe6cf;stroke-width:1.3}
 #view .mpleg p{margin:10px 0 0;font-size:11px;color:#6a5a36}
 @media(max-width:900px){#view .mpframe{grid-template-columns:1fr}#view .mpleg{border-left:0;border-top:1px solid #c9b88a;display:grid;grid-template-columns:1fr 1fr;column-gap:12px}#view .mpleg>b,#view .mpleg p,#view .mplh{grid-column:1/-1}}
+.sitep .sitex{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px dotted #cbbd95}.sitep .sitex .lpair{flex:none;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+@media(max-width:760px){.sitep .sitex{flex-direction:column;align-items:stretch}.sitep .sitex .lpair{justify-content:flex-start}}
 .sitep .sitepl{margin:0 0 6px;color:#6a5a36}
 svg.usmap .mpland{fill:#e6dbbd;stroke:#3a3020;stroke-width:1.1;stroke-linejoin:round}svg.usmap .mpst{fill:none;stroke:#9c8a60;stroke-width:.55;stroke-linejoin:round}
 svg.usmap circle{stroke:#efe6cf;stroke-width:1.3;cursor:pointer}svg.usmap circle:hover{stroke:#231a0c;stroke-width:2}
@@ -5513,6 +5515,7 @@ function startProject(id,ct,mode){
   if(!pk)spendB(c,'Programs');S.built[id]=(S.built[id]||0)+1;
   const p={uid:uidN++,qPlan:{m:qualJointM(def),o:ruleOn('rConcQual')&&qualTag(def)},def:id,stage:0,prog:0,dur:ct?ctDur(def,ct):planDur(def),sched:[],obs:[],gm:1,adv:0,started:S.w,spent:pk?0:c};refStageCredit(def,def.dur,p);cbQual0(p,def,ct);refMoneyCredit(def,c);if(pk){p.pkg=pkgW();p.req=c;p.pc=rk}
   if(ct){const tm=ctTerms(def,ct);p.ct=ct;p.lm=tm.lm;p.price=c;S.lev=clamp(S.lev+tm.lev,0,100)}
+  if(S.siteFor!=null){const e=MAP_EX[S.siteFor],k=def.t.line?'L:'+def.t.line:def.t.node;if(e&&e[4].includes(k)&&siteExp(def,k))p.site=S.siteFor;S.siteFor=null}
   S.projects.push(p);enterStage(p);actRec('prj',{id,ct:ct||null,mode:mode||null});
   log(`${pk?`Requested in the FY${FYOF(p.pkg)} NDAA (${rk} PC)`:mode==='now'?'Built now from the budget':'Ordered'}: ${def.n} (${money(c)}${ct?`; ${BUILDERS[ct.b].n.toLowerCase()}, ${CONTRACTS[ct.k].n.toLowerCase()}`:''}).`);
   if(!S.histMode){const v=launchVerdict(def),pv=previewOf(def,ct),yr=w=>w>=END_W?'after 2035':'~'+dateOf(w).getFullYear(),tgt=def.t.node?ND[def.t.node].n:LINES[def.t.line].n;
@@ -5578,18 +5581,18 @@ function spawnObs(p,id,front){
 function complete(p){credDone(p);pcResult(p);cbDone(p);
   const def=PD[p.def];const plan=(p.dur||[]).reduce((a,b)=>a+b,0);
   if(def.kind==='maint'){for(const c of [def.t.line,...(def.also||[])])S.mxAdd[c]+=def.eff;if(def.sideLine)S.lines[def.t.line].base*=def.sideLine;S.mxDone[def.id]=1;
-    S.projects=S.projects.filter(x=>x!==p);S.done.push({def:p.def,nm:projName(p),w:S.w,weeks:S.w-p.started,g:0,plan,inh:p.inh,uid:p.uid,h:p.h,lost:p.lost,dur:p.dur,started:p.started,ct:p.ct,spent:p.spent});
+    S.projects=S.projects.filter(x=>x!==p);S.done.push({def:p.def,nm:projName(p),w:S.w,site:p.site,weeks:S.w-p.started,g:0,plan,inh:p.inh,uid:p.uid,h:p.h,lost:p.lost,dur:p.dur,started:p.started,ct:p.ct,spent:p.spent});
     log(`🔧 Completed: ${projName(p)}. Readiness will climb toward +${pct(def.eff)}.`,'good');toast(`🔧 <b>${projName(p)}</b><br><span class="dim">Maintenance capacity online</span>`,'good',{a:'prog',u:p.uid});return}
   if(def.kind&&def.kind!=='cap'){const id=def.t.node,s=S.nodes[id],fl=(S.nflags[id]=S.nflags[id]||{});fl[def.kind]=true;
     if(def.kind==='mod'){s.base=s.base>1e-6?s.base*1.15:s.scale*.05;S.know[id]=Math.min(95,S.know[id]+5)}
     if(def.kind==='know'){S.know[id]=Math.min(95,S.know[id]+20);if(S.lab){(S.labX=S.labX||{})[id]=(S.labX[id]||1)*1.75;S.lab[id]=(S.lab[id]||0)+nodeStaff(id,true)*.1}}
     if(def.kind==='power')s.base*=1.05;if(def.kind==='test')S.know[id]=Math.min(95,S.know[id]+5);
-    S.projects=S.projects.filter(x=>x!==p);S.done.push({def:p.def,nm:projName(p),w:S.w,weeks:S.w-p.started,g:0,plan,inh:p.inh,uid:p.uid,h:p.h,lost:p.lost,dur:p.dur,started:p.started,ct:p.ct,spent:p.spent});
+    S.projects=S.projects.filter(x=>x!==p);S.done.push({def:p.def,nm:projName(p),w:S.w,site:p.site,weeks:S.w-p.started,g:0,plan,inh:p.inh,uid:p.uid,h:p.h,lost:p.lost,dur:p.dur,started:p.started,ct:p.ct,spent:p.spent});
     log(`✔ Completed: ${projName(p)} (${ND[id].n}).`,'good');toast(`✔ <b>${projName(p)}</b><br><span class="dim">${ND[id].n}</span>`,'good',{a:'prog',u:p.uid});return}
   const g=projGain(def,p.gm);
   S.projects=S.projects.filter(x=>x!==p);
   const tgt=def.t.node?ND[def.t.node].n:LINES[def.t.line].n;
-  S.done.push({def:p.def,nm:projName(p),w:S.w,weeks:S.w-p.started,g,plan,inh:p.inh,uid:p.uid,h:p.h,lost:p.lost,dur:p.dur,started:p.started,ct:p.ct,spent:p.spent});
+  S.done.push({def:p.def,nm:projName(p),w:S.w,site:p.site,weeks:S.w-p.started,g,plan,inh:p.inh,uid:p.uid,h:p.h,lost:p.lost,dur:p.dur,started:p.started,ct:p.ct,spent:p.spent});
   if(def.ally){
     const s=S.nodes[def.t.node],ch=def.nt?s.neut:s.ally,na=ch.amt+g,adv=Math.min(1,(def.adv||0)+p.adv);
     ch.adv=(ch.amt*ch.adv+g*adv)/Math.max(1e-9,na);ch.amt=na;
@@ -5603,7 +5606,7 @@ function complete(p){credDone(p);pcResult(p);cbDone(p);
     toast(`🎗 <b>${projName(p)}</b> built<br><span class="dim">Ramping from ${pct(y0)} of nameplate</span>`,'good',{a:'prog',u:p.uid});
   }
 }
-function cancelProject(p,why){credGone(p);S.projects=S.projects.filter(x=>x!==p);pmark(p,{gone:1});S.gone.push({def:p.def,nm:projName(p),w:S.w,uid:p.uid,h:p.h,lost:p.lost,dur:p.dur,started:p.started,ct:p.ct,spent:p.spent,inh:p.inh,cancelled:why});log(`✖ ${projName(p)} ${why}. ${money(p.spent)} written off.`,'bad');toast(`✖ <b>${projName(p)}</b> ${why}`)}
+function cancelProject(p,why){credGone(p);S.projects=S.projects.filter(x=>x!==p);pmark(p,{gone:1});S.gone.push({def:p.def,nm:projName(p),w:S.w,site:p.site,uid:p.uid,h:p.h,lost:p.lost,dur:p.dur,started:p.started,ct:p.ct,spent:p.spent,inh:p.inh,cancelled:why});log(`✖ ${projName(p)} ${why}. ${money(p.spent)} written off.`,'bad');toast(`✖ <b>${projName(p)}</b> ${why}`)}
 // every choice that rode on odds, and how it came out: shown in the bimonthly report and the year in review
 function rollRec(nm,what,p,ok,then){if(S.sim||S.histMode||S.replay)return;(S.rolls=S.rolls||[]).push({w:S.w,nm,what,p:+(+p).toFixed(2),ok:!!ok,then:ok?'':then||'',auto:!!S._auto});if(S.rolls.length>300)S.rolls.shift()}
 function failWhat(f,od,def){if(!f)return '';const w=f.wait?Math.round(od?f.wait*waitMult(od,def):f.wait):0,x=[];
@@ -8334,6 +8337,7 @@ const exAt=(k,h)=>{const xs=MAP_EX.filter(e=>e[4].includes(k));return xs.length?
 function mapSites(){const all=[...S.projects,...S.done,...S.gone].filter(p=>p.uid!=null&&PD[p.def]&&!PD[p.def].ally).sort((a,b)=>a.uid-b.uid),use={},out=new Map();
   for(const p of all){const d=PD[p.def],nm=p.nm||d.n,h=(p.uid*2654435761)>>>0,k=d.t.line?'L:'+d.t.line:d.t.node;let st=null;
     if(d.kind==='know'||d.kind==='power'||d.id==='m_air_spares')continue;
+    if(p.site!=null&&MAP_EX[p.site]){const e=MAP_EX[p.site];out.set(p.uid,{n:e[0],pl:e[1],la:e[2],lo:e[3],real:1,up:1});continue}
     if(d.kind==='test'){const t=MAP_TR[MAP_TEST[d.t.node]];if(t)out.set(p.uid,{n:t[0],pl:t[1],la:t[2],lo:t[3],real:1,tr:t[4]});continue}
     if(p.inh){const m=MAP_INH.find(([re])=>re.test(nm));if(m){if(typeof m[1]==='string'){const e=MAP_EX.find(x=>x[0]===m[1]);if(e)st={n:e[0],pl:e[1],la:e[2],lo:e[3],real:1}}else st={pl:m[1][0],la:m[1][1],lo:m[1][2],real:1}}}
     if(!st&&(d.kind==='mod'||d.kind==='cap'&&(d.tags||[]).includes('brownfield')||(d.tags||[]).includes('prime')&&d.t.line)){const e=exAt(k,h);if(e)st={n:e[0],pl:e[1],la:e[2],lo:e[3],real:1,up:1}}
@@ -8344,14 +8348,25 @@ function mapSites(){const all=[...S.projects,...S.done,...S.gone].filter(p=>p.ui
   return out}
 function exStat(k){const R=S._R||production(false);if(k.startsWith('L:')){const c=k.slice(2),o=R.out[c];if(!o)return '';return `${fmtN(o.yr)} a year${o.bott?`, held back by ${lc(ND[o.bott].n)}`:''}`}
   const q=R.P[k];return q&&q.need>1e-6?`US plants cover ${pct(Math.min(q.cover,9.99))} of what your lines need${q.cover<.999?'; short':''}`:'No defense demand for it right now'}
+// the programs that expand or upgrade a plant already running, for one item: they are built at an existing plant
+const siteExp=(d,k)=>facOk(d)&&!d.ally&&!d.nt&&(d.t.line?'L:'+d.t.line:d.t.node)===k&&(d.kind==='mod'||d.kind==='cap'&&(d.tags||[]).includes('brownfield')||(d.tags||[]).includes('prime')&&!!d.t.line);
+// a plant’s page: what it makes, who else makes it, your programs here and what they make, and the ways to expand it
 function siteHTML(i){const e=MAP_EX[i];if(!e)return '';const sites=mapSites(),mine=[...S.projects,...S.done].filter(p=>sites.get(p.uid)?.n===e[0]);
-  const rows=e[4].map(k=>{const nm=k.startsWith('L:')?LINES[k.slice(2)].n:ND[k].n;return `<tr><td><span class="linkn" data-a="node" data-n="${k}">${nm}</span></td><td>${exStat(k)}</td></tr>`}).join('');
-  const pr=mine.map(p=>{const done=!p.obs,ob=!done&&p.obs[0];return `<tr><td><span class="linkn" data-a="prog" data-u="${p.uid}">${p.nm||PD[p.def].n}</span></td><td>${done?`Producing since ${fmtDate(p.w)}`:`${FSTEP[p.stage]||'Building'}${ob?`: held up by ${lc(V(OD[ob.id].n))}`:''} · first output about ${fmtDate(S.w+remW(p))}`}</td></tr>`}).join('');
-  return `<div class="paper sitep"><div class="hd"><span class="ic">${vic('fac',22)}</span>${e[0]}</div><div class="bd">
+  const nmOf=k=>k.startsWith('L:')?LINES[k.slice(2)].n:ND[k].n;
+  const rows=e[4].map(k=>{const oth=MAP_EX.map((x,j)=>[x,j]).filter(([x,j])=>j!=i&&x[4].includes(k));
+    const who=oth.length?`This plant and ${oth.length} other${oth.length>1?'s':''}: ${oth.slice(0,4).map(([x,j])=>`<span class="linkn" data-a="site" data-s="${j}">${x[0]}</span>`).join(', ')}${oth.length>4?` and ${oth.length-4} more`:''}`:'<b>Only this plant</b>: the US figure is its own';
+    return `<tr><td><span class="linkn" data-a="node" data-n="${k}">${nmOf(k)}</span></td><td>${exStat(k)}</td><td>${who}</td></tr>`}).join('');
+  const outOf=p=>{const pl=S.plants.find(x=>x.uid===p.uid);if(!pl)return '';const L=pl.kind==='line'?LINES[pl.target]:null,o=pl.gain*pl.yield*plantMult(pl);return ` · at ${pct(pl.yield)} of full rate${L?`, ${fmtN(o*L.k)} ${L.u} a year`:''}`};
+  const pr=mine.map(p=>{const done=!p.obs,ob=!done&&p.obs[0];return `<tr><td><span class="linkn" data-a="prog" data-u="${p.uid}">${p.nm||PD[p.def].n}</span></td><td>${done?`Producing since ${fmtDate(p.w)}${outOf(p)}`:`${FSTEP[p.stage]||'Building'}${ob?`: held up by ${lc(V(OD[ob.id].n))}`:''} · first output about ${fmtDate(S.w+remW(p))}`}</td></tr>`}).join('');
+  const R0=S._R||production(false),ex=e[4].flatMap(k=>PROJECTS.filter(d=>siteExp(d,k)).map(d=>[d,k]));
+  const exH=S.fac!=='US'?'':ex.length?ex.map(([d,k])=>{const L=k.startsWith('L:')?LINES[k.slice(2)]:null,eff=L?`+${fmtN(projGain(d)*L.k)} ${L.u} a year of capacity, once ramped up`:leverEffect(d,R0.P).replace(' from a new domestic plant',', built at this plant'),dn=leverDone(d);
+      return `<div class="sitex"><div><b>${d.n}</b> <span class="mini">· ${nmOf(k)}</span><div class="mini">${eff} · ${money(projCost(d))} · about ${yrs(planDur(d).reduce((a,b)=>a+b,0))}</div></div>${dn?'<span class="okt">✓ Done</span>':launchBtn(d)}</div>`}).join(''):`<p class="mini">The game has no upgrade for existing plants of this kind; new capacity is built as new plants. ${e[4].map(k=>`<span class="linkn" data-a="node" data-n="${k}">Ways to add ${lc(nmOf(k))} →</span>`).join(' ')}</p>`;
+  return `<div class="paper wide sitep"><div class="hd"><span class="ic">${vic('fac',22)}</span>${e[0]}</div><div class="bd">
     <p class="sitepl">${e[1]} · running when you took office</p><p><b>${e[5]}.</b></p>
-    <div class="pdg">What it supplies in the game</div><table class="ctable"><tr><th>Item</th><th>All US plants making it, now</th></tr>${rows}</table>
-    <div class="pdg">Your programs here</div>${pr?`<table class="ctable"><tr><th>Program</th><th>Status</th></tr>${pr}</table>`:'<p class="mini">None yet. Expansions and upgrades of this kind of plant are built here; new plants go to sites of their own.</p>'}
-    <p class="mini">Its output is counted with the rest of the US base for each item; the game does not model plants one by one.</p></div>
+    <div class="pdg">What It Makes</div><table class="ctable"><tr><th>Item</th><th>Made in the US now</th><th>Who makes it</th></tr>${rows}</table>
+    <p class="mini">The game counts US output by item, not plant by plant, so a plant’s own figure shows only where it is the sole US maker.</p>
+    <div class="pdg">Your Programs Here</div>${pr?`<table class="ctable"><tr><th>Program</th><th>Status</th></tr>${pr}</table>`:'<p class="mini">None yet.</p>'}
+    ${exH?`<div class="pdg">Expand This Plant</div>${exH}`:''}</div>
     <div class="ft trft"><button class="pbtn primary" data-a="close">Close</button></div></div>`}
 // every pin on the US map: the plants running in 2027, and your programs where they are built
 // pins that land on the same spot are fanned out around it
@@ -10782,6 +10797,7 @@ document.addEventListener('pointerdown',e=>{
   if(e.pointerType==='touch'&&!e._tap&&e.isTrusted){TAP={x:e.clientX,y:e.clientY,t:Date.now(),tg:e.target};return}
   if(e.button!==0)return;if(e.target===ov&&closable()){if(S.modal==='pv'){const k=S.pvBack||{};S.modal=k.m||null;if(k.sel)S.sel=k.sel;S.pvBack=null}else if(S.modal==='prog'&&S.progBack){S.modal=S.progBack.m;S.sel=S.progBack.sel||S.sel;S.progBack=null}else if(!closeToReport()){S.modal=null;S.navBack=[]}render();return}if(e.target.classList?.contains('ov2')){S.modal=S.ctBack||null;S.ct=null;render();return}
   const b=e.target.closest('[data-a]');if(!b||b.disabled)return;
+  if(b.dataset.a==='launch'||b.dataset.a==='pvopen')S.siteFor=b.closest('.sitep')?+S.siteSel:b.closest('.pvwin,.ctp')?S.siteFor:null;
   if(b.classList.contains('off')){popWhy(b);return}
   const a=b.dataset.a;
   if(a==='undo'){undoDo();return}
