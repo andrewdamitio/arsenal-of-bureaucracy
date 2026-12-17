@@ -1559,7 +1559,7 @@ svg.vic.ei{width:1.05em;height:1.05em;vertical-align:-.17em;margin:0 .28em 0 0;d
  #ov table.dkt tr>:first-child{display:none}#ov table.dkt th{white-space:normal}
  /* charts keep their size and scroll sideways rather than shrink */
  *:has(>svg.ceilsvg),*:has(>svg.pjsvg),*:has(>svg.lc),*:has(>svg.mpch),*:has(>svg.sk),*:has(>svg.rtl),*:has(>svg.gantt),*:has(>svg.sweb){overflow-x:auto}
- svg.gantt{min-width:820px}svg.sweb{min-width:720px}#ov svg.mpch{min-width:520px}
+ svg.sweb{min-width:720px}#ov svg.mpch{min-width:520px}
  svg.ceilsvg{min-width:720px}svg.lc{min-width:420px}svg.sk{min-width:900px}svg.rtl{min-width:640px}
  /* the title screen */
  #title.ti3 .t3-brand h1{font-size:30px!important;letter-spacing:.06em}#title.ti3 .t3-brand h1 small{font-size:16px!important}
@@ -4205,7 +4205,7 @@ function ceilSec(k){if(S.fac!=='US')return '';if(!S.lab)return '<div class="dsec
     <p class="mini" style="margin:0 0 6px">${isL?'The line makes no more than the lowest of its ceilings: factory capacity, the workers to run it, the materials its inputs allow, and the orders Congress has funded.':'US output is held to the lowest of three ceilings: factory capacity, the workers to run it, and the materials its inputs allow. Imports come on top. The gold line is the demand from your weapon lines: what they would draw at their own capacity and funded orders. Making more than that adds nothing until the lines themselves grow; it is not the requirement, which is usually far higher.'} Solid lines are what happened; dashed lines are what to expect if every program lands when now expected. Numbered markers are your programs for this item; a red line back to a circle shows where one was first planned. Hover the chart for any month.${lf<.98?` <b class="redt">Workers now staff ${pct(lf)} of capacity; hiring closes the gap at about ${pct(labRate(k))} a year.</b>`:''}</p>
     <svg class="ceilsvg cch" data-c="${(()=>{const id='cc'+(++CCn),rows=[...H0.filter(r=>r[0]<=S.w),...P0.filter(r=>r[0]>S.w)].map(r=>({w:r[0],v:Object.fromEntries(CEIL_K.map(x=>[x,val(r,x)]))}));
       CC[id]={W,H,Lm,Rm,T,B:B,x0,x1,top,rows,outK:'O',outN:isL?'Output':'US output',ceil:isL?['F','L','M','D']:['F','L','M'],mix:im?.mix,ke:im?.ke,progs:mine.map((m,i)=>({i:i+1,n:projName(m.p),w:m.w})),
-        keys:[...CEIL_S.filter(([x])=>isL||x!=='D').map(([x,n,col])=>[x,n,col]),['O',isL?'Output':'US output',CHC.us],...(isL?[]:[['T','Total supply, with imports','#5a4e38',1]]),['N',isL?'US requirement':'Demand from your lines',CHC.req,1]]};return id})()}" viewBox="0 0 ${W} ${H}">${g}<g class="hov"></g></svg><div class="clg">${lg}</div>${isL?lineStory(c,H0,P0,val):ceilStory(k,im,H0,P0,val)}
+        keys:[...CEIL_S.filter(([x])=>isL||x!=='D').map(([x,n,col])=>[x,n,col]),['O',isL?'Output':'US output',CHC.us],...(isL?[]:[['T','Total supply, with imports','#5a4e38',1]]),['N',isL?'US requirement':'Demand from your lines',CHC.req,1]]};return id})()}" viewBox="0 0 ${W} ${H}">${g}<g class="hov"></g></svg><div class="clg">${lg}</div>
     ${rows?`<div class="crows">${rows}</div>`:`<p class="mini">No programs under way for this item.${fin.length?` ${fin.length} finished since January 2027 (✓ on the chart).`:''}</p>`}</div>`}
 
 // how fast a staffing gap closes, a share of the gap a year
@@ -6709,7 +6709,7 @@ function progGantt(p,live){
   // projected remainder: current stage + later stages at plan, obstacle waits included
   const proj=[];if(live){let w=S.w+(p.obs[0]?.wait||0),r=Math.max(0,p.dur[p.stage]-p.prog);proj.push([p.stage,w,w+r]);w+=r;for(let i=p.stage+1;i<STAGES.length;i++)if(p.dur[i]){proj.push([i,w,w+p.dur[i]]);w+=p.dur[i]}}
   const plan=[];{let w=p.started??t0;for(let i=0;i<STAGES.length;i++)if(p.dur[i]){plan.push([i,w,w+p.dur[i]]);w+=p.dur[i]}}
-  const t1=Math.max(S.w+26,...proj.map(x=>x[2]),...plan.map(x=>x[2]),end||0)+8,W=900,G=72,X=w=>G+(w-t0)/(t1-t0)*(W-G-10),lbl=(x,y,t,c,fs=10)=>x>W-130?`<text x="${x-4}" y="${y}" font-size="${fs}" fill="${c}" text-anchor="end">${t}</text>`:`<text x="${x+4}" y="${y}" font-size="${fs}" fill="${c}">${t}</text>`;
+  const t1=Math.max(S.w+26,...proj.map(x=>x[2]),...plan.map(x=>x[2]),end||0)+8,ph=matchMedia('(max-width:760px)').matches,W=ph?380:900,G=ph?62:72,X=w=>G+(w-t0)/(t1-t0)*(W-G-10),lbl=(x,y,t,c,fs=10)=>x>W-130?`<text x="${x-4}" y="${y}" font-size="${fs}" fill="${c}" text-anchor="end">${t}</text>`:`<text x="${x+4}" y="${y}" font-size="${fs}" fill="${c}">${t}</text>`;
   const act=stEv.map((e,i)=>[e.st,e.w,stEv[i+1]?.w??(live?S.w:end)]);
   const obs=[];for(const e of h)if(e.ob){const c=h.find(x=>x.clr===e.ob&&x.w>=e.w&&!x._u);if(c)c._u=1;obs.push([e.ob,e.w,c?c.w:(live?S.w:end),c?.how])}for(const e of h)delete e._u;
   const seg=(a,y,hh,f,extra='')=>a.map(([i,w0,w1])=>`<rect x="${X(w0)}" y="${y}" width="${Math.max(1,X(w1)-X(w0))}" height="${hh}" fill="${f(i)}" ${extra}><title>${STAGE_L[STAGES[i]]}: ${fmtDate(w0)} – ${fmtDate(Math.round(w1))}</title></rect>`).join('');
