@@ -8351,7 +8351,7 @@ function exStat(k){const R=S._R||production(false);if(k.startsWith('L:')){const 
 // the programs that expand or upgrade a plant already running, for one item: they are built at an existing plant
 const siteExp=(d,k)=>facOk(d)&&!d.ally&&!d.nt&&(d.t.line?'L:'+d.t.line:d.t.node)===k&&(d.kind==='mod'||d.kind==='cap'&&(d.tags||[]).includes('brownfield')||(d.tags||[]).includes('prime')&&!!d.t.line);
 // a plant’s page: what it makes, who else makes it, your programs here and what they make, and the ways to expand it
-function siteHTML(i){const e=MAP_EX[i];if(!e)return '';const sites=mapSites(),mine=[...S.projects,...S.done].filter(p=>sites.get(p.uid)?.n===e[0]);
+function siteHTML(i){if(String(i)[0]==='u')return mySiteHTML(+String(i).slice(1));i=+i;const e=MAP_EX[i];if(!e)return '';const sites=mapSites(),mine=[...S.projects,...S.done].filter(p=>sites.get(p.uid)?.n===e[0]);
   const nmOf=k=>k.startsWith('L:')?LINES[k.slice(2)].n:ND[k].n;
   const rows=e[4].map(k=>{const oth=MAP_EX.map((x,j)=>[x,j]).filter(([x,j])=>j!=i&&x[4].includes(k));
     const who=oth.length?`This plant and ${oth.length} other${oth.length>1?'s':''}: ${oth.slice(0,4).map(([x,j])=>`<span class="linkn" data-a="site" data-s="${j}">${x[0]}</span>`).join(', ')}${oth.length>4?` and ${oth.length-4} more`:''}`:'<b>Only this plant</b>: the US figure is its own';
@@ -8368,6 +8368,22 @@ function siteHTML(i){const e=MAP_EX[i];if(!e)return '';const sites=mapSites(),mi
     <div class="pdg">Your Programs Here</div>${pr?`<table class="ctable"><tr><th>Program</th><th>Status</th></tr>${pr}</table>`:'<p class="mini">None yet.</p>'}
     ${exH?`<div class="pdg">Expand This Plant</div>${exH}`:''}</div>
     <div class="ft trft"><button class="pbtn primary" data-a="close">Close</button></div></div>`}
+// the page of a plant you built at a site of its own: the same layout as a plant running in 2027, with its own output, which the game does model
+function mySiteHTML(uid){const r=progRec(uid);if(!r)return '';const {p,live}=r,d=PD[p.def],sites=mapSites(),st=sites.get(uid);if(!d||!st)return '';
+  const k=d.t.line?'L:'+d.t.line:d.t.node,nmK=k.startsWith('L:')?LINES[k.slice(2)].n:ND[k].n,nm=mapNm(p),R0=S._R||production(false);
+  const here=[...S.projects,...S.done].filter(q=>{const t=sites.get(q.uid);return t&&t.pl===st.pl&&Math.abs(t.la-st.la)<1e-6&&Math.abs(t.lo-st.lo)<1e-6});
+  const pl=S.plants.find(x=>x.uid==uid),gone=!!p.cancelled;
+  const own=pl?(()=>{const o=pl.gain*pl.yield*plantMult(pl);if(pl.kind==='line'){const L=LINES[pl.target];return `<b>${fmtN(o*L.k)} ${L.u} a year</b>, at ${pct(pl.yield)} of full rate`}const need=R0.P[pl.target]?.need;return `<b>${need>1e-9?pct(o/need):'—'} of what your lines need</b>, at ${pct(pl.yield)} of full rate`})()
+    :gone?`Lost ${fmtDate(p.w)}: ${p.cancelled}`:live?`Nothing yet: first output about ${fmtDate(S.w+remW(p))}`:d.kind&&d.kind!=='cap'?`Done ${fmtDate(p.w)}: ${leverEffect(d,R0.P)}`:'—';
+  const oth=MAP_EX.map((x,j)=>[x,j]).filter(([x])=>x[4].includes(k));
+  const pr=here.map(q=>{const dn=!q.obs,ob=!dn&&q.obs[0];return `<tr><td><span class="linkn" data-a="prog" data-u="${q.uid}">${mapNm(q)}</span></td><td>${dn?`Done ${fmtDate(q.w)}`:`${FSTEP[q.stage]||'Building'}${ob?`: held up by ${lc(V(OD[ob.id].n))}`:''} · first output about ${fmtDate(S.w+remW(q))}`}</td></tr>`}).join('');
+  return `<div class="paper wide sitep"><div class="hd"><span class="ic">${vic('fac',22)}</span>${nm}</div><div class="bd">
+    <p class="sitepl">${st.real?`${st.n?st.n+', ':''}${st.pl}${st.tr?': '+st.tr:''}`:`Illustrative site: ${st.pl}. ${st.cor}.`} · yours, ${p.inh?'under way when you took office':'started '+fmtDate(p.started)}</p>
+    <div class="pdg">What It Makes</div><table class="ctable"><tr><th>Item</th><th>This plant</th><th>Made in the US now</th><th>Who else makes it</th></tr>
+     <tr><td><span class="linkn" data-a="node" data-n="${k}">${nmK}</span></td><td>${own}</td><td>${exStat(k)}</td><td>${oth.length?oth.slice(0,4).map(([x,j])=>`<span class="linkn" data-a="site" data-s="${j}">${x[0]}</span>`).join(', ')+(oth.length>4?` and ${oth.length-4} more`:''):'No other US plant'}</td></tr></table>
+    ${st.real?'':'<p class="mini">New plants are placed by type along real industrial corridors and transport routes; the game does not pick the actual site.</p>'}
+    <div class="pdg">Your Programs Here</div><table class="ctable"><tr><th>Program</th><th>Status</th></tr>${pr}</table>${(t=>t?`<p class="pgcb">↺ ${t}</p>`:'')(cbTxt(p,!live&&!gone))}</div>
+    <div class="ft trft"><button class="pbtn" data-a="prog" data-u="${uid}">Open the program →</button><button class="pbtn primary" data-a="close">Close</button></div></div>`}
 // every pin on the US map: the plants running in 2027, and your programs where they are built
 // pins that land on the same spot are fanned out around it
 // phones draw pins larger to tap them, so pins on one site fan out wider there
@@ -8388,7 +8404,8 @@ function mapPins(o={}){const sites=mapSites(),pins=[],R=S._R||production(false),
     if(o.mini){const h=p.h||[],mv=h.filter(e=>e.st>0&&inW(e.w)).at(-1),what=done?(inW(p.w)?'Finished':null):p.started>=o.w0&&p.started<=o.w1?(cong?'Requested from Congress':'Started'):h.some(e=>e.ob&&inW(e.w))?'Held up'+(ob?`: ${lc(V(OD[ob.id].n))}`:', now moving again'):mv?`Moved to ${STEP_N[STAGES[mv.st]].toLowerCase()}`:null;
       if(what)chg.push({cls,nm,what,pl:st.real?st.pl:st.pl+' (illustrative)'});
       pins.push(`<circle class="mpp ${cls}${what?' mpchg':''}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${what?7:4.6}" data-tip="${tipQ(`<b>${nm}</b><br>${where}<br>${what?what+' in these two months. ':''}${stat}.${cbPin(p,done)}`)}"/>`);return}
-    pins.push(`<circle class="mpp ${cls}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="5.6" data-a="prog" data-u="${p.uid}" data-tip="${tipQ(`<b>${nm}</b><br>${where}<br>${stat}.${cbPin(p,done)}${!st.real?'<br><span class="dim">New plants are placed by type along real industrial corridors and transport routes; the game does not pick the actual site.</span>':''}`)}"/>`)};
+    const exI=st.n?MAP_EX.findIndex(e=>e[0]===st.n):-1;
+    pins.push(`<circle class="mpp ${cls}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="5.6" data-a="site" data-s="${exI>=0?exI:'u'+p.uid}" data-u="${p.uid}" data-tip="${tipQ(`<b>${nm}</b><br>${where}<br>${stat}.${cbPin(p,done)}${!st.real?'<br><span class="dim">New plants are placed by type along real industrial corridors and transport routes; the game does not pick the actual site.</span>':''}`)}"/>`)};
   for(const p of S.done)if(PD[p.def]&&!PD[p.def].ally)prog(p,true);
   for(const p of S.projects){if(PD[p.def]?.ally){nA++;continue}prog(p,false)}
   if(o.mini)for(const p of S.gone){if(!inW(p.w)||PD[p.def]?.ally)continue;const st=sites.get(p.uid);if(!st)continue;const [x,y]=place(st.la,st.lo);chg.push({cls:'mplost',nm:mapNm(p),what:`Lost: ${p.cancelled||'canceled'}`,pl:st.real?st.pl:st.pl+' (illustrative)'});pins.push(`<circle class="mpp mplost mpchg" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="7" data-tip="${tipQ(`<b>${p.nm}</b><br>Lost ${fmtDate(p.w)}: ${p.cancelled||'canceled'}.`)}"/>`)}
@@ -10623,7 +10640,7 @@ function renderModal(){
       const opts=q.read?[{l:'Close'}]:V(e.o)||[{l:'OK'}],b=V(e.body);
       const nq=S.queue.filter(x=>x.ev&&!x.read).length;
       html=`<div class="paper evp"><div class="hd"><span class="ic">${e.ic||'📰'}</span>${V(e.t)}${nq>1?`<span class="evq">${fmtDate(S.w)} · 1 of ${nq}</span>`:''}</div><div class="bd">${b.startsWith('<')?b:`<p>${b}</p>`}${e.pre?`<p class="evpre"><b>Real precedent</b> ${V(e.pre)}</p>`:''}${!q.read&&opts.some(o=>/know-how/i.test(String(V(o.l))))?`<p class="evkh"><b>Know-how</b> is how practiced US industry is at making an item, from 0 to 100: its skilled workers, tooling and process knowledge. The higher it is, the more a new plant for that item makes on its first day, the faster it reaches full rate, and the less often its operating permits are contested at renewal. Each item’s page shows it next to the item’s name; <span class="linkn" data-a="view" data-v="stats">how the numbers work →</span></p>`:''}${q.read||opts.length<2?'':pjChart(evProject(q))}</div><div class="ft">${(()=>{const un=o=>(o.pc>0&&o.pc>S.pc)||(o.$>0&&o.$>S.budget)||(o.req&&!passed(o.req));const dk=opts.findIndex(o=>o.dflt),cheap=opts.map((o,k)=>[o,k]).sort((x,y)=>((x[0].pc||0)+(x[0].$||0)*40)-((y[0].pc||0)+(y[0].$||0)*40))[0][1];q._force=opts.length&&opts.every(un)?(dk>=0?dk:cheap):-1;return q._force>=0?`<p class="evnote">You cannot afford any of these. ‹${optSplit(V(opts[q._force].l))[0]}› is taken with the Political Capital and money you have.</p>`:''})()}${q.read?`<button class="pbtn primary evcont" data-a="evopt" data-k="0">Close</button>`:opts.map((o,k)=>{const [t0,d]=optSplit(V(o.l)),t=t0.charAt(0).toUpperCase()+t0.slice(1);return `<button class="pbtn evo" data-a="evopt" data-k="${k}" ${k!==q._force&&((o.pc>0&&o.pc>S.pc)||(o.$>0&&o.$>S.budget))?'disabled':''}><b>${opts.length>1&&!q.read?`<i class="evk" style="background:${PJ_COL[k%PJ_COL.length]}">${String.fromCharCode(65+k)}</i>`:''}${t}</b>${d?`<span>${d}</span>`:''}</button>`}).join('')}${q.read?'':`<p class="evnote">The clock is stopped until you decide.</p>`}</div></div>`}
-  } else if(S.modal==='site'&&S.siteSel!=null){html=siteHTML(+S.siteSel);
+  } else if(S.modal==='site'&&S.siteSel!=null){html=siteHTML(S.siteSel);
   } else if(S.modal==='tball'){html=tbAllHTML();
   } else if(S.modal==='pv'&&S.pvId){
     html=pvHTML(S.pvId);
@@ -10797,7 +10814,7 @@ document.addEventListener('pointerdown',e=>{
   if(e.pointerType==='touch'&&!e._tap&&e.isTrusted){TAP={x:e.clientX,y:e.clientY,t:Date.now(),tg:e.target};return}
   if(e.button!==0)return;if(e.target===ov&&closable()){if(S.modal==='pv'){const k=S.pvBack||{};S.modal=k.m||null;if(k.sel)S.sel=k.sel;S.pvBack=null}else if(S.modal==='prog'&&S.progBack){S.modal=S.progBack.m;S.sel=S.progBack.sel||S.sel;S.progBack=null}else if(!closeToReport()){S.modal=null;S.navBack=[]}render();return}if(e.target.classList?.contains('ov2')){S.modal=S.ctBack||null;S.ct=null;render();return}
   const b=e.target.closest('[data-a]');if(!b||b.disabled)return;
-  if(b.dataset.a==='launch'||b.dataset.a==='pvopen')S.siteFor=b.closest('.sitep')?+S.siteSel:b.closest('.pvwin,.ctp')?S.siteFor:null;
+  if(b.dataset.a==='launch'||b.dataset.a==='pvopen')S.siteFor=b.closest('.sitep')&&String(S.siteSel)[0]!=='u'?+S.siteSel:b.closest('.pvwin,.ctp')?S.siteFor:null;
   if(b.classList.contains('off')){popWhy(b);return}
   const a=b.dataset.a;
   if(a==='undo'){undoDo();return}
