@@ -2049,7 +2049,7 @@ html body #supply .csec,html body #right .csec{padding-top:12px!important;paddin
 #supply .hb-pc{font:600 13px var(--f-body);color:#d8cfb2;min-width:36px;text-align:right}#supply .hb-c{font:12px var(--f-body);color:#9c916f}
 #supply .hb3{margin-top:4px;font:12.5px/1.4 var(--f-body);color:#9c916f}#supply .hb3 .linkn{color:#d8cfb2}#supply .hb-m{display:inline-block;width:6px;height:6px;border-radius:50%;background:#c9952a;margin:0 1px 2px 4px;vertical-align:middle}
 #supply .hb-sub{padding:10px 12px 4px;font:600 12.5px var(--f-body);color:#c9b98f}
-#supply .hbq{box-shadow:inset 3px 0 0 #c9952a55;padding:6px 12px}#supply .hbq .hb2{margin-top:0}#supply .hbq .hb2 b{flex:0 1 150px;min-width:0;font:600 13px var(--f-body);color:#d8cfb2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#supply .hbq{box-shadow:inset 3px 0 0 #c9952a55;padding:6px 12px}#supply .hbq .hb2{margin-top:0}#supply .hbq .hb3{margin-top:2px;font-size:12px}#supply .hbq .hb2 b{flex:0 1 150px;min-width:0;font:600 13px var(--f-body);color:#d8cfb2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #supply .hb-ft{display:flex;flex-direction:column;gap:6px;padding:10px 12px 14px;font:600 12.5px var(--f-body)}
 #supply .legend.lgoff{display:none}
 #supply>.csec:first-of-type{margin-top:4px}#supply .cnext{border-bottom:1px solid #2e2c22;margin-bottom:6px}
@@ -10044,9 +10044,13 @@ function renderGame(){
     sup+=G.length?G.slice(0,5).map(g=>`<div class="hb trc" data-n="${g.id}"><div class="hb1"><b class="linkn" data-a="bngo" data-n="${g.id}">${ND[g.id].n}</b><span class="hb-pt" data-tip="${tipQ(g.pt>=.05?`<b>What it costs you</b><br>Fed in full, the lines it holds back would raise your share of the requirement by up to <b>${fmt(g.pt,1)} points</b>.`:'<b>Surplus</b><br>These lines already make enough.')}">${g.pt>=.05?'−'+fmt(g.pt,1)+' pt':'surplus'}</span></div>
       <div class="hb2"><span class="hb-t">T${ND[g.id].t}</span>${covBar(g.id)}<span class="hb-c">of need</span></div>
       <div class="hb3">Holds back ${g.ls.map(l=>`<span class="linkn trc" data-a="node" data-n="L:${l.c}" data-tip="${tipQ(idleTip(l.c,'st',l.st))}">${LINES[l.c].n}${mL.has(l.c)?'<i class="hb-m" data-tip="One of your mandate’s lines"></i>':''}</span>`).join(', ')}</div></div>`).join(''):`<div class="empty" style="padding:10px 12px">No line is short of parts: every line you have built is running.</div>`;
-    // close to short: inputs that are not yet limiting a line
+    // also short: items short of what your lines need that are not the first limit on any line, each with the reason it costs no output on its own
+    const whyNot=(id,dp=0)=>{for(const c of CONSUMERS[id]){if(!c.startsWith('L:'))continue;const l=c.slice(2),o=R.out[l],x=(o?.lims||[]).find(y=>y.id===id);if(!x||x.f>=.995||!o.bott||o.bott===id)continue;const b=(o.lims||[]).find(y=>y.id===o.bott);
+        return b&&x.f<=b.f*1.01+1e-9?`Binds ${lc(LINES[l].n)} alongside ${lc(ND[o.bott].n)}`:`Next limit on ${lc(LINES[l].n)}, after ${lc(ND[o.bott].n)}`}
+      for(const c of CONSUMERS[id]){if(c.startsWith('L:'))continue;const q=P[c];if(q&&q.cover>=.999&&q.ext>1e-6)return `Imported ${lc(ND[c].n)} fill the gap`;if(q&&q.starvedBy&&q.starvedBy!==id)return `${capF(lc(ND[c].n))} short of ${lc(ND[q.starvedBy].n)} first`;if(q&&q.starvedBy===id&&dp<4){const w=whyNot(c,dp+1);if(w)return w}}
+      return dp?'':'Not holding back any line now'};
     const gid=new Set(G.map(g=>g.id)),close=ORDER.filter(id=>!gid.has(id)&&['short','cut','tight'].includes(nodeStatus(P[id]))).sort((a,b)=>P[a].cover-P[b].cover).slice(0,4);
-    if(close.length)sup+=`<div class="hb-sub">Close to short</div>`+close.map(id=>`<div class="hb hbq trc" data-n="${id}"><div class="hb2"><b class="linkn" data-a="node" data-n="${id}">${ND[id].n}</b>${covBar(id)}</div></div>`).join('');
+    if(close.length)sup+=`<div class="hb-sub" data-tip="Short of what your lines need, but not the first limit on any line: fixing one of these alone adds no weapons yet.">Also short</div>`+close.map(id=>`<div class="hb hbq trc" data-n="${id}"><div class="hb2"><b class="linkn" data-a="node" data-n="${id}">${ND[id].n}</b>${covBar(id)}</div><div class="hb3">${whyNot(id)}</div></div>`).join('');
     sup+=`<div class="hb-ft"><span class="linkn" data-a="view" data-v="bn">All bottlenecks and fixes →</span>${G.length?'<span class="linkn" data-a="prjump">⇅ Which lines get scarce parts first →</span>':''}</div>`;
   } else if(S.tab==5){
     sup+=`<div class="sect"><span>End-item lines · priority order</span><span>per year</span></div>`;
