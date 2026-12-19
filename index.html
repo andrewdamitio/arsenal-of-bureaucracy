@@ -1786,7 +1786,7 @@ svg.usmap .mpdec,#view .mplr .mpdec{animation:mpPulse 1.4s ease-in-out infinite}
 @media(max-width:760px){.trmap .tmg{grid-template-columns:1fr}}
 #needs .hmap{margin:0 0 4px;border:1px solid #8a7850;border-radius:4px;background:#efe6cf;box-shadow:inset 0 0 0 3px #efe6cf,inset 0 0 0 4px #c9b88a;padding:6px 8px 4px}#needs .hmap svg.usmap{max-height:min(420px,52vh)}
 #needs .hmleg{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;padding:4px 4px 2px;border-top:1px solid #d8c9a0;font:12px var(--f-body);color:#3a3020}#needs .hmleg span{display:inline-flex;align-items:center;gap:5px}#needs .hmleg svg{overflow:visible}#needs .hmleg circle{stroke:#efe6cf;stroke-width:1.3}#needs .hmleg .linkn{margin-left:auto;color:#6a4a10;font-weight:600}
-@media(max-width:760px){svg.usmap circle{r:9px;stroke-width:2}svg.usmap circle.mpbig,svg.usmap circle.mpp{r:11px}}
+@media(max-width:760px){svg.usmap circle{r:11.7px;stroke-width:2}svg.usmap circle.mpbig,svg.usmap circle.mpp{r:14.3px}}
 #moment{position:fixed;inset:0;z-index:400;display:flex;align-items:center;justify-content:center;padding:24px;background:radial-gradient(ellipse at 50% 38%,#3a331fee 0%,#15160fF5 62%),#15160f;color:#f3e6c4;cursor:pointer}
 #moment.mo-show{animation:moIn .6s ease}#moment.mo-static,#moment.mo-static *{animation:none!important}@media (prefers-reduced-motion:reduce){#moment,#moment *{animation:none!important}}#moment.mo-show .mo-in>*{animation:moUp .7s ease both}#moment .mo-in>:nth-child(2){animation-delay:.1s}#moment .mo-in>:nth-child(3){animation-delay:.2s}#moment .mo-in>:nth-child(4){animation-delay:.45s}#moment .mo-in>:nth-child(5){animation-delay:.6s}#moment .mo-in>:nth-child(6){animation-delay:.8s}
 @keyframes moIn{from{opacity:0}}@keyframes moUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
@@ -6434,15 +6434,15 @@ function endHTML(L,tot){const out=S.lastOut||production(false).out,idx=raceIdx(o
 // the after-action report: eight years on the map, played back. Each of your plants appears when it started, turns green when it produced, and greys when it was lost
 const MY=w=>`${MON[dateOf(w).getMonth()]} ${dateOf(w).getFullYear()}`;
 function pbHTML(){if(S.fac!=='US')return '';const sites=mapSites(),place=mapPlacer(),pins=[],w1=S.w;
-  for(const e of MAP_EX){const [x,y]=place(e[2],e[3]),big=e[4].some(k=>k.startsWith('L:'));pins.push(`<circle class="mpx mpdim" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${big?3.4:2.6}" data-tip="${tipQ(`<b>${e[0]}</b><br>${e[1]} · running when you took office`)}"/>`)}
+  for(const e of MAP_EX){const [x,y]=place(e[2],e[3]),big=e[4].some(k=>k.startsWith('L:'));pins.push(`<circle class="mpx mpdim" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${big?4.42:3.38}" data-tip="${tipQ(`<b>${e[0]}</b><br>${e[1]} · running when you took office`)}"/>`)}
   const prog=(p,f,l)=>{const st=sites.get(p.uid);if(!st)return;const [x,y]=place(st.la,st.lo),s0=Math.max(PLAY0,p.started??PLAY0),nm=mapNm(p);
     const when=l!=null?`lost ${MY(l)}: ${p.cancelled||'canceled'}`:f!=null?`producing from ${MY(f)}`:'still under way at the end';
-    pins.push(`<circle class="mpp pbp mpbld" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="5.6" data-s="${s0}"${f!=null?` data-f="${f}"`:''}${l!=null?` data-l="${l}"`:''} data-tip="${tipQ(`<b>${nm}</b><br>${st.real?st.pl:'Illustrative site: '+st.pl}<br>${p.started>PLAY0?'Started '+MY(p.started):'Under way when you took office'}, ${when}.${cbPin(p,f!=null)}`)}"/>`)};
+    pins.push(`<circle class="mpp pbp mpbld" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="7.28" data-s="${s0}"${f!=null?` data-f="${f}"`:''}${l!=null?` data-l="${l}"`:''} data-tip="${tipQ(`<b>${nm}</b><br>${st.real?st.pl:'Illustrative site: '+st.pl}<br>${p.started>PLAY0?'Started '+MY(p.started):'Under way when you took office'}, ${when}.${cbPin(p,f!=null)}`)}"/>`)};
   for(const p of S.done)if(!PD[p.def]?.ally)prog(p,p.w,null);
   for(const p of S.projects)if(!PD[p.def]?.ally)prog(p,null,null);
   for(const p of S.gone)if(!PD[p.def]?.ally)prog(p,null,p.w);
   const ser=S.hist.filter(h=>h.prod&&h.w>=PLAY0&&h.w<=w1&&h.w%4===0).map(h=>[h.w,Math.round(raceIdx(null,h.w,c=>h.prod[c])*1000)/10]);
-  const sw=(c,t)=>`<span><svg width="12" height="12" viewBox="0 0 16 16"><circle class="mpp ${c}" cx="8" cy="8" r="5.6"/></svg>${t}</span>`;
+  const sw=(c,t)=>`<span><svg width="16" height="16" viewBox="0 0 16 16"><circle class="mpp ${c}" cx="8" cy="8" r="5.6"/></svg>${t}</span>`;
   return `<div class="trcol pbcard"><div class="trh"><b>${dateOf(w1).getFullYear()-dateOf(PLAY0).getFullYear()>=8?'Eight Years, Plant by Plant':'Your Years, Plant by Plant'}</b><span>January 2027 to ${dateOf(w1).toLocaleString('en-US',{month:'long'})} ${dateOf(w1).getFullYear()}</span></div>
     <div class="pbbar"><button class="pbtn sm primary" data-a="pbplay">▶ Play from 2027</button><input type="range" id="pbr" min="${PLAY0}" max="${w1}" step="1" value="${w1}" aria-label="Date"><b class="pbd">${MY(w1)}</b></div>
     <div class="pbn"></div>
@@ -8464,8 +8464,8 @@ function mapPins(o={}){const sites=mapSites(),pins=[],R=S._R||production(false),
   const whatOf=k=>k.startsWith('L:')?LINES[k.slice(2)]?.n:ND[k]?.n;
   const exNow=k=>{if(k.startsWith('L:')){const o=R.out[k.slice(2)];return o?`${LINES[k.slice(2)].n}: ${fmtN(o.yr)} a year now`:''}const q=P[k];return q&&q.need>1e-6?`${ND[k].n}: US plants cover ${pct(Math.min(q.cover,9.99))} of need`:''};
   for(const e of MAP_EX){const [x,y]=place(e[2],e[3]),big=e[4].some(k=>k.startsWith('L:'));
-    if(o.mini){pins.push(`<circle class="mpx mpdim" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${big?3.4:2.6}" data-tip="${tipQ(`<b>${e[0]}</b><br>${e[1]} · running when you took office`)}"/>`);continue}
-    pins.push(`<circle class="mpx${big?' mpbig':''}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${big?5.2:4}" data-a="site" data-s="${MAP_EX.indexOf(e)}" data-tip="${tipQ(`<b>${e[0]}</b><br>${e[1]} · running when you took office<br>${e[5]}.${e[4].map(exNow).filter(Boolean).map(t=>'<br>'+t).join('')}<br><span class="dim">Click for the plant’s page.</span>`)}"/>`)}
+    if(o.mini){pins.push(`<circle class="mpx mpdim" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${big?4.42:3.38}" data-tip="${tipQ(`<b>${e[0]}</b><br>${e[1]} · running when you took office`)}"/>`);continue}
+    pins.push(`<circle class="mpx${big?' mpbig':''}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${big?6.76:5.2}" data-a="site" data-s="${MAP_EX.indexOf(e)}" data-tip="${tipQ(`<b>${e[0]}</b><br>${e[1]} · running when you took office<br>${e[5]}.${e[4].map(exNow).filter(Boolean).map(t=>'<br>'+t).join('')}<br><span class="dim">Click for the plant’s page.</span>`)}"/>`)}
   let nB=0,nH=0,nP=0,nA=0;
   const prog=(p,done)=>{const st=sites.get(p.uid);if(!st)return;const d=PD[p.def],nm=mapNm(p),[x,y]=place(st.la,st.lo);
     const ob=!done&&p.obs?.[0],dec=ob&&!ob.wait,cong=!done&&(p.pkg||p.apw),cls=done?'mpok':ob?'mphold'+(dec?' mpdec':''):cong?'mpcong':'mpbld';
@@ -8474,28 +8474,28 @@ function mapPins(o={}){const sites=mapSites(),pins=[],R=S._R||production(false),
     const where=st.real?`${st.n?st.n+', ':''}${st.pl}${st.up?' (expanding the existing plant)':''}${st.tr?`: ${st.tr}`:''}`:`Illustrative site: ${st.pl}. ${st.cor}.`;
     if(o.mini){const h=p.h||[],mv=h.filter(e=>e.st>0&&inW(e.w)).at(-1),what=done?(inW(p.w)?'Finished':null):p.started>=o.w0&&p.started<=o.w1?(cong?'Requested from Congress':'Started'):h.some(e=>e.ob&&inW(e.w))?'Held up'+(ob?`: ${lc(V(OD[ob.id].n))}`:', now moving again'):mv?`Moved to ${STEP_N[STAGES[mv.st]].toLowerCase()}`:null;
       if(what)chg.push({cls,nm,what,pl:st.real?st.pl:st.pl+' (illustrative)'});
-      pins.push(`<circle class="mpp ${cls}${what?' mpchg':''}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${what?7:4.6}" data-tip="${tipQ(`<b>${nm}</b><br>${where}<br>${what?what+' in these two months. ':''}${stat}.${cbPin(p,done)}`)}"/>`);return}
+      pins.push(`<circle class="mpp ${cls}${what?' mpchg':''}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${what?9.1:5.98}" data-tip="${tipQ(`<b>${nm}</b><br>${where}<br>${what?what+' in these two months. ':''}${stat}.${cbPin(p,done)}`)}"/>`);return}
     const exI=st.n?MAP_EX.findIndex(e=>e[0]===st.n):-1;
-    pins.push(`<circle class="mpp ${cls}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="5.6" data-a="site" data-s="${exI>=0?exI:'u'+p.uid}" data-u="${p.uid}" data-tip="${tipQ(`<b>${nm}</b><br>${where}<br>${stat}.${cbPin(p,done)}${!st.real?'<br><span class="dim">New plants are placed by type along real industrial corridors and transport routes; the game does not pick the actual site.</span>':''}`)}"/>`)};
+    pins.push(`<circle class="mpp ${cls}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="7.28" data-a="site" data-s="${exI>=0?exI:'u'+p.uid}" data-u="${p.uid}" data-tip="${tipQ(`<b>${nm}</b><br>${where}<br>${stat}.${cbPin(p,done)}${!st.real?'<br><span class="dim">New plants are placed by type along real industrial corridors and transport routes; the game does not pick the actual site.</span>':''}`)}"/>`)};
   for(const p of S.done)if(PD[p.def]&&!PD[p.def].ally)prog(p,true);
   for(const p of S.projects){if(PD[p.def]?.ally){nA++;continue}prog(p,false)}
-  if(o.mini)for(const p of S.gone){if(!inW(p.w)||PD[p.def]?.ally)continue;const st=sites.get(p.uid);if(!st)continue;const [x,y]=place(st.la,st.lo);chg.push({cls:'mplost',nm:mapNm(p),what:`Lost: ${p.cancelled||'canceled'}`,pl:st.real?st.pl:st.pl+' (illustrative)'});pins.push(`<circle class="mpp mplost mpchg" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="7" data-tip="${tipQ(`<b>${p.nm}</b><br>Lost ${fmtDate(p.w)}: ${p.cancelled||'canceled'}.`)}"/>`)}
+  if(o.mini)for(const p of S.gone){if(!inW(p.w)||PD[p.def]?.ally)continue;const st=sites.get(p.uid);if(!st)continue;const [x,y]=place(st.la,st.lo);chg.push({cls:'mplost',nm:mapNm(p),what:`Lost: ${p.cancelled||'canceled'}`,pl:st.real?st.pl:st.pl+' (illustrative)'});pins.push(`<circle class="mpp mplost mpchg" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="9.1" data-tip="${tipQ(`<b>${p.nm}</b><br>Lost ${fmtDate(p.w)}: ${p.cancelled||'canceled'}.`)}"/>`)}
   return {pins,nB,nH,nP,nA,chg}}
 // the two-month report: your plants on a small map, the ones that changed in these two months ringed and listed
 function trnMap(w0,w1){if(S.fac!=='US')return '';const {pins,chg}=mapPins({mini:1,w0,w1});
-  const sw=c=>`<svg width="12" height="12" viewBox="0 0 16 16"><circle class="mpp ${c}" cx="8" cy="8" r="5.6"/></svg>`;
+  const sw=c=>`<svg width="16" height="16" viewBox="0 0 16 16"><circle class="mpp ${c}" cx="8" cy="8" r="7.28"/></svg>`;
   const ls=chg.length?chg.slice(0,9).map(c=>`<div class="tmr">${sw(c.cls)}<span><b>${c.nm}</b> · ${c.what}<em>${c.pl}</em></span></div>`).join('')+(chg.length>9?`<div class="trmore">+ ${chg.length-9} more on the Map tab</div>`:''):'<p class="trnone">None of your programs changed in these two months.</p>';
   return `<div class="trcol trmap"><div class="trh"><b>Your Plants</b><span>ringed: changed in these two months</span></div><div class="tmg"><div class="tmm">${usMapSVG(pins)}</div><div class="tml">${ls}</div></div></div>`}
 const usMapSVG=pins=>`<svg class="usmap" viewBox="0 0 975 610" role="img" aria-label="Map of US defense plants"><path class="mpland" d="${USMAP.o}"/><path class="mpst" d="${USMAP.i}"/>${pins.join('')}</svg>`;
 function mapBody(){const {pins,nB,nH,nP,nA}=mapPins();
-  const sw=(c,r=5.6)=>`<svg width="16" height="16" viewBox="0 0 16 16"><circle class="${c}" cx="8" cy="8" r="${r}"/></svg>`,row=(c,t,r)=>`<div class="mplr">${sw(c,r)}<span>${t}</span></div>`;
+  const sw=(c,r=5.6)=>`<svg width="21" height="21" viewBox="0 0 16 16"><circle class="${c}" cx="8" cy="8" r="${r}"/></svg>`,row=(c,t,r)=>`<div class="mplr">${sw(c,r)}<span>${t}</span></div>`;
   const leg=`<div class="mpleg"><b>Legend</b><div class="mplh">Running when you took office</div>${row('mpx mpbig','Final assembly',5.2)}${row('mpx','Parts, materials and repair',4)}<div class="mplh">Yours</div>${row('mpbld','Under way')}${row('mphold','Held up')}${row('mphold mpdec','Held up: your decision')}${row('mpcong','Waiting on Congress')}${row('mpok','Producing')}<p>New plants sit at illustrative sites for their type, on real industrial corridors. Hover a pin for details.</p><p>Boundaries: US Census Bureau, 2023 [c:census20m].</p></div>`;
   return `<div class="mpw"><div class="mphd"><b>${nB+nH}</b> of your programs under way${nH?`, <b class="redt">${nH}</b> held up`:''} · <b>${nP}</b> finished · <b>${MAP_EX.length}</b> major plants already running; thousands of smaller suppliers are not shown${nA?` · ${nA} deal${nA>1?'s':''} abroad`:''}</div>
     <div class="mpframe">${usMapSVG(pins)}${leg}</div></div>`}
 // the same map on Command, under the masthead: your plants across the country, folded to one line if you wish
 function homeMap(){if(S.histMode||S.fac!=='US')return '';const {pins,nB,nH,nP}=mapPins(),open=!UIP.hmapOff;
   const st=[nB+nH?`<b>${nB+nH}</b> of your programs under way`:'none of your programs under way yet',nH?`<b class="redt">${nH}</b> held up`:'',nP?`<b>${nP}</b> finished`:''].filter(Boolean).join(' · ');
-  const sw=(c,t)=>`<span><svg width="12" height="12" viewBox="0 0 16 16"><circle class="${c}" cx="8" cy="8" r="5.6"/></svg>${t}</span>`;
+  const sw=(c,t)=>`<span><svg width="16" height="16" viewBox="0 0 16 16"><circle class="${c}" cx="8" cy="8" r="5.6"/></svg>${t}</span>`;
   return `<div class="csec hmsec"><span>Your Plants</span><span>${st}</span><button class="rc-all" data-a="hmap">${open?'Fold':'Show the map'}</button></div>${open?(HM.pins=pins.join(''),`<div class="hmap"><div id="hmslot"></div><div class="hmleg">${sw('mpx mpbig','Running in 2027')}${sw('mpbld','Under way')}${sw('mphold','Held up')}${sw('mpcong','Waiting on Congress')}${sw('mpok','Producing')}<span class="linkn" data-a="view" data-v="map">The full map →</span></div></div>`):''}`}
 // the state outlines are drawn once and kept across redraws; only the pins are redrawn
 const HM={el:null,pins:'',drawn:null};
