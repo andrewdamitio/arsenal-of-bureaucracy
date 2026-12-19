@@ -7620,10 +7620,13 @@ function opGroups(rows){const g=[];
   return g}
 const opKeep=(r,f)=>f==='trouble'?r.sev>=2:f==='ramp'?r.mine&&!r.full:f==='mine'?!!r.mine:true;
 const opPermits=r=>{const o=(r.ops||[]).slice().sort((a,b)=>a.next-b.next)[0];return o?`${r.ops.length} · next renewal ${fmtDate(o.next)}`:'—'};
-const opName=r=>r.mine?`<span class="linkn" data-a="prog" data-u="${r.uid}">${r.n}</span>${r.k?`<div class="sub">makes <span class="linkn" data-a="node" data-n="${r.k}">${opItemN(r.k)}</span></div>`:''}`:`<span class="linkn" data-a="node" data-n="${r.k}">${r.n}</span>`;
+// the plants on the map that make an item, each opening its plant page as its pin does; the description moves to the hover
+const opWho=r=>{if(r.mine)return r.who;const t=whoShort(r.who),xs=S.fac==='US'?MAP_EX.map((x,j)=>[x,j]).filter(([x])=>x[4].includes(r.k)):[];if(!xs.length)return t;
+  return `<span${t?` data-tip="${tipQ(t)}"`:''}>${xs.slice(0,3).map(([x,j])=>`<span class="linkn" data-a="site" data-s="${j}">${x[0]}</span>`).join(', ')}${xs.length>3?` and ${xs.length-3} more`:xs.length===1?' · the only US plant':''}</span>`};
+const opName=r=>r.mine?`<span class="linkn" data-a="site" data-s="u${r.uid}">${r.n}</span>${r.k?`<div class="sub">makes <span class="linkn" data-a="node" data-n="${r.k}">${opItemN(r.k)}</span></div>`:''}`:`<span class="linkn" data-a="node" data-n="${r.k}">${r.n}</span>`;
 // the side panel: what needs a decision, then the list
 function opHTML(P,R){const rows=opRows(P,R),bad=rows.filter(r=>r.sev>=2).length,all=!!S.baseAll,f=all?'all':'trouble',G=opGroups(rows);
-  const row=r=>`<div class="prow brow trc ${r.mine?'mine':''}" data-tn="${r.k}"${r.uid!=null?` data-pu="${r.uid}"`:''}><span>${opName(r)}<div class="sub">${r.mine?r.who:whoShort(r.who)}</div></span><span class="bst"><b class="${r.cls}">${r.st}</b>${r.out?`<div class="sub">${r.out}</div>`:''}</span></div>`;
+  const row=r=>`<div class="prow brow trc ${r.mine?'mine':''}" data-tn="${r.k}"${r.uid!=null?` data-pu="${r.uid}"`:''}><span>${opName(r)}<div class="sub">${opWho(r)}</div></span><span class="bst"><b class="${r.cls}">${r.st}</b>${r.out?`<div class="sub">${r.out}</div>`:''}</span></div>`;
   const body=G.map(([n,xs])=>{const ys=xs.filter(r=>opKeep(r,f));return ys.length?`<div class="sect bsect"><span>${n}</span><span>${all?ys.length:`${ys.length} of ${xs.length}`}</span></div>${ys.map(row).join('')}`:''}).join('');
   return `<div class="csec"><span>Every plant producing now</span><span>${rows.length} · ${bad?`<b class="redt">${bad} in trouble</b>`:'none in trouble'}</span></div>
     ${body||'<div class="empty" style="padding:8px 10px">No plant is in trouble.</div>'}
@@ -7633,9 +7636,9 @@ function facBody(){const R=S._R||production(false),rows=opRows(R.P,R),f=S.facF||
   const cnt=k=>rows.filter(r=>opKeep(r,k)).length;
   const tiles=[['all','Plants producing'],['trouble','In trouble'],['ramp','Ramping up'],['mine','Built by you']];
   let h=`<div class="pmtiles fctiles fct4">${tiles.map(([k,l])=>`<button class="pmtile ${f===k?'on':''}" data-a="facf" data-v="${f===k&&k!=='all'?'all':k}"><b class="${k==='trouble'&&cnt(k)?'redt':''}">${cnt(k)}</b><span>${l}</span></button>`).join('')}</div>`;
-  const tr=r=>`<tr class="${r.mine?'mine':''}"><td>${opName(r)}</td><td class="mini">${r.mine?r.who:whoShort(r.who)||'—'}</td><td>${r.out||'—'}</td><td class="${r.cls}">${r.st}</td><td class="mini">${opPermits(r)}</td></tr>`;
+  const tr=r=>`<tr class="${r.mine?'mine':''}"><td>${opName(r)}</td><td class="mini">${opWho(r)||'—'}</td><td>${r.out||'—'}</td><td class="${r.cls}">${r.st}</td><td class="mini">${opPermits(r)}</td></tr>`;
   const body=G.map(([n,xs])=>{const ys=xs.filter(r=>opKeep(r,f));return ys.length?`<tr class="bgrp"><td colspan="5">${n} <span>${ys.length}</span></td></tr>${ys.map(tr).join('')}`:''}).join('');
-  h+=body?`<table class="ctable basetab"><tr><th>Plant</th><th>Who runs it</th><th>Output or capacity</th><th>Status</th><th>Operating permits</th></tr>${body}</table>`:'<p class="trnone">None.</p>';
+  h+=body?`<table class="ctable basetab"><tr><th>Plant</th><th>Plants</th><th>Output or capacity</th><th>Status</th><th>Operating permits</th></tr>${body}</table>`:'<p class="trnone">None.</p>';
   const sup=opSupplyDis();if(sup)h+=`<div class="pdg">Supply disruptions</div><table class="ctable">${sup}</table>`;
   return h}
 // disruptions to the supply plants draw on (allied, neutral and Chinese supply); those that hit a plant show as its status
