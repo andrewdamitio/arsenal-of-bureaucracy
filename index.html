@@ -1786,7 +1786,8 @@ svg.usmap .mpdec,#view .mplr .mpdec{animation:mpPulse 1.4s ease-in-out infinite}
 @media(max-width:760px){.trmap .tmg{grid-template-columns:1fr}}
 #needs .hmap{margin:0 0 4px;border:1px solid #8a7850;border-radius:4px;background:#efe6cf;box-shadow:inset 0 0 0 3px #efe6cf,inset 0 0 0 4px #c9b88a;padding:6px 8px 4px}#needs .hmap svg.usmap{max-height:min(420px,52vh)}
 #needs .hmleg{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;padding:4px 4px 2px;border-top:1px solid #d8c9a0;font:12px var(--f-body);color:#3a3020}#needs .hmleg span{display:inline-flex;align-items:center;gap:5px}#needs .hmleg svg{overflow:visible}#needs .hmleg circle{stroke:#efe6cf;stroke-width:1.3}#needs .hmleg .linkn{margin-left:auto;color:#6a4a10;font-weight:600}
-@media(max-width:760px){svg.usmap circle{r:11.7px;stroke-width:2}svg.usmap circle.mpbig,svg.usmap circle.mpp{r:14.3px}}
+@media(max-width:760px){svg.usmap circle{r:calc(11.7px / var(--mz,1));stroke-width:2}svg.usmap circle.mpbig,svg.usmap circle.mpp{r:calc(14.3px / var(--mz,1))}}
+#view .mpzw{position:relative;min-width:0;overflow:hidden}#view .mpzw svg.usmap{touch-action:pan-y}#view .mpzw svg.usmap.mzon{touch-action:none;cursor:grab}#view .mpzw svg.usmap.mzon:active{cursor:grabbing}svg.usmap.mzon :is(path,circle){vector-effect:non-scaling-stroke}#view .mpzb{position:absolute;left:10px;top:10px;display:flex;flex-direction:column;gap:4px}#view .mzb{min-width:34px;height:32px;padding:0 8px;font:700 17px/1 var(--f-body);color:#3a3020;background:#f7f1e1;border:1px solid #8a7850;border-radius:4px;cursor:pointer;box-shadow:0 1px 2px #0002}#view .mzb:hover:not(:disabled){background:#fff8e6;border-color:#c9a227}#view .mzb:disabled{opacity:.4;cursor:default}#view .mzb.mzrs{font:600 12px var(--f-body)}
 #moment{position:fixed;inset:0;z-index:400;display:flex;align-items:center;justify-content:center;padding:24px;background:radial-gradient(ellipse at 50% 38%,#3a331fee 0%,#15160fF5 62%),#15160f;color:#f3e6c4;cursor:pointer}
 #moment.mo-show{animation:moIn .6s ease}#moment.mo-static,#moment.mo-static *{animation:none!important}@media (prefers-reduced-motion:reduce){#moment,#moment *{animation:none!important}}#moment.mo-show .mo-in>*{animation:moUp .7s ease both}#moment .mo-in>:nth-child(2){animation-delay:.1s}#moment .mo-in>:nth-child(3){animation-delay:.2s}#moment .mo-in>:nth-child(4){animation-delay:.45s}#moment .mo-in>:nth-child(5){animation-delay:.6s}#moment .mo-in>:nth-child(6){animation-delay:.8s}
 @keyframes moIn{from{opacity:0}}@keyframes moUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
@@ -8491,7 +8492,27 @@ function mapBody(){const {pins,nB,nH,nP,nA}=mapPins();
   const sw=(c,r=5.6)=>`<svg width="21" height="21" viewBox="0 0 16 16"><circle class="${c}" cx="8" cy="8" r="${r}"/></svg>`,row=(c,t,r)=>`<div class="mplr">${sw(c,r)}<span>${t}</span></div>`;
   const leg=`<div class="mpleg"><b>Legend</b><div class="mplh">Running when you took office</div>${row('mpx mpbig','Final assembly',5.2)}${row('mpx','Parts, materials and repair',4)}<div class="mplh">Yours</div>${row('mpbld','Under way')}${row('mphold','Held up')}${row('mphold mpdec','Held up: your decision')}${row('mpcong','Waiting on Congress')}${row('mpok','Producing')}<p>New plants sit at illustrative sites for their type, on real industrial corridors. Hover a pin for details.</p><p>Boundaries: US Census Bureau, 2023 [c:census20m].</p></div>`;
   return `<div class="mpw"><div class="mphd"><b>${nB+nH}</b> of your programs under way${nH?`, <b class="redt">${nH}</b> held up`:''} · <b>${nP}</b> finished · <b>${MAP_EX.length}</b> major plants already running; thousands of smaller suppliers are not shown${nA?` · ${nA} deal${nA>1?'s':''} abroad`:''}</div>
-    <div class="mpframe">${usMapSVG(pins)}${leg}</div></div>`}
+    <div class="mpframe"><div class="mpzw">${usMapSVG(pins)}<div class="mpzb"><button class="mzb" data-mz="in" data-tip="Zoom in. You can also scroll over the map, or pinch on a phone, and drag to move around.">+</button><button class="mzb" data-mz="out" data-tip="Zoom out">−</button><button class="mzb mzrs" data-mz="rs" data-tip="Back to the whole country">Reset</button></div></div>${leg}</div></div>`}
+// zoom and pan on the Map tab: scroll, the buttons or a pinch zoom in, drag moves; pins keep their size on screen, so plants close together separate
+const MZ={z:1,x:0,y:0,W:975,H:610,ptr:new Map(),drag:null,pinch:null,moved:false};
+const mzSvg=()=>document.querySelector('#view .mpzw svg.usmap');
+function mzApply(){const sv=mzSvg();if(!sv)return;const z=MZ.z=Math.min(6,Math.max(1,MZ.z)),w=MZ.W/z,h=MZ.H/z;MZ.x=Math.min(MZ.W-w,Math.max(0,MZ.x));MZ.y=Math.min(MZ.H-h,Math.max(0,MZ.y));
+  sv.setAttribute('viewBox',`${MZ.x.toFixed(1)} ${MZ.y.toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)}`);sv.style.setProperty('--mz',z);sv.classList.toggle('mzon',z>1.001);
+  for(const c of sv.querySelectorAll('circle')){if(!c.dataset.r0)c.dataset.r0=c.getAttribute('r');c.setAttribute('r',(+c.dataset.r0/z).toFixed(2))}
+  const b=sv.closest('.mpzw');if(b){b.querySelector("[data-mz=in]").disabled=z>=5.99;b.querySelector('[data-mz=out]').disabled=b.querySelector('[data-mz=rs]').disabled=z<=1.001}}
+// zoom to z2 keeping the point under (cx,cy) on screen where it is; no point: the middle of the view
+function mzAt(z2,cx,cy){const sv=mzSvg();if(!sv)return;let px=MZ.x+MZ.W/MZ.z/2,py=MZ.y+MZ.H/MZ.z/2;
+  if(cx!=null){const m=sv.getScreenCTM();if(m){const p=new DOMPoint(cx,cy).matrixTransform(m.inverse());px=p.x;py=p.y}}
+  const fx=(px-MZ.x)/(MZ.W/MZ.z),fy=(py-MZ.y)/(MZ.H/MZ.z);MZ.z=Math.min(6,Math.max(1,z2));MZ.x=px-fx*MZ.W/MZ.z;MZ.y=py-fy*MZ.H/MZ.z;mzApply()}
+document.addEventListener('wheel',e=>{if(!e.target.closest?.('#view .mpzw svg.usmap'))return;if(MZ.z<=1.001&&e.deltaY>0)return;e.preventDefault();mzAt(MZ.z*Math.exp(-Math.max(-120,Math.min(120,e.deltaY))*.0025),e.clientX,e.clientY)},{passive:false});
+document.addEventListener('click',e=>{const b=e.target.closest?.('[data-mz]');if(b){e.stopPropagation();const k=b.dataset.mz;if(k==='rs'){MZ.z=1;MZ.x=MZ.y=0;mzApply()}else mzAt(MZ.z*(k==='in'?1.6:1/1.6));return}
+  if(MZ.moved&&e.target.closest?.('.mpzw')){e.stopPropagation();e.preventDefault()}MZ.moved=false},true);
+document.addEventListener('pointerdown',e=>{if(!e.target.closest?.('#view .mpzw svg.usmap'))return;MZ.moved=false;MZ.ptr.set(e.pointerId,[e.clientX,e.clientY]);
+  if(MZ.ptr.size===2){const [a,b]=[...MZ.ptr.values()];MZ.pinch={d:Math.hypot(a[0]-b[0],a[1]-b[1])||1,z:MZ.z};MZ.drag=null}else if(MZ.ptr.size===1)MZ.drag={cx:e.clientX,cy:e.clientY,x:MZ.x,y:MZ.y}});
+document.addEventListener('pointermove',e=>{if(!MZ.ptr.has(e.pointerId))return;MZ.ptr.set(e.pointerId,[e.clientX,e.clientY]);const sv=mzSvg();if(!sv)return;
+  if(MZ.pinch&&MZ.ptr.size===2){const [a,b]=[...MZ.ptr.values()];MZ.moved=true;mzAt(MZ.pinch.z*Math.hypot(a[0]-b[0],a[1]-b[1])/MZ.pinch.d,(a[0]+b[0])/2,(a[1]+b[1])/2);return}
+  if(MZ.drag&&MZ.z>1.001){const dx=e.clientX-MZ.drag.cx,dy=e.clientY-MZ.drag.cy;if(Math.abs(dx)+Math.abs(dy)>4)MZ.moved=true;if(!MZ.moved)return;const m=sv.getScreenCTM();if(!m)return;MZ.x=MZ.drag.x-dx/m.a;MZ.y=MZ.drag.y-dy/m.d;mzApply()}});
+for(const ev of ['pointerup','pointercancel'])document.addEventListener(ev,e=>{MZ.ptr.delete(e.pointerId);if(MZ.ptr.size<2)MZ.pinch=null;if(!MZ.ptr.size)MZ.drag=null});
 // the same map on Command, under the masthead: your plants across the country, folded to one line if you wish
 function homeMap(){if(S.histMode||S.fac!=='US')return '';const {pins,nB,nH,nP}=mapPins(),open=!UIP.hmapOff;
   const st=[nB+nH?`<b>${nB+nH}</b> of your programs under way`:'none of your programs under way yet',nH?`<b class="redt">${nH}</b> held up`:'',nP?`<b>${nP}</b> finished`:''].filter(Boolean).join(' · ');
@@ -10163,7 +10184,7 @@ function renderGame(){
   mountLog(lg);mountHomeMap();
   ['supply','needs','right'].forEach((id,i)=>{const el=document.getElementById(id);if(el&&sc[i]!=null)el.scrollTop=sc[i]});
   if(S._rtTop){const el=document.getElementById('right');if(el)el.scrollTop=0;S._rtTop=false}
-  if(S.view&&S.view!=='cmd'){mountView(vs)}else{viewKey='';if(BODY_KEEP!=null)document.body.scrollTop=BODY_KEEP}BODY_KEEP=null;
+  if(S.view&&S.view!=='cmd'){mountView(vs);if(S.view==='map')mzApply()}else{viewKey='';if(BODY_KEEP!=null)document.body.scrollTop=BODY_KEEP}BODY_KEEP=null;
   applyFlashes();applyTrace();markOff(app);
   if(S._rcJump&&S.view==='cmd'){const el=document.getElementById('rc-'+S._rcJump);if(el){el.scrollIntoView({block:'center'});el.classList.remove('jumpto');void el.offsetWidth;el.classList.add('jumpto')}S._rcJump=null}
   if(S._jump){const el=document.querySelector('#ag-'+S._jump)||document.getElementById('ag-'+S._jump);if(el)el.scrollIntoView({block:'center'});S._jump=null}
