@@ -3087,16 +3087,22 @@ function stageAt(p,wk){let t=(p.pkg?Math.max(0,pkgWhen()-S.w-p.dur[0]):p.apw?Mat
 const ALL_LAYERS=()=>[...new Set(OBSTACLES.map(o=>o.layer))];
 const expAll=(p,from)=>ALL_LAYERS().reduce((a,l)=>a+expDelay(p,l,from),0);
 const RPV={};
+// the qualification weeks an executive action takes off a program’s own schedule once it is in force (what ruleRescale will do)
+function ruleSave(id,p,lag){const def=PD[p.def],qi=STAGES.indexOf('qual'),bi=STAGES.indexOf('build');if(!def||def.ally||!p.dur[qi])return 0;const from=stageAt(p,lag);
+  if(id==='rConcQual')return qualTag(def)&&!p._ov&&from<=bi?Math.min(Math.round(p.dur[qi]*.5),Math.round((p.dur[bi]||0)*.25),p.dur[qi]-1):0;
+  if(id==='rJETO'&&['energetic','srm'].some(t=>def.tags.includes(t)))return from<=qi?Math.round(p.dur[qi]*.25*(from<qi?1:.5)):0;
+  return 0}
 function rulePV(r,k,full){const key=[S.w,uidN,S.projects.length,r.id,k,!!full,JSON.stringify(S.rules)].join('|'),ck=r.id+k+(full?'f':'');if(RPV[ck]?.key===key)return RPV[ck].v;
   const was=S.rules[r.id],wr=S.rroute?.[r.id],on=()=>{S.rules[r.id]=true;(S.rroute=S.rroute||{})[r.id]=k},off=()=>{S.rules[r.id]=was;if(wr)S.rroute[r.id]=wr;else if(S.rroute)delete S.rroute[r.id]};
   const lag=routeWk(k),rows=[],shift={};
-  try{for(const p of S.projects){if(!PD[p.def])continue;const from=stageAt(p,lag);if(from>=STAGES.length)continue;const e0=expAll(p,from);on();const e1=expAll(p,from);off();
+  try{for(const p of S.projects){if(!PD[p.def])continue;const from=stageAt(p,lag);if(from>=STAGES.length)continue;const e0=expAll(p,from)+ruleSave(r.id,p,lag);on();const e1=expAll(p,from);off();
       if(e0-e1>=.5){rows.push({p,e0,e1,st:STAGES[from]});shift[p.uid]=-(e0-e1)}}
     // a typical new program in the domain this action mostly reaches
     const D=DOMAINS.find(x=>x.id===r.dom),d=D?domRef(D):null;let nw=null;
-    if(d){const fp={def:d.id,dur:planDur(d),stage:0,prog:0,obs:[]};const e0=expAll(fp,0);on();const e1=expAll(fp,0);off();nw={n:d.n,e0,e1}}
-    let dOut=null;if(full)try{const base=outlookOfPJ(ceilProj({ordFull:1}));on();const alt=outlookOfPJ(ceilProj({ordFull:1,shift,tag:r.id+k}));off();dOut=(alt-base)*100}catch(e){off()}
-    const v={rows:rows.sort((a,b)=>(b.e0-b.e1)-(a.e0-a.e1)),saved:rows.reduce((a,x)=>a+x.e0-x.e1,0),dOut,nw};RPV[ck]={key,v};return v}
+    if(d){const fp={def:d.id,dur:planDur(d),stage:0,prog:0,obs:[]};const e0=expAll(fp,0)+ruleSave(r.id,fp,0);on();const e1=expAll(fp,0);off();nw={n:d.n,e0,e1}}
+    let dOut=null;const dl={};if(full)try{const b0=ceilProj({ordFull:1}),base=outlookOfPJ(b0);on();const a0=ceilProj({ordFull:1,shift,tag:r.id+k}),alt=outlookOfPJ(a0);off();dOut=(alt-base)*100;
+      for(const c in LINES){const y=(a0.out['L:'+c]||[]).at(-1)?.[4],z=(b0.out['L:'+c]||[]).at(-1)?.[4];if(y==null||z==null)continue;const x=(shareAt(c,y,END_W)-shareAt(c,z,END_W))*100;if(Math.abs(x)>=.05)dl[c]=x}}catch(e){off()}
+    const v={rows:rows.sort((a,b)=>(b.e0-b.e1)-(a.e0-a.e1)),saved:rows.reduce((a,x)=>a+x.e0-x.e1,0),dOut,dl,nw};RPV[ck]={key,v};return v}
   catch(e){off();console.error(e);return {rows:[],saved:0,dOut:null,nw:null}}}
 function ruleWhatHTML(r){const ks=routesOf(r),k=ks.find(x=>x==='ifr'||x==='dir'||x==='fin')||ks.at(-1),ck=r.id+k+'f',fk=RPV[ck]?.key===[S.w,uidN,S.projects.length,r.id,k,true,JSON.stringify(S.rules)].join('|'),v=fk?RPV[ck].v:rulePV(r,k);
   if(!fk&&!RPV._busy){RPV._busy=1;setTimeout(()=>{try{rulePV(r,k,1)}finally{RPV._busy=0}if(S&&S.rpick===r.id){S._vdirty=true;render()}},60)}
@@ -9360,7 +9366,9 @@ function mvRec(prev,cur,ran){if(!mOn())return;S.moves=S.moves||[];const A=S.acts
   if(!acts.length&&!Object.keys(d).length)return;
   // a change with no new action of yours (a lone recalculation) joins the move before it
   if(!acts.length&&S.moves.length){const m=S.moves.at(-1);for(const c in d)m.d[c]=(m.d[c]||0)+d[c];return}
-  S.moves.push({w:S.w,acts,d,why:why||'Your decision'})}
+  const ra=acts.find(a=>a.t==='rule'&&a.on&&RD2?.[a.id]),m={w:S.w,acts,d,why:why||'Your decision'};
+  if(ra&&!acts.some(a=>a.t==='prj')&&!ruleOn(ra.id)){const v=rulePV(RD2[ra.id],S.rproc?.[ra.id]?.k||defRoute(RD2[ra.id]),1);m.rv={id:ra.id,n:v.rows.length,saved:Math.round(v.saved),d:v.dl||{},nw:v.nw?Math.round(v.nw.e0-v.nw.e1):0}}
+  S.moves.push(m)}
 // a move’s title and what it builds
 function mvTitle(m){const a=m.acts.find(x=>x.t==='prj')||m.acts[0];if(!a)return {t:m.why,kind:'ev',now:'Decided.',sub:'event'};
   const vote=`Nothing until Congress votes, around ${fmtDate(billW())}.`;
@@ -9375,7 +9383,7 @@ function mvTitle(m){const a=m.acts.find(x=>x.t==='prj')||m.acts[0];if(!a)return 
   if(a.t==='nds'&&ND[a.id])return {t:`Stockpile buy: ${ND[a.id].n}`,sub:'requested in the NDAA',now:vote,n:a.id,kind:'nds'};
   if(a.t==='nshift'&&ND[a.id])return {t:`Supplier shifts: ${ND[a.id].n}`,sub:`+15% of US capacity for ${lc(ND[a.id].n)}`,now:'Phases in over about three months',n:a.id,kind:'quick'};
   if(a.t==='spot'&&ND[a.id])return {t:`Spot purchase: ${ND[a.id].n}`,sub:'extra supply for about six months',now:'Phases in over about three months',n:a.id,kind:'quick'};
-  if(a.t==='rule'&&RD2?.[a.id])return {t:`Executive action: ${RD2[a.id].n}`,sub:a.on?'taken':'ended',now:a.on?'In force once its route is complete.':'Ended.',kind:'rule'};
+  if(a.t==='rule'&&RD2?.[a.id])return {t:`Executive action: ${RD2[a.id].n}`,sub:a.on?RROUTE[S.rproc?.[a.id]?.k||a.k||defRoute(RD2[a.id])]?.n.toLowerCase()||'':'ended',now:!a.on?'No longer in force.':ruleOn(a.id)?`In force since ${S.rulesSince[a.id]}.`:S.rproc?.[a.id]?`Not in force yet: it takes effect about ${fmtDate(S.rproc[a.id].due)}.`:'Withdrawn before it took effect.',kind:'rule'};
   return {t:m.why,kind:'ev',now:'Decided.',sub:'event'}}
 // every move in the same shape: what you did and what it adds; then what it does now, and by 2035
 function mvRows(moves,big,r){return moves.map(m=>{const T=mvTitle(m),ls=Object.entries(m.d).filter(([,x])=>Math.abs(x)>=.05).sort((a,b)=>b[1]-a[1]);
@@ -9383,10 +9391,12 @@ function mvRows(moves,big,r){return moves.map(m=>{const T=mvTitle(m),ls=Object.e
   const lst=a=>a.length>1?a.slice(0,-1).join(', ')+' and '+a.at(-1):a.join('');
   const now=qa?(qup.length?qup.map(c=>`<span class="mvc up" data-a="node" data-n="L:${c}">▲ ${LINES[c].n} ${fmtN(r.a.out[c])} → ${fmtN(r.b.out[c])} a year</span>`).join(''):`${T.now}${qc.length?`, for ${lst(qc.slice(0,3).map(c=>lc(LINES[c].n)))}`:''}. The next bimonthly report shows the gain.`):T.now;
   const it=T.n&&!T.n.startsWith('L:')?lc(ND[T.n].n):'',why=T.kind==='quick'?'It is a stopgap: it acts now, and the 2035 outlook does not count it'
-    :T.kind==='ord'||T.kind==='nds'||(T.kind==='ref'&&/NDAA/.test(T.t))?'It counts once Congress passes it'
+    :T.kind==='ord'||T.kind==='nds'||T.kind==='ref'?'It counts once Congress passes it'
     :T.n&&!T.n.startsWith('L:')?`By 2035, other limits decide what the lines using ${it} make; <span class="linkn" data-a="node" data-n="${T.n}">see why on its page</span>`
     :T.n?`The line’s own limits come first; <span class="linkn" data-a="node" data-n="${T.n}">see why</span>`:'No weapon line changes';
-  const by=ls.length?ls.map(([c,x])=>`<span class="mvc ${x>0?'up':'dn'}" data-a="node" data-n="L:${c}">${x>0?'▲':'▼'} ${LINES[c].n} ${x>0?'+':'−'}${fmt(Math.abs(x),1)} pt</span>`).join(''):`<span class="mvnone">No change. ${why}.</span>`;
+  const chips=ls=>ls.map(([c,x])=>`<span class="mvc ${x>0?'up':'dn'}" data-a="node" data-n="L:${c}">${x>0?'▲':'▼'} ${LINES[c].n} ${x>0?'+':'−'}${fmt(Math.abs(x),1)} pt</span>`).join('');
+  const rv=m.rv,rl=rv?Object.entries(rv.d).sort((a,b)=>b[1]-a[1]):[],rs=rv?rv.n?`Speeds ${rv.n} of your programs by about ${rv.saved} weeks in all${rl.length?'':'. No weapon line makes more by 2035: these programs finish before then either way, or something else holds their lines back'}.`:rl.length?'':rv.nw>=1?`No weapon line changes: none of your programs under way would still face what it speeds up. A new program would save about ${rv.nw} week${rv.nw>1?'s':''}.`:`No weapon line changes.${RD2[rv.id]?.up?.[0]?` What it does: ${RD2[rv.id].up[0]}.`:''}`:'';
+  const by=rv&&!ls.length?`${chips(rl)}<span class="mvnone">${rs}</span>`:ls.length?chips(ls):`<span class="mvnone">${T.kind==='rule'?why:`No change. ${why}`}.</span>`;
   return `<div class="mvr"><div class="mvt"><b>${T.n?`<span class="linkn" data-a="node" data-n="${T.n}">${T.t}</span>`:T.t}</b>${T.sub?`<span>${T.sub}</span>`:''}</div>
     <div class="mvd"><div class="mvl"><i>Now</i><span>${now}</span></div><div class="mvl"><i>By 2035</i><span>${by}${ls.length?mvShare(ls):''}</span></div></div></div>`}).join('')}
 function mvShare(ls){const R=S._R;if(!R)return '';const up=ls.filter(([,x])=>x>0).map(([c])=>c),dn=ls.filter(([,x])=>x<0).map(([c])=>c);if(!up.length||!dn.length)return '';
