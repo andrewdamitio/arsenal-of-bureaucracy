@@ -2278,6 +2278,54 @@ details.dtl>summary{cursor:pointer;color:#8a6a2a;font:600 12px "Segoe UI",system
 @media (max-width:760px){.sbm-l{font-size:11px}}
 @media (max-width:760px){@supports (height:100dvh){#ov .paper{max-height:calc(100dvh - 58px - env(safe-area-inset-bottom,0px))!important}}}
 #needs .cm-suff{margin:8px 0 0;font:13px var(--f-body);color:#b9ae90;cursor:pointer}#needs .cm-suff b{color:#f3e6c4;font-weight:700}#needs .cm-suff:hover{color:#e6dcc2}
+/* ---- phones: one compact layout. The bar is two rows, headers keep their button beside the title, charts are drawn at the screen's width */
+@media (max-width:760px){
+ #app #top{gap:6px 4px;padding:6px 8px!important;align-items:center}
+ #app #top .logo{display:none!important}#app #top .tgrp,#app #top .tgi{display:contents!important}
+ #app #top .res:not(.rmenu){order:1;flex:1 1 0!important;min-width:0;height:38px;padding:2px 2px!important;border:0!important;margin:0!important}
+ #app #top .res b{font-size:16px!important;white-space:nowrap}#app #top .res b i{font-size:11px!important}#app #top .res>span{font-size:11px!important;letter-spacing:0!important;white-space:nowrap}
+ #app #top .rmenu{order:2;flex:0 0 auto;height:38px!important;padding:2px 10px!important}#app #top .rmenu b{font-size:13.5px!important}
+ #app #top .spacer{display:block!important;order:3;flex:1 0 100%;width:100%;height:0;margin:0}
+ #app #top .date{order:4;flex:0 0 auto;margin:0;padding:0 10px 0 4px!important;font-size:14px!important;background:none!important;border:0!important;box-shadow:none!important}
+ #app #top .turnbtn{order:5;flex:1 1 55%;min-height:44px!important;height:44px!important;margin:0!important;font-size:15px!important}
+ #app #views .vback,#app #views .vbw{display:none}#app #views .vbtn{padding:6px 12px 7px}
+ #app .vhead{align-items:center;row-gap:4px;margin-bottom:6px}#app .vhead>b{flex:1 1 0;min-width:0}#app .vhead>.dsp,#app .vhead>.mini:empty{display:none}#app .vhead>.vtour{order:2;margin:0}#app .vhead>.mini{order:3}#app .vhead>.vsub{order:4;flex:1 1 100%}
+ #needs .hmsec{display:grid!important;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center}#needs .hmsec>.rc-all{grid-column:2;grid-row:1/3;margin:0!important}#needs .hmsec>span{grid-column:1;margin:0!important;text-align:left!important}
+ #needs .rcsort{display:grid!important;grid-template-columns:minmax(0,1fr) auto;gap:8px 10px;align-items:center}#needs .rcsort>.rcseg{grid-column:1/-1;margin:0!important}#needs .rcsort>.rc-all{margin:0!important}
+ #app #needs .rc-gapw{position:relative;display:flex!important;flex-wrap:wrap;justify-content:flex-start!important;align-items:center;gap:6px 8px;width:100%;margin:0!important;padding-right:96px;min-height:44px;box-sizing:border-box}
+ #app #needs .rc-gapw>*{margin-left:0!important;margin-right:0!important}#app #needs .rc-gapw>.rc-tg{position:absolute;right:0;top:50%;transform:translateY(-50%);margin:0!important}
+ #app #needs .rc-shut .rc-gst{display:none}#app #needs .rc-sum{gap:2px!important}
+ #app .rail{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}#app .rail .railb{min-width:0;width:auto;margin:0}
+ #right .pcard .pipe{display:none!important}#right .pcard .ph{flex-wrap:wrap;gap:2px 8px}#right .pcard .ph>b{flex:1 1 60%}#right .pcard .ph>.prem{margin-left:auto}#right .pcard .ph>.dim{order:3;flex:1 1 100%;margin:0!important;text-align:left}#right .pcard .prog{margin-top:9px}
+ #supply .hbq .hb2{flex-wrap:wrap}#supply .hbq .hb2 b{flex:1 1 100%;white-space:normal}
+ #view .skctl{grid-template-columns:minmax(0,1fr);gap:6px;padding:10px 12px}#view .skctl .chips{display:flex;flex-wrap:wrap;gap:6px}#view .skctl .chips button{padding-left:9px;padding-right:9px;flex:0 1 auto}#view .skctl .row2 .seg+.sublab{margin-left:0}
+ svg.lc,svg.rtl,svg.ceilsvg,#ov svg.mpch{min-width:0!important}svg.ceilsvg{width:100%;height:auto}.rtl-leg .mini{display:none}
+ #view .bncard .bnhd{position:relative;padding-right:52px}#view .bnfo{display:grid!important;place-items:center;position:absolute;right:0;top:0;width:44px;height:44px;padding:0;font-size:16px;color:#5a4a26;background:#fffbf0;border:1px solid #cdb98a;border-radius:4px}
+ #view .bncard.bnshut .bngrid{display:none}#view .bncard.bnshut .bnhd{border-bottom:0!important;margin-bottom:0!important;padding-bottom:0!important}
+ #right .rtabs .vbtn .vic{display:none}#view table.rec-lines :is(td,th){padding-left:4px!important;padding-right:4px!important}
+ #app .rail{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
+ /* who gets scarce parts first: the arrows at the right, the line's name and its figures beside them */
+ #view table.prtab,#view table.prtab tbody{display:block;overflow:visible}#view table.prtab tr:first-child{display:none}
+ #view table.prtab tr.prrow{display:grid;grid-template-columns:34px minmax(0,1fr) auto auto;column-gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid #cbbd95}
+ #view table.prtab td{display:block;border:0!important;padding:0!important;min-width:0;text-align:left!important;height:auto!important}
+ #view table.prtab td:nth-child(1){grid-area:1/1}#view table.prtab td:nth-child(3){grid-area:1/2}#view table.prtab td:nth-child(5){grid-area:1/3;font-weight:700}#view table.prtab td:nth-child(2){grid-area:1/4/3/5;display:flex;gap:4px;white-space:nowrap}#view table.prtab td:nth-child(4){display:none}#view table.prtab td:nth-child(6){grid-area:2/2/3/4}
+ /* the permit docket: permit and status on one line, the site and agency under it */
+ #view table.pmt,#view table.pmt tbody{display:block;overflow:visible}#view table.pmt tr:first-child{display:none}
+ #view table.pmt tr.pmr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,auto);column-gap:12px;padding:9px 0;border-bottom:1px solid #cbbd95}
+ #view table.pmt td{display:block;border:0!important;padding:0!important;min-width:0}#view table.pmt td:nth-child(1){grid-area:1/1}#view table.pmt td:nth-child(1) .mini{display:none}#view table.pmt td:nth-child(4){grid-area:1/2;max-width:160px;text-align:right!important}#view table.pmt td:nth-child(2){grid-area:2/1}#view table.pmt td:nth-child(3){grid-area:2/2;max-width:130px;text-align:right;color:#6b5a35}#view table.pmt td:nth-child(5){display:none}
+ #view .pmag.pm0{display:none}
+ /* program steps: the bar keeps its colors, and only the step it is on is named */
+ #view .fsg:not(.cur) span{font-size:0!important}#view .fsg.cur{flex-grow:2.4;overflow:visible}#view .fsg.cur span{font-size:11px!important}
+ #view .ref{display:flex;flex-wrap:wrap}#view .ref>.nm{flex:1 1 100%}#view .ref>.rbtns{justify-content:flex-start;flex:1 1 100%}
+ #view .acstats{background:none!important;gap:0!important;border:0!important}#view .acstats>*{border:1px solid #d6c9a4;margin:0 -1px -1px 0}
+ /* nothing smaller than 11px */
+ #app :is(.dbt>span,.ob-st>span,.ob-fxh,.sub,.sub .linkn,.sub abbr,.sub b,.sub span,.pwhat,.capact,.capact b,.capact abbr,.bnsl,.prexec,.fbig>span,.lcu2,.alpre>b,.mk-pl,.tll,.pvnote,.cnt em,.railb .rc,.tabs .btn),#ov :is(.ob-fxh,.isgt,.tll,.pvnote,em,.sub){font-size:11.5px!important}
+ svg.lc text,svg.ceilsvg text,.pvisvg text,.mpch text,.rtl text{font-size:11.5px!important}svg.gantt text{font-size:12px!important}.swebph :is(.swp,.swm){font-size:12.5px!important}.pjsvg text{font-size:11.5px!important}
+ #ov :is(.evpre b,.pjl.pjhd span,.crow .cmkb),#view :is(.ref .d,.ref .d *,.rkind){font-size:11.5px!important}
+ #ov .dhead>.dic+div{flex:1 1 calc(100% - 60px);min-width:0;max-width:calc(100% - 44px)}#ov .dhead>.dsp{display:none}#ov .dhead>.dic{align-self:flex-start}
+}
+@media (max-width:350px){#app #top .res:not(.rmenu) b i:not(.spentf){display:none!important}}
+.bnfo{display:none}
 </style>
 </head>
 <body>
@@ -4184,12 +4232,12 @@ function ceilSec(k){if(S.fac!=='US')return '';if(!S.lab)return '<div class="dsec
   const isL=k.startsWith('L:'),c=isL?k.slice(2):null,im=isL?null:itemMix(k),u=isL?LINES[c].u+' a year':im.unit,nrm=isL?1:1/im.ke;
   const H0=(S.ceil?.[k]||[]),P0=ceilProj().out[k]||[],ix=CEIL_K.reduce((a,x,i)=>(a[x]=i+1,a),{});
   const val=(r,x)=>{const v=r[ix[x]];return v==null?null:v/nrm};
-  const W=1000,H=290,Lm=62,Rm=150,T=24,B=30,x0=PLAY0,x1=END_W,X=w=>Lm+(W-Lm-Rm)*(w-x0)/(x1-x0);
+  const ph=PHW(),W=ph||1000,H=ph?240:290,Lm=ph?44:62,Rm=ph?10:150,T=24,B=30,x0=PLAY0,x1=END_W,X=w=>Lm+(W-Lm-Rm)*(w-x0)/(x1-x0);
   const all=[...H0,...P0];const refO=Math.max(1e-9,...all.flatMap(r=>['F','O','T','D'].map(x=>val(r,x)??0))),refN=Math.max(0,...all.map(r=>val(r,'N')??0)),offN=refN>refO*3,ref=offN?refO:Math.max(refO,refN);/* a far-off requirement would flatten every limit line, so it leaves the chart and is named below */const top=ref*1.25,Y=v=>T+(H-T-B)*(1-Math.min(v,top)/top);
   let g='';for(let q=0;q<=4;q++){const v=top*q/4;g+=`<line x1="${Lm}" x2="${W-Rm}" y1="${Y(v)}" y2="${Y(v)}" stroke="${CHC.grid}" stroke-width=".6"/><text x="${Lm-5}" y="${Y(v)+3}" text-anchor="end">${fmtN(v)}</text>`}
   for(let y=2027;y<=END_Y;y+=2){const w=weekOf(y,0,1);g+=`<line x1="${X(w)}" x2="${X(w)}" y1="${H-B}" y2="${H-B+4}" stroke="#9c8a5c"/><text x="${X(w)}" y="${H-B+15}" text-anchor="middle">${y}</text>`}
   g+=`<line x1="${Lm}" x2="${W-Rm}" y1="${H-B}" y2="${H-B}" stroke="#9c8a5c"/><line x1="${X(S.w)}" x2="${X(S.w)}" y1="${T-6}" y2="${H-B}" stroke="#5a4a28" stroke-dasharray="2 3"/><text class="ax" x="${X(S.w)+4}" y="${H-B-5}">Today</text>`;
-  g+=`<text class="ax" transform="translate(12,${(T+H-B)/2}) rotate(-90)" text-anchor="middle">${u}</text>`;
+  if(!ph)g+=`<text class="ax" transform="translate(12,${(T+H-B)/2}) rotate(-90)" text-anchor="middle">${u}</text>`;
   const path=(rows,x)=>{let d='',pen=false;for(const r of rows){const v=val(r,x);if(v==null){pen=false;continue}d+=(pen?'L':'M')+X(r[0]).toFixed(1)+','+Y(v).toFixed(1);pen=true}return d};
   // output: a filled area, history solid, projection lighter
   const area=(rows,x,fill,op)=>{const pts=rows.filter(r=>val(r,x)!=null);if(pts.length<2)return '';return `<path d="M${X(pts[0][0])},${Y(0)}${pts.map(r=>`L${X(r[0]).toFixed(1)},${Y(val(r,x)).toFixed(1)}`).join('')}L${X(pts.at(-1)[0])},${Y(0)}Z" fill="${fill}" opacity="${op}"/>`};
@@ -4199,7 +4247,7 @@ function ceilSec(k){if(S.fac!=='US')return '';if(!S.lab)return '<div class="dsec
   const ser=CEIL_S.filter(([x])=>isL||x!=='D');
   for(const [x,,col] of ser){g+=`<path d="${path(H0,x)}" fill="none" stroke="${col}" stroke-width="2.2"/><path d="${path(P0,x)}" fill="none" stroke="${col}" stroke-width="2" stroke-dasharray="5 3" opacity=".9"/>`}
   // end labels at 2035, nudged apart
-  {const last=P0.at(-1)||H0.at(-1);if(last){const labs=[...ser.map(([x,n,col])=>({n,col,v:val(last,x)})),{n:isL?'Requirement':'Lines’ demand',col:CHC.req,v:offN?null:val(last,'N')},{n:isL?'Output':'US output',col:CHC.us,v:val(last,'O')}].filter(l=>l.v!=null).map(l=>({...l,y:Y(l.v)})).sort((a,b)=>a.y-b.y);
+  if(!ph){const last=P0.at(-1)||H0.at(-1);if(last){const labs=[...ser.map(([x,n,col])=>({n,col,v:val(last,x)})),{n:isL?'Requirement':'Lines’ demand',col:CHC.req,v:offN?null:val(last,'N')},{n:isL?'Output':'US output',col:CHC.us,v:val(last,'O')}].filter(l=>l.v!=null).map(l=>({...l,y:Y(l.v)})).sort((a,b)=>a.y-b.y);
     let pr=-99;for(const l of labs){if(l.y<pr+15)l.y=pr+15;pr=l.y}{let lim=H-B+4;for(let i=labs.length-1;i>=0;i--){if(labs[i].y>lim)labs[i].y=lim;lim=labs[i].y-15}}for(const l of labs)g+=`<line x1="${W-Rm+4}" x2="${W-Rm+13}" y1="${l.y}" y2="${l.y}" stroke="${l.col}" stroke-width="3"/><text class="cend" x="${W-Rm+17}" y="${l.y+3.5}" fill="${l.col}">${l.n}${l.v>=top?' ↑':''}</text>`}}
   // programs for this item: expected delivery, with the original plan when it has slipped
   const mine=S.projects.filter(p=>{const d=PD[p.def];return d&&d.kind!=='maint'&&(isL?d.t.line===c:d.t.node===k)}).map(p=>({p,w:S.w+remW(p)})).sort((a,b)=>a.w-b.w);
@@ -4208,7 +4256,7 @@ function ceilSec(k){if(S.fac!=='US')return '';if(!S.lab)return '<div class="dsec
     if(x0p!=null)g+=`<line x1="${x0p}" x2="${xx}" y1="${T-12}" y2="${T-12}" stroke="#a3261c" stroke-width="1.2"/><circle cx="${x0p}" cy="${T-12}" r="3" fill="none" stroke="#a3261c"/>`;
     g+=`<line x1="${xx}" x2="${xx}" y1="${T-6}" y2="${H-B}" stroke="#2b241a" stroke-width=".6" opacity=".35"/><circle cx="${xx}" cy="${T-12}" r="7" fill="#2b241a"/><text class="cmk" x="${xx}" y="${T-8.5}" text-anchor="middle">${i+1}</text>`});
   fin.forEach(x=>{g+=`<text class="cdone" x="${X(x.w)}" y="${T-8}" text-anchor="middle">✓</text>`});
-  const lg=[!isL?`<span><i class="dot3"></i>Total supply, with imports</span>`:'',`<span><i class="dash" style="border-color:#6b5a35"></i>dashed: projected</span>`,offN?`<span>${isL?'The requirement':'Your lines’ demand'} (${fmtN(refN)} by 2035) is off this chart’s scale.</span>`:''].join('');
+  const lg=[ph?`<span class="mini">${capF(u)}</span>`+[...ser.map(([,n,col])=>[n,col]),...(offN?[]:[[isL?'Requirement':'Lines’ demand',CHC.req]]),[isL?'Output (shaded)':'US output (shaded)',CHC.us]].map(([n,col])=>`<span><i style="background:${col}"></i>${n}</span>`).join(''):'',!isL?`<span><i class="dot3"></i>Total supply, with imports</span>`:'',`<span><i class="dash" style="border-color:#6b5a35"></i>dashed: projected</span>`,offN?`<span>${isL?'The requirement':'Your lines’ demand'} (${fmtN(refN)} by 2035) is off this chart’s scale.</span>`:''].join('');
   const sl=slipF(),rows=mine.map((m,i)=>{const p=m.p,d=PD[p.def],sl2=p.slips||[],late=p.eta0!=null?m.w-p.eta0:0;
     return `<div class="crow"><b class="cmkb">${i+1}</b><div><span class="linkn" data-a="prog" data-u="${p.uid}">${projName(p)}</span> <span class="mini">${d.ally?'allied deal':d.kind==='know'?'workforce program':d.kind==='mod'?'upgrade':'new capacity'} · now in ${STAGE_L[STAGES[p.stage]]?.toLowerCase()||'the request'}</span>
       <div class="mini">Expected ${fmtDate(m.w)}${sl.f>1.05?`, or about ${fmtDate(S.w+Math.round(remW(p)*sl.f))} if it slips like your programs so far`:''}${late>3?` · <span class="redt">planned ${fmtDate(p.eta0)}, ${fmt(late/4.35,0)} months late</span>`:''}</div>
@@ -6924,7 +6972,7 @@ function bnBody(){
     const way=Object.entries(lost).filter(x=>x[1]>.005).sort((a,b)=>b[1]-a[1]);
     const {ls:levAll,known:levK}=levRank(leversFor(id).filter(d=>!S.projects.some(q=>q.def===d.id)&&!leverDone(d))),levMore=!!(S.bnMore||{})[id],levs=levMore?levAll:levAll.slice(0,3);
     const cutDom=r.causes.cut>1e-9?(S.fac==='US'?(icBars(id)||(S.dfars&&DFARS_NODES.includes(id)&&!carveOn('cvDfars'))?'source':'export'):null):null;
-    return `<div class="bncard" id="bn-${id}"><div class="bnhd"><span class="bnrank">${ix+1}</span>${open&&nowRank[id]!==ix+1?`<span class="bnnow" data-tip="Rank by today’s cost">#${nowRank[id]} today</span>`:''}<span class="dic" style="font-size:20px">${n.ic}</span><div><b class="linkn" data-a="node" data-n="${id}" style="font:700 16px Georgia;color:inherit">${n.n}</b><div class="mini">Tier ${n.t} · <b class="st-t-${st}">${({ok:'Supplied',tight:'Tight',short:'Short',cut:'Cut off',idle:'No demand'})[st]||capF(st)}</b> · ${pctN(Math.min(p.cover,9.99))} of need${n.ss?' · sole source':''}</div></div><span class="dsp"></span>
+    const bo=S.bnO?.[id]??ix===0;return `<div class="bncard${bo?'':' bnshut'}" id="bn-${id}"><div class="bnhd"><button class="bnfo" data-a="bnfo" data-n="${id}" data-o="${bo?1:0}" aria-expanded="${bo}" aria-label="${bo?'Collapse':'Show why it is short and what you can do'}">${bo?'▴':'▾'}</button><span class="bnrank">${ix+1}</span>${open&&nowRank[id]!==ix+1?`<span class="bnnow" data-tip="Rank by today’s cost">#${nowRank[id]} today</span>`:''}<span class="dic" style="font-size:20px">${n.ic}</span><div><b class="linkn" data-a="node" data-n="${id}" style="font:700 16px Georgia;color:inherit">${n.n}</b><div class="mini">Tier ${n.t} · <b class="st-t-${st}">${({ok:'Supplied',tight:'Tight',short:'Short',cut:'Cut off',idle:'No demand'})[st]||capF(st)}</b> · ${pctN(Math.min(p.cover,9.99))} of need${n.ss?' · sole source':''}</div></div><span class="dsp"></span>
       <div class="bngain">${gains.length?gains.map(([c,g])=>`<span class="bnlink" data-a="rcgo" data-c="${c}" data-tip="${tipQ(`Fully supplying ${lc(n.n)} would add this much ${LINES[c].u} output a year. Click to see ${lc(LINES[c].n)} in the race on Command.`)}"><b>+${fmtN(g)}</b>/yr ${LINES[c].n} →</span>`).join(''):'<span class="mini">Another input binds first</span>'}</div></div>
      <div class="bngrid"><div><h5>Why it’s short</h5><div class="bnsrc"><span class="bnsl2">Supply against demand from your lines</span>${srcViz(id,p,cov[id])}</div><span class="bnsl2">Shortfall, by cause</span><div class="bigbar" style="display:flex">${CAUSES.filter(([k])=>r.causes[k]>1e-9).map(([k,nm,c])=>`<i style="position:static;flex:${r.causes[k]/tot};background:${c}" title="${nm}: ${pct(r.causes[k]/Math.max(p.need,1e-9))} of need"></i>`).join('')}${(()=>{const c=cov[id],f=c.gapP>0?Math.min(1,c.closedP/c.gapP):0;return f>=.01?`<b class="bnclose${c.pend?' pend':''}" style="width:${(f*100).toFixed(1)}%" data-tip="${tipQ(`<b>${c.inLim?.length?'Capacity added by fixes under way':'Closed by fixes under way'}</b><br>${pct(f)} of this shortfall, once they land${c.byW||c.lastW?` (about ${dateOf(c.byW??c.lastW).getFullYear()})`:''}.${c.pend?' Some still wait for Congress to fund them.':''}`)}"></b>`:''})()}</div>
        ${(()=>{const c=cov[id],f=c.gapP>0?Math.min(1,c.closedP/c.gapP):0;return f>=.01?`<div class="bnc"><span class="sw bnclose-sw"></span>${c.inLim?.length?'Capacity added by fixes under way':'Closed by fixes under way'} <b>${pct(Math.min(c.closedP,c.gapP)/100)}</b> <span class="mini">of need by ~${dateOf(c.byW??c.lastW).getFullYear()}${c.inLim?.length?', but its inputs still fall short':''}</span></div>`:''})()}
@@ -7090,7 +7138,7 @@ function permitsBody(){
   const rows=all.filter(i=>(f.ag==='all'||i.x.ag===f.ag)&&(f.ph==='all'||i.ph===f.ph)&&(f.st==='all'||(f.st==='open'?open(i):i.st===f.st)))
     .sort((a,b)=>PST.findIndex(s=>s[0]===a.st)-PST.findIndex(s=>s[0]===b.st)||(a.left??a.due??0)-(b.left??b.due??0));
   let h=`<div class="pmtiles">${tiles.map(([k,l,c])=>`<button class="pmtile ${f.st===k?'on':''}" data-a="pmf" data-k="st" data-v="${f.st===k?'open':k}"><b class="${cnt(k)&&k!=='issued'?c:''}">${cnt(k)}</b><span>${l}</span></button>`).join('')}</div>`;
-  h+=`<div class="pmcols"><div class="pmags"><h5>By agency</h5>${agL.map(([a,v])=>`<div class="pmag ${f.ag===a?'on':''}" data-a="pmf" data-k="ag" data-v="${f.ag===a?'all':a}"><span class="pmagn">${a}</span><div class="nb"><i style="width:${v.stalled/mx*100}%;background:#b0453a"></i><i style="left:${v.stalled/mx*100}%;width:${v.review/mx*100}%;background:#c9a227"></i></div><span class="mini">${v.stalled?`<b class="redt">${v.stalled}</b> stuck · `:''}${v.review} open · ${v.n} total${v.wk?` · +${v.wk} wk`:''}</span></div>`).join('')||'<p class="mini">No permits yet.</p>'}
+  h+=`<div class="pmcols"><div class="pmags"><h5>By agency</h5>${agL.map(([a,v])=>`<div class="pmag ${f.ag===a?'on':''}${v.stalled+v.review?'':' pm0'}" data-a="pmf" data-k="ag" data-v="${f.ag===a?'all':a}"><span class="pmagn">${a}</span><div class="nb"><i style="width:${v.stalled/mx*100}%;background:#b0453a"></i><i style="left:${v.stalled/mx*100}%;width:${v.review/mx*100}%;background:#c9a227"></i></div><span class="mini">${v.stalled?`<b class="redt">${v.stalled}</b> stuck · `:''}${v.review} open · ${v.n} total${v.wk?` · +${v.wk} wk`:''}</span></div>`).join('')||'<p class="mini">No permits yet.</p>'}
     <div class="sleg" style="margin-top:6px"><span><i style="background:#b0453a"></i>Stalled or contested</span><span><i style="background:#c9a227"></i>In review or renewal due</span></div>
     <div class="mini" style="margin-top:8px"><span class="linkn" data-a="rbgo" data-d="permit">⚖ The permitting rules →</span></div></div>
    <div><div class="sktool" style="padding:0 0 6px"><span class="lab">Show</span>${btn('st','open','Open')}${btn('st','all','All')}<span class="lab">Phase</span>${btn('ph','all','Both')}${btn('ph','b','To build')}${btn('ph','o','To operate')}${f.ag!=='all'?`<span class="lab">Agency</span><button class="pbtn sm on" data-a="pmf" data-k="ag" data-v="all">${f.ag} ✕</button>`:''}</div>
@@ -7425,7 +7473,9 @@ function dossierHTML(id,P){
    ===================================================================== */
 let CH={},CHn=0,CHctx='v';
 function chartRange(){S.range='all';if(S.range==='near'){const b=Math.min(END_W,Math.max(S.w+156,312));return [Math.max(0,b-312),b]}return [0,END_W]}
-function lineChart({W=440,H=150,series,yMax,yFmt=fmtN,hl=[],marks=[],vf,unit}){
+// on a phone, the width a chart has to draw in; 0 on wider screens
+const PHW=()=>matchMedia('(max-width:760px)').matches?Math.max(290,Math.min(640,document.documentElement.clientWidth-52)):0;
+function lineChart({W=440,H=150,series,yMax,yFmt=fmtN,hl=[],marks=[],vf,unit}){if(PHW()&&W>PHW())W=PHW();
   const [x0,x1]=chartRange(),pl=38,pr=8,pt=8,pb=18,X=w=>pl+((w-x0)/(x1-x0))*(W-pl-pr),Y=v=>pt+(1-Math.min(v,yMax*1.05)/yMax)*(H-pt-pb);
   const hid=k=>k&&S.hide&&S.hide[k];
   const vis=series.filter(s=>!hid(s.k)).map(s=>({...s,pts:s.pts.filter(([w])=>w>=x0-6&&w<=x1+6)}));
@@ -8188,7 +8238,7 @@ const vSubStrip=()=>{const g=vGroup(S.view);if(g.length<2)return '';const ord=SU
   return `<div class="vsub vsubbar">${ord.map(v=>`<button class="${S.view===v?'on':''}" data-a="view" data-v="${v}"><span class="vsi">${VIC[v]?vic(v,22):''}</span><span class="vst"><b>${ttl(SUBN[v])}</b><em>${V(SUBD[v])||''}</em></span></button>`).join('')}</div>`};
 let viewEl=null,viewKey='',viewW=-1,viewT=0;
 function decisionsPending(){return (S.inbox?.length||0)+S.projects.filter(p=>p.obs.length&&!p.obs[0].wait).length+S.plants.filter(pl=>pl.issue&&!pl.issue.wait).length}
-function viewStrip(){const dp=decisionsPending();return `<div id="views"><button class="vbtn vback" data-a="goback" ${S.navH?.length?'':'disabled'} data-tip="Back (Alt+←)">←</button>${VIEWS.map(([k,l])=>{const g=vGroup(k),on=g.includes(S.view);return `<button class="vbtn ${on?'on':''}" data-a="view" data-g="${k}" data-v="${on?S.view:(S.vlast?.[k]&&g.includes(S.vlast[k])?S.vlast[k]:VDEF[k]||k)}">${vic(k)}${ttl(l)}${k==='cmd'&&dp&&S.view!=='cmd'?` <span class="vbadge">${dp} decision${dp>1?'s':''}</span>`:''}</button>`}).join('')}<span class="dsp"></span></div>`}
+function viewStrip(){const dp=decisionsPending();return `<div id="views"><button class="vbtn vback" data-a="goback" ${S.navH?.length?'':'disabled'} data-tip="Back (Alt+←)">←</button>${VIEWS.map(([k,l])=>{const g=vGroup(k),on=g.includes(S.view);return `<button class="vbtn ${on?'on':''}" data-a="view" data-g="${k}" data-v="${on?S.view:(S.vlast?.[k]&&g.includes(S.vlast[k])?S.vlast[k]:VDEF[k]||k)}">${vic(k)}${ttl(l)}${k==='cmd'&&dp&&S.view!=='cmd'?` <span class="vbadge">${dp}<span class="vbw"> decision${dp>1?'s':''}</span></span>`:''}</button>`}).join('')}<span class="dsp"></span></div>`}
 function madeBody(){const R=S._R||production(false),P=R.P,f=S.mdF||'all';
   const foreign=id=>{const x=srcSplit(id,P),t=x.dom+x.ally+x.neut+x.spot+x.prc;return t>1e-9?(x.ally+x.neut+x.spot+x.prc)/t:0};
   const keep=id=>f==='all'||(f==='short'&&P[id].need>1e-6&&P[id].cover<.999)||(f==='foreign'&&foreign(id)>.5)||(f==='barred'&&!!allyBar(id));
@@ -8633,7 +8683,7 @@ function glossOf(t){const k=glossKey(t);if(GLOSS[k])return GLOSS[k];for(const [p
 // chart labels centered on a tick at a chart's edge (the last year on an axis) anchor inward instead of running past the edge
 // phones: a table too wide for the screen becomes one card per row, each value under its column name
 function phStack(root){if(!root||!matchMedia('(max-width:560px)').matches)return;
-  for(const t of root.querySelectorAll('table:not(.phst):not(.dkt)')){if(!t.offsetWidth)continue;const cs=[...t.querySelectorAll('td')];
+  for(const t of root.querySelectorAll('table:not(.phst):not(.dkt):not(.prtab):not(.pmt):not(.basetab)')){if(!t.offsetWidth)continue;const cs=[...t.querySelectorAll('td')];
     if(!(t.scrollWidth>t.parentElement.clientWidth+2||t.getBoundingClientRect().right>innerWidth+1||cs.some(c=>c.clientWidth&&(c.clientWidth<52&&c.textContent.trim().length>8||c.clientWidth<110&&c.textContent.trim().length>80))))continue;
     const hr=[...t.rows].find(r=>r.cells.length&&[...r.cells].every(c=>c.tagName==='TH')),hs=hr?[...hr.cells].flatMap(c=>Array(c.colSpan).fill(c.textContent.trim())):[];if(hr)hr.classList.add('phh');
     for(const r of t.rows){if(r===hr||r.cells.length<2)continue;let k=0;for(const c of r.cells){if(k&&hs[k])c.dataset.l=hs[k];k+=c.colSpan}}
@@ -8996,7 +9046,7 @@ function evProject(q){if(q._pj&&q._pj.w===S.w)return q._pj;const e=ED[q.ev],opts
   finally{S=save;uidN=u;RNG=R0;PJC.clear()}
   {const ok=res.filter(Boolean);for(const r of ok){let worst=null,wv=0;for(const c in r.acc){const best=Math.max(...ok.map(x=>x.acc[c]||0));if(best>1e-9){const d=(best-r.acc[c])/best;if(d>wv){wv=d;worst=c}}}r.worst=wv>=.005?{c:worst,d:wv}:null}}
   const R1=S._R||production(false);q._pj={w:S.w,now:raceIdx(R1.out),ex0:R1.exposure,res,labs:opts.map(o=>optSplit(V(o.l))[0])};return q._pj}
-function pjChart(pj,pick){if(!pj||!pj.res.some(Boolean))return '';const W=420,H=150,L=52,Rr=92,T=12,B=34,all=pj.res.filter(Boolean).flatMap(r=>r.pts);
+function pjChart(pj,pick){if(!pj||!pj.res.some(Boolean))return '';const W=Math.min(420,PHW()||420),H=150,L=44,Rr=78,T=12,B=34,all=pj.res.filter(Boolean).flatMap(r=>r.pts);
   let lo=Math.min(...all),hi=Math.max(...all);const pad=Math.max(.01,(hi-lo)*.25);lo=Math.max(0,lo-pad);hi=hi+pad;
   // round the axis to an even step so the tick labels are evenly spaced
   const stp=[.001,.002,.0025,.005,.01,.02,.025,.05,.1,.2,.25].find(v=>(hi-lo)/v<=3.0001)||.5;lo=Math.max(0,Math.floor(lo/stp+1e-9)*stp);hi=lo+3*stp;while(hi<Math.max(...all))hi+=stp;const nT=Math.round((hi-lo)/stp);
@@ -9040,17 +9090,17 @@ const nWk=v=>Math.round(v).toLocaleString('en-US');
 // lanes #a07a1a, #7a4fa8, #16917f on the paper surface)
 let RTL_W=0,RTL_T=null;const REC_LANES=[{n:'Laws (Congress)',c:'#a07a1a',k:['Law']},{n:'Executive actions',c:'#7a4fa8',k:['Executive action','Rule finalized','Reversed','Emergency','Import control','Control lifted']},{n:'Waivers & deals',c:'#16917f',k:['Waiver','Allied deal']}];
 const recLane=kind=>{const i=REC_LANES.findIndex(l=>l.k.includes(kind));return i<0?1:i};
-function recTimeline(){const laws=S.lawLog||[],x0=PLAY0,x1=Math.max(END_W,S.w),GL=150,GR=78,PT=16,CH=170,LH=30,NL=REC_LANES.length;
-  const live=document.querySelector('#view .rec-tl');if(live?.clientWidth)RTL_W=live.clientWidth;clearTimeout(RTL_T);RTL_T=setTimeout(rtlFit,0);const cw=RTL_W||((document.getElementById('view')?.clientWidth||1300)-40),W=Math.max(560,Math.min(1800,cw-18)),H=PT+CH+16+NL*LH+22,pw=W-GL-GR;
+function recTimeline(){const laws=S.lawLog||[],x0=PLAY0,x1=Math.max(END_W,S.w),ph=PHW(),GL=ph?42:150,GR=ph?12:78,PT=16,CH=170,LH=ph?40:30,NL=REC_LANES.length;
+  const live=document.querySelector('#view .rec-tl');if(live?.clientWidth)RTL_W=live.clientWidth;clearTimeout(RTL_T);RTL_T=setTimeout(rtlFit,0);const cw=RTL_W||(ph?ph+26:(document.getElementById('view')?.clientWidth||1300)-40),W=Math.max(ph?290:560,Math.min(1800,cw-(ph?26:18))),H=PT+CH+16+NL*LH+22,pw=W-GL-GR;
   const X=w=>GL+(w-x0)/(x1-x0)*pw,R=S._R||production(false);
   const ser=S.hist.filter(h=>h.prod&&h.w>=x0&&h.w<S.w).map(h=>[h.w,raceIdx(null,h.w,c=>h.prod[c]??0)]);ser.push([S.w,raceIdx(R.out)]);
   const bs=S.base?.done?S.base.pts.filter(p=>p[0]>=x0&&p[0]<=S.w).map(p=>[p[0],p[1]]):[];
   const yMax=Math.max(1.08,...ser.map(p=>p[1]*1.08),...bs.map(p=>p[1]*1.08)),Y=v=>PT+CH*(1-v/yMax),path=a=>a.map((p,i)=>(i?'L':'M')+X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)).join('');
   let g='';
   // recessive grid: years and 0/50/100%
-  for(let y=2027;y<=dateOf(x1).getFullYear();y++){const w=weekOf(y,0,1);if(w<x0||w>x1)continue;const x=X(w).toFixed(1);g+=`<line x1="${x}" x2="${x}" y1="${PT}" y2="${H-20}" class="rtl-grid"/><text x="${x}" y="${H-6}" class="rtl-ax" text-anchor="middle">${y}</text>`}
+  for(let y=2027;y<=dateOf(x1).getFullYear();y++){const w=weekOf(y,0,1);if(w<x0||w>x1)continue;const x=X(w).toFixed(1);g+=`<line x1="${x}" x2="${x}" y1="${PT}" y2="${H-20}" class="rtl-grid"/>${ph&&!(y%2)?'':`<text x="${x}" y="${H-6}" class="rtl-ax" text-anchor="middle">${y}</text>`}`}
   for(const v of [0,.5]){g+=`<line x1="${GL}" x2="${GL+pw}" y1="${Y(v)}" y2="${Y(v)}" class="rtl-grid"/><text x="${GL-8}" y="${Y(v)+4}" class="rtl-ax" text-anchor="end">${pct(v)}</text>`}
-  g+=`<line x1="${GL}" x2="${GL+pw}" y1="${Y(1)}" y2="${Y(1)}" class="rtl-req"/><text x="${GL-8}" y="${Y(1)+4}" class="rtl-ax" text-anchor="end">100%</text><text x="${GL+pw+6}" y="${Y(1)+4}" class="rtl-lab">Enough</text>`;
+  g+=`<line x1="${GL}" x2="${GL+pw}" y1="${Y(1)}" y2="${Y(1)}" class="rtl-req"/><text x="${GL-8}" y="${Y(1)+4}" class="rtl-ax" text-anchor="end">100%</text><text x="${ph?GL+pw:GL+pw+6}" y="${ph?Y(1)-5:Y(1)+4}"${ph?' text-anchor="end"':''} class="rtl-lab">Enough</text>`;
   // the future, to January 2035
   if(S.w<x1)g+=`<rect x="${X(S.w)}" y="${PT}" width="${X(x1)-X(S.w)}" height="${H-20-PT}" class="rtl-fut"/><line x1="${X(S.w)}" x2="${X(S.w)}" y1="${PT-6}" y2="${H-20}" class="rtl-now"/><text x="${X(S.w)+5}" y="${PT-4}" class="rtl-ax">Today</text>`;
   // what you changed, clustered when dots would touch
@@ -9059,15 +9109,15 @@ function recTimeline(){const laws=S.lawLog||[],x0=PLAY0,x1=Math.max(END_W,S.w),G
   for(const c of cl[0]){const w=c.es.reduce((s,e)=>s+e.w,0)/c.es.length,x=X(w).toFixed(1);g+=`<line x1="${x}" x2="${x}" y1="${PT}" y2="${PT+CH+16}" class="rtl-guide"/>`}
   if(bs.length>1)g+=`<path d="${path(bs)}" class="rtl-base"/>`;
   g+=`<path d="${path(ser)}" class="rtl-you"/>`;
-  const lp=ser[ser.length-1],lb=bs[bs.length-1];g+=`<circle cx="${X(lp[0])}" cy="${Y(lp[1])}" r="4" class="rtl-youpt"/><text x="${X(lp[0])+8}" y="${Y(lp[1])+4}" class="rtl-lab b">You ${pct(lp[1])}</text>`;
-  if(lb&&Math.abs(Y(lb[1])-Y(lp[1]))>=12)g+=`<text x="${X(lb[0])+8}" y="${Y(lb[1])+4}" class="rtl-lab m">Doing nothing ${pct(lb[1])}</text>`;
+  const lp=ser[ser.length-1],lb=bs[bs.length-1];g+=`<circle cx="${X(lp[0])}" cy="${Y(lp[1])}" r="4" class="rtl-youpt"/><text x="${X(lp[0])+(ph&&X(lp[0])>W*.6?-8:8)}" y="${Y(lp[1])+(ph&&X(lp[0])>W*.6?-8:4)}"${ph&&X(lp[0])>W*.6?' text-anchor="end"':''} class="rtl-lab b">You ${pct(lp[1])}</text>`;
+  if(lb&&Math.abs(Y(lb[1])-Y(lp[1]))>=12)g+=`<text x="${X(lb[0])+(ph&&X(lb[0])>W*.6?-8:8)}" y="${Y(lb[1])+(ph&&X(lb[0])>W*.6?14:4)}"${ph&&X(lb[0])>W*.6?' text-anchor="end"':''} class="rtl-lab m">Doing nothing ${pct(lb[1])}</text>`;
   // hover: one hit column per point
   const bAt=w=>{let b=null;for(const p of bs){if(p[0]<=w)b=p;else break}return b};
   g+=ser.map((p,i)=>{const xa=i?(X(ser[i-1][0])+X(p[0]))/2:X(p[0])-4,xb=i<ser.length-1?(X(p[0])+X(ser[i+1][0]))/2:X(p[0])+4,b=bAt(p[0]);
     return `<rect x="${xa.toFixed(1)}" y="${PT}" width="${Math.max(1,xb-xa).toFixed(1)}" height="${CH}" class="rtl-hit" data-tip="${tipQ(`<b>${fmtDate(p[0])}</b><br>You + allies: <b>${pct(p[1])}</b> of the requirement${b?`<br>Doing nothing: ${pct(b[1])}`:''}`)}"/>`}).join('');
   // the lanes
-  REC_LANES.forEach((L,i)=>{const y=PT+CH+16+i*LH+LH/2,n=laws.filter(e=>recLane(e.kind)===i).length;
-    g+=`<line x1="${GL}" x2="${GL+pw}" y1="${y}" y2="${y}" class="rtl-lane"/><circle cx="12" cy="${y}" r="5" fill="${L.c}"/><text x="22" y="${y+4}" class="rtl-ln">${L.n}</text><text x="${GL-8}" y="${y+4}" class="rtl-ax" text-anchor="end">${n}</text>`;
+  REC_LANES.forEach((L,i)=>{const y=PT+CH+16+i*LH+LH/2+(ph?7:0),n=laws.filter(e=>recLane(e.kind)===i).length;
+    g+=`<line x1="${GL}" x2="${GL+pw}" y1="${y}" y2="${y}" class="rtl-lane"/><circle cx="${ph?GL+5:12}" cy="${ph?y-16:y}" r="${ph?4:5}" fill="${L.c}"/><text x="${ph?GL+14:22}" y="${ph?y-12:y+4}" class="rtl-ln">${L.n}</text><text x="${GL-8}" y="${y+4}" class="rtl-ax" text-anchor="end">${n}</text>`;
     for(const c of cl[i]){const w=c.es.reduce((s,e)=>s+e.w,0)/c.es.length,k=c.es.length;
       g+=`<g class="rtl-dot" data-tip="${tipQ(c.es.map(e=>`${fmtDate(e.w)} · <b>${e.kind}</b><br>${e.n}`).join('<br>'))}"><circle cx="${X(w).toFixed(1)}" cy="${y}" r="${k>1?8:6}" fill="${L.c}"/>${k>1?`<text x="${X(w).toFixed(1)}" y="${y+4}" text-anchor="middle" class="rtl-k">${k}</text>`:''}</g>`}});
   const leg=`<div class="rtl-leg"><span><i class="you"></i>You + ${AL().short}: share of the requirement</span>${bs.length?'<span><i class="base"></i>Doing nothing, same luck</span>':''}<span><i class="guide"></i>When a law passed</span><span class="mini">Hover a dot for what changed, or the line for the figures.</span></div>`;
@@ -10211,6 +10261,7 @@ function renderGame(){
   if(S._rtTop){const el=document.getElementById('right');if(el)el.scrollTop=0;S._rtTop=false}
   if(S.view&&S.view!=='cmd'){mountView(vs);if(S.view==='map')mzApply('view')}else{viewKey='';if(BODY_KEEP!=null)document.body.scrollTop=BODY_KEEP}BODY_KEEP=null;
   applyFlashes();applyTrace();markOff(app);
+  {const v=document.getElementById('views'),on=v?.querySelector('.vbtn.on');if(on&&v.scrollWidth>v.clientWidth)v.scrollLeft=on.offsetLeft-(v.clientWidth-on.offsetWidth)/2}
   if(S._rcJump&&S.view==='cmd'){const el=document.getElementById('rc-'+S._rcJump);if(el){el.scrollIntoView({block:'center'});el.classList.remove('jumpto');void el.offsetWidth;el.classList.add('jumpto')}S._rcJump=null}
   if(S._jump){const el=document.querySelector('#ag-'+S._jump)||document.getElementById('ag-'+S._jump);if(el)el.scrollIntoView({block:'center'});S._jump=null}
 }
@@ -10472,7 +10523,7 @@ const MP={tile:(lab,v,d='',tip)=>`<div class="trt"${tip?` data-tip="${tipQ(tip)}
   kv:(rows,warn)=>`<div class="mpkv">${rows.map(([l,v,n])=>`<div><span>${l}</span><b>${v}</b>${n?`<em>${n}</em>`:'<em></em>'}</div>`).join('')}</div>`,
   // the history since January 2027, with threshold lines and the one-off changes as dots
   chart:(pts,o={})=>{if(!pts||pts.length<2||pts.at(-1)[0]-pts[0][0]<12)return `<div class="mpempty">The history builds as you play: a point every four weeks from January 2027. It starts to show after about three months.</div>`;
-    const W=640,H=150,L=40,R=14,T=10,B=22,x0=PLAY0,x1=Math.max(S.w,PLAY0+52),vs=[...pts.map(p=>p[1]),...(o.alt||[]).map(p=>p[1])],lo=o.lo??Math.min(0,...vs),hi=(o.hi??(Math.max(...vs,...(o.marks||[]).map(m=>m.v))*1.1))||1;
+    const W=PHW()||640,H=150,L=40,R=14,T=10,B=22,x0=PLAY0,x1=Math.max(S.w,PLAY0+52),vs=[...pts.map(p=>p[1]),...(o.alt||[]).map(p=>p[1])],lo=o.lo??Math.min(0,...vs),hi=(o.hi??(Math.max(...vs,...(o.marks||[]).map(m=>m.v))*1.1))||1;
     const X=w=>L+(W-L-R)*(w-x0)/Math.max(1,x1-x0),Y=v=>T+(H-T-B)*(1-(v-lo)/Math.max(1e-9,hi-lo));
     let g='';for(let q=0;q<=2;q++){const v=lo+(hi-lo)*q/2;g+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#e0d4b4"/><text x="${L-5}" y="${Y(v)+3}" text-anchor="end">${(o.f||fmtN)(v)}</text>`}
     for(let y=dateOf(x0).getFullYear();y<=dateOf(x1).getFullYear();y++){const w=weekOf(y,0,1);if(w>=x0&&w<=x1)g+=`<text x="${X(w)}" y="${H-6}" text-anchor="middle">${y}</text>`}
@@ -11063,9 +11114,10 @@ if(a==='tguide'&&!S){TGUIDE=b.dataset.m==='on';renderTitle();return}
     case 'tnote':UIP.tnote=!UIP.tnote;S._vdirty=true;break;
     case 'trnnow':if(S.trnRep){S._trnDue=0;S.modal='turn'}break;
     case 'brtog':UIP.nobrief=!UIP.nobrief;uiSave();S._vdirty=true;break;
+    case 'bnfo':(S.bnO=S.bnO||{})[b.dataset.n]=b.dataset.o!=='1';S._vdirty=true;break;
     case 'bnmore':(S.bnMore=S.bnMore||{})[b.dataset.n]=!(S.bnMore[b.dataset.n]);S._vdirty=true;break;
     case 'prjump':S.view='bn';S._vdirty=true;S._scrollTo='#prio';if(S.modal&&S.modal!=='end'&&!S.queue.length){S.modal=null;S.navBack=[]}break;
-    case 'bngo':S.view='bn';S._scrollTo='#bn-'+b.dataset.n;if(S.modal&&S.modal!=='end'&&!S.queue.length){S.modal=null;S.navBack=[]}break;
+    case 'bngo':S.view='bn';(S.bnO=S.bnO||{})[b.dataset.n]=true;S._scrollTo='#bn-'+b.dataset.n;if(S.modal&&S.modal!=='end'&&!S.queue.length){S.modal=null;S.navBack=[]}break;
     case 'rbgo':S.view='policy';(S.domOpen=S.domOpen||Object.fromEntries([...DOMAINS,XDOM].map(x=>[x.id,1])))[b.dataset.r&&RD2[b.dataset.r]?RD2[b.dataset.r].dom:b.dataset.d]=1;S._vdirty=true;S._scrollTo=b.dataset.r?'#rl-'+b.dataset.r:'#rb-'+b.dataset.d;if(S.modal&&S.modal!=='end'&&!S.queue.length){S.modal=null;S.navBack=[]}break;
     case 'rtab':if(b.dataset.t==='agenda'){S.view='ndaa';if(S.modal&&S.modal!=='end'&&!S.queue.length){S.modal=null;S.navBack=[]}break}S.rtab=b.dataset.t;S._rtTop=true;break;
     case 'rival':if((!S.scen||(SCD[S.scen]?.open&&S.w===PLAY0))&&S.rival!==b.dataset.t){S.rival=b.dataset.t;setTheater(S.rival);S.resH=[];document.getElementById('toasts')?.replaceChildren();log(`You now measure yourself against ${RV().n}.`)}break;
@@ -11200,7 +11252,7 @@ function loop(now){
 }
 window.addEventListener('resize',()=>{if(S&&S.modal)renderModal()});
 // the record timeline is drawn at its card’s width: redraw it when the window changes size
-function rtlFit(){const c=document.querySelector('#view .rec-tl'),g=c?.querySelector('svg.rtl');if(!S||!c||!g||!c.clientWidth)return;RTL_W=c.clientWidth;if(Math.abs(+g.getAttribute('width')-Math.max(560,Math.min(1800,RTL_W-18)))>24){const o=c.querySelector('details')?.open;c.outerHTML=recTimeline();clearTimeout(RTL_T);if(o)document.querySelector('#view .rec-tl details').open=true}}
+function rtlFit(){const c=document.querySelector('#view .rec-tl'),g=c?.querySelector('svg.rtl');if(!S||!c||!g||!c.clientWidth)return;RTL_W=c.clientWidth;if(Math.abs(+g.getAttribute('width')-(PHW()?Math.max(290,Math.min(1800,RTL_W-26)):Math.max(560,Math.min(1800,RTL_W-18))))>24){const o=c.querySelector('details')?.open;c.outerHTML=recTimeline();clearTimeout(RTL_T);if(o)document.querySelector('#view .rec-tl details').open=true}}
 window.addEventListener('resize',()=>{clearTimeout(RTL_T);RTL_T=setTimeout(rtlFit,150)});
 // a shared link (?game=123456&scen=taiwan) opens the new-game screen with that world chosen
 try{const q=new URLSearchParams(location.search),g=q.get('game'),sc=q.get('scen');if(g&&gnoOk(g)){TGNO=+g;if(sc&&(sc==='open'||SCENS.some(x=>x.id===sc)))TSEL=sc;TSCR='new';SHARED=1}}catch(e){}
