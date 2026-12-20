@@ -2688,7 +2688,7 @@ const NODES=[
 ];
 const ND=Object.fromEntries(NODES.map(n=>[n.id,n]));
 // Names in sentence case: ordinary words after the first are lowercase; acronyms, symbols and mixed-case terms (NdFeB, GaN, T-R) keep their capitals.
-const KEEPW=new Set(['Army','Navy','Virginia','Tomahawk','PAC','THAAD','Argentine','Australia','Australian','Balama','Brazilian','Canada','Canadian','Chilean','Chemring','Enka','France','Germany','Italy','Japan','Japanese','Korea','Korean','Lynas','Lynred','Microturbo','Mozambique','Nammo','Nordic','Polish','Portugal','Stibnite','Teck','Thales','Toray','Umicore','Arsenal','Taiwan','Taiwanese','China','Chinese','Russia','Russian','Europe','European']);
+const KEEPW=new Set(['Title','Army','Navy','Virginia','Tomahawk','PAC','THAAD','Argentine','Australia','Australian','Balama','Brazilian','Canada','Canadian','Chilean','Chemring','Enka','France','Germany','Italy','Japan','Japanese','Korea','Korean','Lynas','Lynred','Microturbo','Mozambique','Nammo','Nordic','Polish','Portugal','Stibnite','Teck','Thales','Toray','Umicore','Arsenal','Taiwan','Taiwanese','China','Chinese','Russia','Russian','Europe','European']);
 const ordW=w=>{w=w.replace(/^[(]+|[,;:.)]+$/g,'');return w.length>2&&/^[A-Z][a-z]+$/.test(w)&&!KEEPW.has(w)};
 function sentCase(n){return n.split(' ').map((w,i)=>w.split(/([-\/])/).map((p,j)=>(i===0&&j===0)||!ordW(p)?p:p.toLowerCase()).join('')).join(' ')}
 // a name inside a sentence: its first letter is lowercase too, unless it is an acronym or proper name
@@ -3525,8 +3525,8 @@ const EVENTS=[
   fx:()=>{const p=.15+cnS().heat/120;S._tr=rand('r6')>=p;if(!S._tr){S.truce=false;applyChinaBan();moment({k:`${fmtDate(S.w)} · Annual review of the trade truce`,t:'The truce collapses',v:'Gallium, germanium and antimony bans back in force',tone:'bad',x:'Talks break down, and Beijing reimposes the mineral export bans it suspended in November 2025.'})}},
   body:()=>S._tr?"The truce is extended another year. Markets exhale. Your procurement officials do not.":"Talks break down. Beijing reimposes its mineral export bans. Spot prices outside China jump several-fold overnight.",
   o:[{l:'Noted.',fx:()=>{S.pc+=S._tr?0:12}}]},
- {id:'siteRenew',manual:1,once:false,ic:'📋',t:()=>'Permit renewal contested: '+siteName(S._site.k),pre:'September 2024: EPA and the operator of the Radford Army Ammunition Plant, the Army’s main propellant source, signed a Clean Air Act compliance order on consent.[c:raapepa]',
-  body:()=>{const x=PMD[S._site.permit];return `<p>The <b>${lc(x.n)}</b> for ${siteName(S._site.k).toLowerCase()} is up for renewal (${x.ag}, ${x.law}). The agency wants new monitoring, a tighter limit or another public hearing before it renews. Until it does, the plants run under restrictions.</p><p class="mini">Existing plants renew their operating permits for as long as they run; the permit docket on the Rules & policy tab lists every one.</p>`},
+ {id:'siteRenew',manual:1,once:false,ic:'📋',t:()=>'Permit renewal contested: '+renewItem(S._site.k),pre:'September 2024: EPA and the operator of the Radford Army Ammunition Plant, the Army’s main propellant source, signed a Clean Air Act compliance order on consent.[c:raapepa]',
+  body:()=>{const x=PMD[S._site.permit];return `<p>The <b>${lc(x.n)}</b> for the US plants already running (<b>${renewItem(S._site.k)}</b>) is up for renewal (${x.ag}, ${x.law}). The agency wants new monitoring, a tighter limit or another public hearing before it renews. Until it does, the plants run under restrictions.</p><p class="mini">Existing plants renew their operating permits for as long as they run; the permit docket on the Rules & policy tab lists every one.</p>`},
   o:()=>[{l:'Accept the new conditions and retrofit (−$0.05B; output −15% for 10 weeks)',$:.05,fx:()=>siteHit(.85,10)},
    {l:'Negotiate a consent order (−6 PC; output −15% for 4 weeks)',pc:6,fx:()=>siteHit(.85,4)},
    {dflt:1,l:'Run reduced until the hearing (output −40% for 20 weeks)',fx:()=>siteHit(.6,20)}]},
@@ -5246,7 +5246,7 @@ function swapRcpt(n,fy,c,back,act){if(S.histMode||S.sim)return;receipt({ic:'💵
 
 // title case for tab labels: every word capitalized except short joining words after the first
 const TT_SMALL=new Set(['a','an','and','as','at','but','by','for','from','in','into','nor','of','on','or','per','the','to','via','vs.','with']);
-const ttl=t=>String(t).split(' ').map((w,i,a)=>i&&i<a.length-1&&TT_SMALL.has(w.toLowerCase())?w.toLowerCase():w.replace(/^([“"(]?)(\p{Ll})/u,(m,a,b)=>a+b.toUpperCase()).replace(/-(\p{Ll})/gu,(m,b)=>'-'+b.toUpperCase())).join(' ');
+const ttl=t=>String(t).split(' ').map((w,i,a)=>i&&i<a.length-1&&TT_SMALL.has(w.toLowerCase())?w.toLowerCase():w.replace(/^([“"(]?)(\p{Ll})/u,(m,a,b)=>a+b.toUpperCase()).replace(/-(?!(?:to|of|and|the|in)-)(\p{Ll})/gu,(m,b)=>'-'+b.toUpperCase())).join(' ');
 // the same for text that holds markup: tags are left alone
 const ttlH=t=>String(t).split(/(<[^>]*>)/).map(x=>x[0]==='<'?x:ttl(x)).join('');
 function codSec(){const xs=RULES.filter(r=>isExec(r)&&ruleOn(r.id)&&!codified(r.id)&&!codReqs().some(x=>x.id===r.id));if(!xs.length)return '';
@@ -6088,7 +6088,7 @@ function opsMatch(o,pl){const def=PD[pl.def];if(o.manual)return false;if(o.icOff
 const SITE_F=.35;
 function siteTags(k){if(k.startsWith('L:')){const l=k.slice(2);return ['line','assembly',...(['shells','fires'].includes(l)?['energetic']:[]),...(['surface','subs'].includes(l)?['shipyard']:[])]}
   return [...new Set([...(ARCH[ND[k].arch]?.tags||[]),...(ND[k].tags||[]),k])]}
-const siteName=k=>k.startsWith('L:')?`Existing ${lc(LINES[k.slice(2)].n)} lines`:`Existing ${lc(ND[k].n)} plants`;
+const renewItem=k=>lc(k.startsWith('L:')?LINES[k.slice(2)].n:ND[k].n),siteName=k=>`Existing plants: ${renewItem(k)}`;
 function sitesInit(){S.sites={};const keys=[...ORDER.filter(id=>S.nodes[id].base>.02*S.nodes[id].scale),...Object.keys(LINES).filter(l=>S.lines[l].base>0).map(l=>'L:'+l)];
   for(const k of keys){const tg=siteTags(k),ops=PERMITS.filter(x=>(x.f||'US')===S.fac&&x.ph==='o'&&(x.all||x.tags.some(t=>tg.includes(t))));
     S.sites[k]={ops:ops.map(x=>({id:x.id,next:S.w+1+Math.floor(rand('r42')*x.yrs*52),last:null})),contest:null}}}
