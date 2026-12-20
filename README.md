@@ -8,7 +8,7 @@ China and Russia out-produce the United States in munitions, ships and missiles.
 
 ## How a Game Works
 
-You take office in January 2027 and play two months at a time. The clock stops for every decision, and a report after each turn shows what changed and what your moves set in motion.
+You take office in January 2027 and play two months at a time. The clock stops for every decision and pop-up, and waits for you to continue. A report after each turn shows what changed and what your moves set in motion.
 
 1. **Find what holds output back.** Nine weapon lines draw on 66 materials, components and subsystems. Each line is held back by one limit at a time. Clear it and the next one binds.
 2. **Fix it.** Build a plant, sign an allied deal, buy a stockpile, order more weapons, or change which lines get scarce parts first. Each new plant is funded, contracted, permitted, built, qualified and brought to market, and can get stuck along the way.
