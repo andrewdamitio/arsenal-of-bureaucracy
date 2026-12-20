@@ -53,13 +53,12 @@ This is a game, not a forecast. Enemy production and stocks are ranges, and each
 
 ## What the Model Finds
 
-**Faster process alone does not decide the outcome.** In December 2026, automated players passed each reform for free in January 2027 and played every scenario to 2035, six games each, against the same games without it.
+**Faster process alone does not decide the outcome.** On December 20, 2026, an automated player passed each of 37 reforms for free in January 2027 and played every scenario to 2035, six games each. It also played with no reforms, and with 36 of them together (all but the Affiliates Rule).
 
-- Reforms that speed up permitting, qualification and contracting bring plants online sooner, but rarely change whether a target is met.
-- Lines that fall short in 2035 lack either final-assembly capacity, which takes money, or a scarce input, such as rocket-motor oxidizer, cruise-missile engines, seekers, battery cells, rare earths, graphite or indium.
-- No single reform reliably changed the result. All of them together added about eight points of progress toward the targets and about twenty finished plants, but met few more targets.
-
-These runs date from December 6, 2026, and parts of the model have been updated since.
+- **Reforms save time.** In the Taiwan scenario, passing them together cuts an average new plant from about 195 weeks to about 139, counting expected problems.
+- **No single reform reliably changed the result.** Each finished within about four points of the others in progress toward the targets, a gap small enough to be luck. Multiyear orders and recompeting sole-source lines each added about three finished plants, but no measurable progress.
+- **Together they help, but not enough.** They added six to eight points of progress and about nineteen finished plants, but only about one more target met in every four games.
+- **What still falls short in 2035.** About half of the weapon lines below target lack final-assembly capacity, which takes money. The rest lack a part or material: most often battery cells and their graphite and lithium, then rocket motors and their oxidizer, seekers and cruise-missile engines.
 
 Reform effects follow cited sources, or are labeled as game estimates. They are never raised to make the game winnable, so a scenario's targets may be out of reach under any policy. When they are, that is the finding.
 

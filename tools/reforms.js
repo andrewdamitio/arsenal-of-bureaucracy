@@ -9,11 +9,12 @@
 //       plants finished, with the standard error over the pairs; * marks a difference larger than twice its error.
 //       A reform that changes the bot's choices sends the game down another random path, so all reforms share the luck of the
 //       games without reforms (one run had nearly every reform ahead in Taiwan and behind on the Eastern Flank): treat a few
-//       points as noise. Results are kept in out/reforms/, so a rerun skips games already played (delete the folder after changing the model).
+//       points as noise. The 'vs rest' column takes that shared luck out: it compares each reform with the average of the
+//       other single-reform games on the same seed, so read it first. Results are kept in out/reforms/, so a rerun skips games already played (delete the folder after changing the model).
 // The point is to report what the model says, not to tune it: reform sizes follow their sources (see the reform descriptions).
 const {DEFAULT_HTML,CHROME,OUT}=require('./_env');
 const fs=require('fs'),path=require('path'),{spawn}=require('child_process');
-const IDS=['ceDefense','needAct','dpaMin','ibfPerm','dpaFund','pricefloor','multiyear','acq','r2rReform','antitrust','saws','pubYards','energSrc','seekCommon','cotsAlloc','workforce','expertVisa','slep','readiness','itarReform','jonesReform','byrnes','crAnomaly','qualReform','tariffExempt','acqWorkforce',
+const IDS=['ceDefense','needAct','dpaMin','ibfPerm','dpaFund','pricefloor','multiyear','acq','ota','r2rReform','antitrust','saws','pubYards','energSrc','seekCommon','cotsAlloc','workforce','expertVisa','slep','readiness','itarReform','jonesReform','byrnes','crAnomaly','qualReform','tariffExempt','acqWorkforce',
  'rWOTUS','rNSR','rFAST','rJETO','rQData','rConcQual','rITAR','rAffil','rMSP','rKnown'];
 const SC=['taiwan','flank','cutoff','open'];
 const mode=process.argv[2]||'delays';
@@ -54,10 +55,11 @@ async function bots(seeds,par,ids){
  const q=[...jobs];await Promise.all(Array.from({length:par},async()=>{while(q.length)await run(q.shift())}));
  const get=(id,s,e)=>{const f=path.join(dir,`${id}_${s}_${e}.json`);if(!fs.existsSync(f))return null;const x=JSON.parse(fs.readFileSync(f));const d=x.dump||{},L=x.marks.at(-1);return {pv:d.pv*100,tv:(d.tv??0)*100,share:d.share,fin:L.finished,met:d.met}};
  const st=a=>{const n=a.length,m=a.reduce((x,y)=>x+y,0)/n,sd=Math.sqrt(a.reduce((x,y)=>x+(y-m)**2,0)/Math.max(1,n-1));return {m,se:sd/Math.sqrt(n),n}};
- const rows=['all',...ids].map(id=>{const r={id,sc:{}},A={pv:[],tv:[],share:[],fin:[],met:[]};for(const s of SC){const v=[];for(let e=1;e<=seeds;e++){const b=get('base',s,e),x=get(id,s,e);if(!b||!x)continue;for(const k in A)A[k].push(x[k]-b[k]);v.push(x.pv-b.pv)}if(v.length)r.sc[s]=st(v)}for(const k in A)r[k]=st(A[k]);return r}).sort((a,b)=>b.pv.m-a.pv.m);
+ const rows=['all',...ids].map(id=>{const r={id,sc:{}},A={pv:[],tv:[],share:[],fin:[],met:[]};for(const s of SC){const v=[];for(let e=1;e<=seeds;e++){const b=get('base',s,e),x=get(id,s,e);if(!b||!x)continue;for(const k in A)A[k].push(x[k]-b[k]);v.push(x.pv-b.pv)}if(v.length)r.sc[s]=st(v)}for(const k in A)r[k]=st(A[k]);
+  const w=[];for(const s of SC)for(let e=1;e<=seeds;e++){const x=get(id,s,e),o=ids.filter(i=>i!==id).map(i=>get(i,s,e)).filter(Boolean);if(x&&o.length)w.push(x.pv-o.reduce((a,g)=>a+g.pv,0)/o.length)}r.rest=w.length?st(w):{m:0,se:0};return r}).sort((a,b)=>b.pv.m-a.pv.m);
  const f=(x,w=6)=>((x>=0?'+':'')+x.toFixed(1)).padStart(w),sig=x=>Math.abs(x.m)>2*x.se?'*':' ';
- console.log('\nreform'.padEnd(15),'target pts  ±err   test pts   share   plants   met | target pts by scenario:',SC.join(' '));
- for(const r of rows)console.log(r.id.padEnd(14),f(r.pv.m),'±'+r.pv.se.toFixed(1).padEnd(4)+sig(r.pv),f(r.tv.m,8)+sig(r.tv),f(r.share.m,7)+sig(r.share),f(r.fin.m,7)+sig(r.fin),f(r.met.m,5),' |',SC.map(s=>r.sc[s]?f(r.sc[s].m,6)+sig(r.sc[s]):'').join(''));
+ console.log('\nreform'.padEnd(15),'target pts  ±err    vs rest  ±err   test pts   share   plants   met | target pts by scenario:',SC.join(' '));
+ for(const r of rows)console.log(r.id.padEnd(14),f(r.pv.m),'±'+r.pv.se.toFixed(1).padEnd(4)+sig(r.pv),f(r.rest.m,8)+' ±'+r.rest.se.toFixed(1).padEnd(4)+sig(r.rest),f(r.tv.m,8)+sig(r.tv),f(r.share.m,7)+sig(r.share),f(r.fin.m,7)+sig(r.fin),f(r.met.m,5),' |',SC.map(s=>r.sc[s]?f(r.sc[s].m,6)+sig(r.sc[s]):'').join(''));
  for(const s of SC){const v=[];for(let e=1;e<=seeds;e++){const b=get('base',s,e);if(b)v.push(b)}if(!v.length)continue;const q=k=>st(v.map(x=>x[k]));console.log(`without reforms, ${s}: target progress ${q('pv').m.toFixed(1)} (seed spread ±${(q('pv').se*Math.sqrt(v.length)).toFixed(1)}), test ${q('tv').m.toFixed(1)}, plants ${q('fin').m.toFixed(1)}, targets met ${q('met').m.toFixed(2)}`)}
 }
 (async()=>{if(mode==='delays')await delays(process.argv[3]||'taiwan');
