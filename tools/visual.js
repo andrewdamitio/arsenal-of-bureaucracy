@@ -23,7 +23,7 @@ for(const s of SCN){const su=setup.replace("chooseScen('taiwan')",`chooseScen('$
 const scenShots=s=>[...(s==='taiwan'?[]:[[s+'-brief','d',s+':brief',"S.modal='sbrief';render()"],[s+'-cmd','d',s+':S30',v('cmd')],[s+'-stocks','d',s+':S30',v('arsenal')]]),
   [s+'-2030','d',s+':mid',"S.view='cmd';S.modal='scenMid';render()"],[s+'-2035','d',s+':end',"S.view='cmd';S.modal='scenEnd';render()"]];
 // background work (the do-nothing comparison, value for money) is finished before each screenshot, so every run draws the same thing
-const settle=`if(typeof S==='object'&&S){for(let i=0;i<800&&!(S.base&&S.base.done)&&S.w>=PLAY0;i++)baseTick();for(let k=0;k<6;k++){render();let n=0;while(VFM.q.length&&n<400){vfmWork();n++}VFM.busy=false}S._vdirty=true;render()}`;
+const settle=`if(typeof S==='object'&&S){for(let i=0;i<800&&!(S.base&&S.base.done)&&S.w>=PLAY0;i++)baseTick();for(let k=0;k<6;k++){render();let n=0;while(VFM.q.length&&n<400){vfmWork();n++}VFM.busy=false;n=0;while(typeof PVQ!=="undefined"&&PVQ.q.length&&n<400){pvWork();n++}if(typeof PVQ!=="undefined")PVQ.busy=false}S._vdirty=true;render()}`;
 const quiet=`if(typeof S==='object'&&S){S._rcpt=null;S.moments=[]}{const t=document.getElementById('toasts');if(t)t.innerHTML='';document.getElementById('receipt')?.remove()}`;
 const v=(x,extra='')=>`S.modal=null;S.view='${x}';${extra}S._vdirty=true;render()`;
 // each screen: name, viewport (d desktop, p phone), game state, what to open, optional element to scroll to

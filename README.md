@@ -29,7 +29,11 @@ Each scenario sets targets drawn from public goals and forecasts, and is judged 
 
 The verdict rests on your targets and on one test: whether your stocks, forces and output would cover a campaign, or survive a full Chinese cutoff. All but the Eastern Flank also have a halfway check in January 2030. No target counts while any weapon line makes less than 75% of what it made in January 2027, so you cannot win by neglecting the rest.
 
-**Sufficiency**, the figure in the top bar, is what you and your allies build as a share of what a war with your rival would need. That requirement rises as the rival builds more. It shows where you stand; except in the Open Race, it is not a target.
+**The score is your margin over doing nothing.** The game replays your world in the background with the same luck and no decisions at all. Your margin is how many points of the requirement your decisions add by January 2035. While you play, it compares your 2035 outlook with the do-nothing game's outlook at the same week. At the end, it compares what each actually makes. It sits first in the top bar, on Command, in each two-month report and in each judgment. The targets still decide the verdict, and they are hard to meet; the margin shows how much you did with the hand you were dealt.
+
+**Every decision shows its effect before you make it.** Plants, reforms, executive actions, emergency powers, order requests and the ways past a program's problem each carry an estimate. The estimate gives the points the choice adds to the January 2035 outlook. When the choice changes nothing by 2035, it gives the weeks it saves your programs instead. After each decision, a notice gives the projected 2035 outlook before and after, and your margin.
+
+**Sufficiency** is what you and your allies build as a share of what a war with your rival would need. That requirement rises as the rival builds more. It shows where you stand; except in the Open Race, it is not a target.
 
 ## What the Game Models
 
