@@ -5381,7 +5381,7 @@ const NDT_N={plant:'Plants & Allied Deals',ref:'Reforms',ord:'Orders & Stockpile
 function reqAllHTML(){const r=reqAll(),fy=pkgFY(),m=r.reduce((a,x)=>a+x.m,0),pc=r.reduce((a,x)=>a+x.pc,0);
   if(!r.length)return `<p class="trnone">Nothing is in the FY${fy} request yet. Plants and allied deals are added on <span class="linkn" data-a="brgo" data-v="ndaa" data-t="plant">Plants & Allied Deals</span>, reforms on <span class="linkn" data-a="brgo" data-v="ndaa" data-t="ref">Reforms</span>, and orders and stockpile buys on <span class="linkn" data-a="brgo" data-v="ndaa" data-t="ord">Orders & Stockpiles</span>.</p>`;
   return `<div class="sfwrap"><table class="ctable sfcalc rqall"><tr><th>Item</th><th>Kind</th><th class="num"><span class="xph" data-tip="${tipQ('What Congress would pay for it if it survives the vote, on top of your budget.')}">Congress pays</span></th><th class="num">PC committed</th><th>Worked on</th></tr>
-    ${r.map(x=>`<tr${x.u!=null?` class="trc" data-a="blgo" data-u="${x.u}"`:''}><td>${x.u!=null?`<span class="linkn">${x.n}</span>`:x.n}${x.risk!=null?`<div class="mini">cut risk about ${Math.round(x.risk*100)}%</div>`:''}</td><td class="mini">${x.k}</td><td class="num">${x.m>0?money(x.m):'—'}</td><td class="num">${x.pc||'—'}</td><td><span class="linkn" data-a="brgo" data-v="ndaa" data-t="${x.tab}">${NDT_N[x.tab]}</span></td></tr>`).join('')}
+    ${r.map(x=>`<tr${x.u!=null?` class="trc" data-a="blgo" data-u="${x.u}"`:''}><td>${x.u!=null?`<span class="linkn">${x.n}</span>`:x.n}${x.risk!=null?`<div class="mini">Cut risk about ${Math.round(x.risk*100)}%</div>`:''}</td><td class="mini">${x.k}</td><td class="num">${x.m>0?money(x.m):'—'}</td><td class="num">${x.pc||'—'}</td><td><span class="linkn" data-a="brgo" data-v="ndaa" data-t="${x.tab}">${NDT_N[x.tab]}</span></td></tr>`).join('')}
     <tr class="sftot"><td colspan="2">${r.length} item${r.length===1?'':'s'} in the FY${fy} request</td><td class="num"><b>${money(m)}</b></td><td class="num"><b>${pc}</b></td><td></td></tr></table></div>`}
 function polAreaNow(all){const ok=id=>all.some(D=>D.id===id);let a=null;
   const j=S._jump||'',t=S._scrollTo||'';
@@ -6529,7 +6529,7 @@ function pbHTML(){if(S.fac!=='US')return '';const sites=mapSites(),place=mapPlac
     <div class="pbbar"><button class="pbtn sm primary" data-a="pbplay">▶ Play from 2027</button><input type="range" id="pbr" min="${PLAY0}" max="${w1}" step="1" value="${w1}" aria-label="Date"><b class="pbd">${MY(w1)}</b></div>
     <div class="pbn"></div>
     <div class="tmm pbmap" data-r='${JSON.stringify(ser)}'>${usMapSVG(pins)}</div>
-    <div class="hmleg pbleg">${sw('mpbld','Under way')}${sw('mpok','Producing')}${sw('mplost','Lost')}${sw('mpx mpdim','Running in 2027')}</div></div>`}
+    <div class="hmleg pbleg">${sw('mpx mpdim','Running in 2027')}${sw('mpbld','Under way')}${sw('mpok','Producing')}${sw('mplost','Lost')}</div></div>`}
 const PB={t:null,run:false,last:0};
 function pbSet(w){const m=document.querySelector('.pbmap');if(!m)return;w=Math.round(w);let nu=0,np=0,nl=0;
   for(const c of m.querySelectorAll('circle.pbp')){const s0=+c.dataset.s,f=c.dataset.f?+c.dataset.f:1e9,l=c.dataset.l?+c.dataset.l:1e9,k=w<s0?'pbhide':w>=l?'mplost':w>=f?'mpok':'mpbld';
@@ -8630,7 +8630,7 @@ const xpOn=()=>!!(S&&S.tut); // explanations fold away, except during the tutori
 const XP_SEL=['.pintro','.alintro','.rbintro','.xintro','.wmfoot','.bnsort>.mini:last-child','.ordsec>p.mini','.ctsec',
   '.dsec>h4+p.mini','h4.bh+p.mini','h3+p.mini','h2+.sub','h2+p.mini','.dsec>p.mini:first-of-type','.acard>p.mini'];
 const XP_OPEN=new Set();
-const TT_SEL='.stgh>b,.dsec>h4,h4.bh,.trh>b,.ah>b,h5.mph5,.pdsec>h5,.mkst>b,.mk-st>b,.sr-tiles>div>span,.vbody h3,.bncard h5,.sect.ndadom>span:first-child,.csec:not(.hmsec)>span:first-child,h2.csec,.hb-sub,.cnph>b,.dph>b,.capst:not(.hot) .capth>b,.paper:not(.ctp):not(.evp)>.hd,h5.th5,.pmags>h5';let TT_NAMES=null;
+const TT_SEL='.ckh>div>b,.stgh>b,.dsec>h4,h4.bh,.trh>b,.ah>b,h5.mph5,.pdsec>h5,.mkst>b,.mk-st>b,.sr-tiles>div>span,.vbody h3,.bncard h5,.sect.ndadom>span:first-child,.csec:not(.hmsec)>span:first-child,h2.csec,.hb-sub,.cnph>b,.dph>b,.capst:not(.hot) .capth>b,.paper:not(.ctp):not(.evp)>.hd,h5.th5,.pmags>h5';let TT_NAMES=null;
 function ttlPass(root){if(!root)return;TT_NAMES??=new Set([...Object.values(LINES).map(l=>l.n),...Object.values(ND).map(n=>n.n),...PROJECTS.map(d=>d.n),...ALLY_DEALS.map(d=>d.n)].map(s=>String(s).trim().toLowerCase()));
   for(const el of root.querySelectorAll(TT_SEL)){if(el.dataset.tt||el.closest('.tut-box,#log,.toast,.mvnone'))continue;el.dataset.tt=1;
     // the heading's first piece of text: a text node, or the text of a bold or hover-marked child
@@ -8824,7 +8824,7 @@ ${sv?'':`       <button class="t3-btn ${sv?'plain':'prime'}" data-a="tscr" data-
   const gOn=TGUIDE??!gMem().open;
   const optsTxt=`${TMODE==='sbx'?'Sandbox':'Standard'} · game ${TGNO}${gOn?' · with the tutorial':''}`;
   app.innerHTML=cz(`<div id="title" class="ti3 t3new"><div class="t3-top"><button class="t3-back" data-a="tscr" data-s="menu">‹ Back</button><div class="t3-brand sm"><h1>ARSENAL <small>of</small> BUREAUCRACY</h1></div><span></span></div>
-    <h2 class="t3-h2">Choose your scenario</h2><p class="t3-thesis">Under today’s rules, even a capable player falls short of these targets: new plants take years to permit, fund, staff and supply. The rules are yours to change, through the NDAA, other bills and executive action.</p>${SHARED?`<p class="t3-shared">From a shared link: game <b>${TGNO}</b>, the same world, ready to play. Change the number for a new one.</p>`:''}
+    <h2 class="t3-h2">Choose Your Scenario</h2><p class="t3-thesis">Under today’s rules, even a capable player falls short of these targets: new plants take years to permit, fund, staff and supply. The rules are yours to change, through the NDAA, other bills and executive action.</p>${SHARED?`<p class="t3-shared">From a shared link: game <b>${TGNO}</b>, the same world, ready to play. Change the number for a new one.</p>`:''}
     <div class="t3-cards">${SC.map(x=>`<button class="t3-card ${x.id===cur.id?'on':''}" data-a="tsel" data-s="${x.id}">${art(x.sc,'t3-thumb')}<span class="t3-cn"><b>${x.n}</b><em>${x.sub}</em></span></button>`).join('')}</div>
     <div class="t3-detail">${art(cur.sc,'t3-dart')}<div class="t3-dtext"><div class="t3-dh"><b>${cur.n}</b><em>${cur.sub}</em></div>${det}</div></div>
     <div class="t3-opts2">
@@ -9632,7 +9632,7 @@ function scenBriefHTML(){const sc=S.scen&&SCD[S.scen],yr=w=>dateOf(w).getFullYea
      <li><b>Answer what comes up</b>: lawsuits, permits, strikes and supplier trouble stop programs until you choose a way past them.</li></ul></div>`;
   // the three dates, spaced to scale
   const x0=PLAY0,x1=END_W,X=w=>((w-x0)/(x1-x0)*100).toFixed(1);
-  const pts=sc?[[S.w,'Today','you take office'],[sc.mid,`January ${yr(sc.mid)}`,sc.midLab||'halfway check'],[sc.dl,`January ${yr(sc.dl)}`,'final verdict']]:[[S.w,'Today','you take office'],[END_W,'January 2035','the game ends']];
+  const pts=sc?[[S.w,'Today','You take office'],[sc.mid,`January ${yr(sc.mid)}`,sc.midLab||'Halfway check'],[sc.dl,`January ${yr(sc.dl)}`,'Final verdict']]:[[S.w,'Today','You take office'],[END_W,'January 2035','The game ends']];
   const tl=`<div class="sbtl"><i class="sbtl-line"></i>${pts.map(([w,a,b],i)=>`<div class="sbtl-pt${i?'':' now'}" style="left:${X(w)}%"><i></i><b>${a}</b><span>${b}</span></div>`).join('')}</div>`;
   const res=`<div class="sbres"><span><b>${money(S.budget)}</b> to build with, more each year when the appropriations act passes (1 October if Congress is on time)</span><span><b>${Math.floor(S.pc)}</b> Political Capital to start, more each week (about ${Math.round(pcRate()*52)} a year)</span>${sc?.open&&S.w===PLAY0?`<span class="sbriv">Measured against ${Object.entries(RIVALS).map(([t,v])=>`<button class="btn sm ${(S.rival||'pac')===t?'on':''}" data-a="rival" data-t="${t}">${v.f} ${v.n}</button>`).join(' ')} <em class="mini">until you begin</em></span>`:sc?.open?`<span>Against <b>${RV().f||''} ${RV().n}</b></span>`:sc?`<span>Against <b>${RIVALS[sc.rival].f||''} ${RIVALS[sc.rival].n}</b></span>`:''}</div>`;
   // the situation: the lede before the deadlines, and the deadlines after
