@@ -2023,6 +2023,18 @@ svg.usmap .mpdec,#view .mplr .mpdec{animation:mpPulse 1.4s ease-in-out infinite}
 .ob2 .ob-rm b{font:600 13px var(--f-body)}.ob2 .ob-rm span{font:12px var(--f-body);opacity:.75}.ob2 .ob-rm.on{cursor:default;border-color:#4f7a40}
 .ob2 .ob-ft{margin-top:4px;font:12.5px var(--f-body)}
 .paper .ob2 .ob-t>b{color:#231d14}.paper .ob2 .ob-l{color:#5a4a26}.paper .ob2 .ob-st b{color:#231d14}.paper .ob2 .ob-d{color:#2b241a}
+.ob-cost{margin:-2px 0 8px;padding:6px 10px;border-left:3px solid #a3261c;background:#f7e9e2;font:12.5px/1.45 var(--f-body);color:#5a2a1c}
+.ob-cost b{color:#7a2a20}
+.ob-cost.zero{border-left-color:#b9a77c;background:#f3ecda;color:#5a4e38}
+.ob-cost.zero b{color:#4a3d24}
+.ob-cost span{color:#6b4a3a}
+.opc{font-style:normal;color:#a3261c}
+.dlrow{display:grid;grid-template-columns:minmax(120px,230px) 1fr 160px;gap:10px;align-items:center;padding:6px 0;border-bottom:1px dotted #d6c79f;cursor:pointer;font-size:13px}
+.dlrow:hover>span{color:#8a4a10;text-decoration:underline}
+.dlrow>i{height:8px;border-radius:4px;background:#ece3cc;overflow:hidden}
+.dlrow>i>b{display:block;height:100%;border-radius:4px;background:#a3261c}
+.dlrow>em{text-align:right;font-style:normal;font-variant-numeric:tabular-nums;color:#5a4e38;white-space:nowrap}
+.dlrow>em>b{color:#7a2a20}
 .paper .ob2 .ob-w{background:#efe5c9;border:1px solid #e0d4b4}.paper .ob2 .ob-wl>b{color:#2b241a}.paper .ob2 .ob-bar{background:#e0d4b4}
 .paper .ob2 .ob-rm{background:#fbf7ec;border-color:#d6c79f;color:#2b241a}/* navy = a request to Congress, paid from appropriations; brass = your own budget */
 /* every request to Congress is navy, on any card; your own budget stays brass */
@@ -5676,7 +5688,7 @@ function startProject(id,ct,mode){
     receipt({ic:def.nt?'🌐':def.ally?'🤝':pk?'🏛':'🏗',lab:def.nt?'Offtake signed with a neutral supplier':def.ally?'Allied deal signed':pk?`Requested in the FY${FYOF(p.pkg)} NDAA`:pv.isPlant?'New plant started':'Started',title:def.n,ok:v?.ok,act:pk?`data-a="blgo" data-u="${p.uid}"`:`data-a="prog" data-u="${p.uid}"`,actL:pk?'Track the request on the NDAA tab →':'Open the program →',
       lines:[`Raises <b>${lc(tgt)}</b>.${pk?` ${rk} Political Capital spent. Congress votes on the FY${FYOF(p.pkg)} ${billN()} ~${fmtDate(pkgWhen())}; if it authorizes ${needsContract(def)?'the plant':'it'} and appropriations then pay for it, Congress pays the ${money(c)}, not your budget. It is likelier to cut it the less it holds back output.`:pv.isPlant?` The ${OFFICES[officeOf(def)].n} office runs the contract, permits and construction.`:''}`,v?`<span class="${v.ok?'okt':'amb'}">${v.t}.</span>`:'',`${pv.isPlant?'Output':'Online'} <b>${yr(pv.wOn)}</b>${pv.isPlant&&pv.wFull<END_W?`, full rate <b>${yr(pv.wFull)}</b>`:''}, if it slips as much as your programs have so far${pk?'':` · ${money(c)} committed`}.`]})}
 }
-const pmark=(p,e)=>(p.h=p.h||[]).push({w:S.w,...e}),plose=(p,l,x)=>{(p.lost=p.lost||{})[l]=(p.lost[l]||0)+x;refCredit(p,l,x)};
+const pmark=(p,e)=>(p.h=p.h||[]).push({w:S.w,...e}),plose=(p,l,x)=>{(p.lost=p.lost||{})[l]=(p.lost[l]||0)+x;refCredit(p,l,x);if(x>0&&!p.pkg&&!p.apw&&!S.sim&&!S.histMode&&!S.replay&&dlMine(p)){const d=(S.dlP=S.dlP||{})[p.uid]=S.dlP[p.uid]||{n:projName(p),l:{}};d.l[l]=(d.l[l]||0)+x}};
 // start work before the price is settled: contracting ends in ~4 weeks, the government carries the cost risk
 const ucaCost=p=>projCost(PD[p.def])*.1;
 function ucaOK(p){const def=PD[p.def];return !def.ally&&STAGES[p.stage]==='contract'&&!p.uca&&p.dur[1]-p.prog>6&&!p.obs.length}
@@ -6124,7 +6136,7 @@ function chooseOpt(uid,k){
   log(`${S._auto?'⏱ No decision in time. ':''}${projName(p)}: ${V(od.n)} → ${V(opt.l)}${prob<1?(ok?' ✔':' ✘ failed'):''}`,ok?'':'bad');if(prob<1)rollRec(projName(p),`${V(od.n)} → ${V(opt.l)}`,prob,ok,failWhat(opt.fail,od,PD[p.def]));
   if(eff.spawn){p.obs.shift();pmark(p,{clr:inst.id,how:V(opt.l)});spawnObs(p,V(eff.spawn),true);return}
   const w=Math.round((eff.wait||0)*gfFor(p,()=>waitMult(od,PD[p.def])));if(w>0&&od.layer==='QUAL'&&carveOn('cvQual')&&S.cvT?.cvQual)S.cvT.cvQual.wk+=w/.6-w;
-  if(w>0){inst.wait=w;inst.total=w;inst.label=V(opt.l)+(prob<1&&!ok?' (failed — fallback)':'');inst.after=eff.cancel?'cancel':null}
+  if(w>0){inst.wait=w;inst.total=w;inst.label=V(opt.l)+(prob<1&&!ok?' (failed — fallback)':'');inst.after=eff.cancel?'cancel':null;if(w>=4&&!eff.cancel)try{dlNote(p,od,w)}catch(e){console.error(e)}}
   else if(eff.cancel)cancelProject(p,'mothballed');else{p.obs.shift();pmark(p,{clr:inst.id,how:V(opt.l)})}
 }
 function chooseOps(uid,k){
@@ -8840,6 +8852,10 @@ function applyTrace(){const on=!!traceId&&!!S&&!S.replay;app.classList.toggle('t
   for(const e of app.querySelectorAll('.trc'))e.classList.toggle('hot',e.dataset.pu?(tracePU?e.dataset.pu===tracePU:e.dataset.tn===traceId||up.has(e.dataset.tn)):set.has(e.dataset.n||e.dataset.tn))}
 document.addEventListener('mouseover',e=>{if(!S)return;const el=e.target.closest?.('#main .trc');const id=el?(el.dataset.n||el.dataset.tn):null,pu=el?.dataset.pu||null;if(id!==traceId||pu!==tracePU){traceId=id;tracePU=pu;applyTrace()}});
 // reforms and carve-outs that make this obstacle rarer or shorter, linked to the agenda
+// the score page: weeks lost on the programs you started, and what they cost, by area of the rules
+function dlCard(){const T=dlTot();if(T.wk<1)return '';const rs=Object.entries(T.by).sort((a,b)=>b[1].wk-a[1].wk),mx=Math.max(...rs.map(r=>r[1].wk),1e-9);
+  return `<h5 class="mph5">What delays have cost you</h5><p class="mini">Programs you started lost <b>${wkN(T.wk)}</b> to delays beyond plan: <b>${scTxt(-T.t)}</b>. A delay costs score only when the program adds output by 2035. Each row opens that area’s reforms.</p>`
+    +rs.map(([d,o])=>`<div class="dlrow" ${d!=='other'?`data-a="rbgo" data-d="${d}" data-tip="See the reforms for ${lc(dlDN(d))} on Rules &amp; Policy"`:''}><span>${dlDN(d)}</span><i><b style="width:${Math.max(1.5,o.wk/mx*100).toFixed(1)}%"></b></i><em><b>${fmt(o.wk,0)} wk</b> · ${o.pt>=.005?scTxt(-o.pt):'No score lost'}</em></div>`).join('')}
 function remedies(od){
   const ks=[...new Set([...Object.keys(od.mods||{}),...Object.keys(od.wm||{}),...(od.layer==='QUAL'?['cvQual']:[])])];
   const h=ks.map(k=>{const R=RD[k],C=CD[k],X=R||C;if(!X||!facOk(X))return '';const on=active(k),gf=!on&&BAAJA_SET.has(k)&&S.reforms[k]==='passed';
@@ -8998,13 +9014,14 @@ function obsIfT(od){const os=(V(od.o)||[]).filter(o=>!o.req||passed(o.req)),free
   return paid.length?`the ways past it cost ${paid.slice(0,2).map(o=>obCost(o)+(obW(o)?` and ${obW(o)} weeks`:'')+(o.p&&o.p<1?` (works ${pct(o.p)} of the time)`:'')).join(', or ')}`:'it stops the program until you choose'}
 function obsTip(od){const os=V(od.o)||[];return tipQ(`<b>${V(od.n)}</b> · ${LAYERS[od.layer].n}<br>${String(V(od.t)||'').replace(/\s*\[c:[^\]]+\]/g,'')}<br><b>Ways past it</b><br>${os.map(o=>`• ${V(o.l)}: ${o.req&&!passed(o.req)?`needs ${RD[o.req]?rname(RD[o.req]):'a reform you have not passed'}`:[obW(o)?`${obW(o)} wk`:'no wait',obCost(o),o.p&&o.p<1?`works ${pct(o.p)} of the time`:''].filter(Boolean).join(', ')}`).join('<br>')}`)}
 function obsBlock(od,inst,action,uid,extra=''){
-  const Ly=LAYERS[od.layer],D=LAYER_DOM(od.layer);
-  const more=`${remedies(od)}${D&&S.fac==='US'?`<div class="ob-ft"><span class="linkn" data-a="rbgo" data-d="${D.id}">How ${lc(D.n)} works →</span></div>`:''}`;
-  let h=`<div class="obs ob2" style="border-left-color:${Ly.c}"><div class="ob-hd"><div class="ob-t"><b${OBS_PRE[od.id]?` class="ob-pt" data-tip="${tipQ(`<b>Real precedent</b><br>${OBS_PRE[od.id]}`)}"`:''}>${V(od.n)}</b><span class="ob-l"><i style="background:${Ly.c}"></i>${Ly.n}</span>${extra}</div>${inst.wait>0?`<div class="ob-st"><b>${inst.wait}</b><span>week${inst.wait===1?'':'s'} left</span></div>`:'<div class="ob-st dec"><span>Your decision</span></div>'}</div><p class="ob-d"${OD_S[od.id]?` data-tip="${tipQ(String(V(od.t)).replace(/\s*\[c:[^\]]+\]/g,''))}"`:''}>${OD_S[od.id]||V(od.t)}</p>`;
+  const Ly=LAYERS[od.layer],D=LAYER_DOM(od.layer),pj=action==='opt'&&!inst.wait?S.projects.find(x=>x.uid==uid):null,mine=pj&&dlMine(pj)&&S.w+remW(pj)<=END_W,dc=mine?(dlCost(pj)??dlCalc(pj)):0,dv=mine?dlVal(pj):0,dT=mine?dlTot():null;
+  const rmH=remedies(od),ewk=o=>{if(o.spawn||o.cancel)return 0;const pr=optP(od,o),fl=o.fail||{};return (pr*(+V(o.wait)||0)+(1-pr)*(+V(fl.wait)||0))*waitMult(od,PD[pj.def])};
+  const more=`${rmH}${D&&S.fac==='US'?`<div class="ob-ft"><span class="linkn" data-a="rbgo" data-d="${D.id}">How ${lc(D.n)} works →</span></div>`:''}`;
+  let h=`<div class="obs ob2" style="border-left-color:${Ly.c}"><div class="ob-hd"><div class="ob-t"><b${OBS_PRE[od.id]?` class="ob-pt" data-tip="${tipQ(`<b>Real precedent</b><br>${OBS_PRE[od.id]}`)}"`:''}>${V(od.n)}</b><span class="ob-l"><i style="background:${Ly.c}"></i>${Ly.n}</span>${extra}</div>${inst.wait>0?`<div class="ob-st"><b>${inst.wait}</b><span>week${inst.wait===1?'':'s'} left</span></div>`:'<div class="ob-st dec"><span>Your decision</span></div>'}</div><p class="ob-d"${OD_S[od.id]?` data-tip="${tipQ(String(V(od.t)).replace(/\s*\[c:[^\]]+\]/g,''))}"`:''}>${OD_S[od.id]||V(od.t)}</p>${mine?(dv>=.005?`<div class="ob-cost"><b>Waiting costs your score.</b> <span>This program adds ${scTxt(dv)} to your score; every 13 weeks it waits takes ${pct(Math.min(1,dc*13/dv))} of that.${rmH?' The reforms below make this rarer or shorter.':D?` Reforms in ${lc(D.n)} speed programs like it.`:''}</span></div>`:`<div class="ob-cost zero"><b>Waiting costs time, not score, for now.</b> <span>${capF(dlWhy0(pj))}, so the program adds nothing by 2035 yet.</span></div>`):''}`;
   if(inst.wait>0){const done=Math.max(0,1-inst.wait/Math.max(1,inst.total));h+=`<div class="ob-w"><div class="ob-wl"><span>Getting past it</span><b>${inst.label}</b><em>${pct(done)} done · clears about ${fmtDate(S.w+inst.wait)}${inst.after==='cancel'?' · <span class="redt">then the project is mothballed</span>':''}</em></div><div class="ob-bar"><i style="width:${Math.max(1.5,done*100)}%;background:${Ly.c}"></i></div></div>`}
   else{const dk=defOpt(od);
     if(dk>=0&&!TURN())h+=dTimer(inst.due,V(od.o[dk].l));
-    h+=`${xpOn()?'<div class="ochoose">Each way trades time against Political Capital, money and risk.</div>':''}<div class="opts">${od.o.map((o,k)=>`<button class="btn opt ${k===dk&&!TURN()?'dflt':''}" data-a="${action}" data-u="${uid}" data-k="${k}" ${optOk(o)?'':'disabled'}${optS(od,k)?` data-tip="${tipQ(optExplain(od,o))}"`:''}><span>${o.waiver?'✎ ':''}${V(o.l)}</span><span class="c">${optCost(od,o,optSW(od,k))}</span><span class="ox">${optS(od,k)||optExplain(od,o)}</span></button>`).join('')}</div>`;}
+    h+=`${xpOn()?'<div class="ochoose">Each way trades time against Political Capital, money and risk.</div>':''}<div class="opts">${od.o.map((o,k)=>`<button class="btn opt ${k===dk&&!TURN()?'dflt':''}" data-a="${action}" data-u="${uid}" data-k="${k}" ${optOk(o)?'':'disabled'}${optS(od,k)?` data-tip="${tipQ(optExplain(od,o))}"`:''}><span>${o.waiver?'✎ ':''}${V(o.l)}</span><span class="c">${optCost(od,o,optSW(od,k))}${mine&&dc*ewk(o)>=.005?` · <i class="opc">${scTxt(-dc*ewk(o))}</i>`:''}</span><span class="ox">${optS(od,k)||optExplain(od,o)}</span></button>`).join('')}</div>`;}
   return h+more+`</div>`;
 }
 function spark(t){
@@ -10538,6 +10555,26 @@ function timeHTML(){const d=timeData(),x0=PLAY0,x1=Math.max(S.w,PLAY0+26),W=100,
     <h5 class="th5">Every program you started</h5><div class="gleg">${STAGES.map(s=>`<span><i style="background:${STG_C[s]}"></i>${STEP_N[s]}</span>`).join('')}<span class="mini">· the share at the end of each row is time lost to delay · ✓ finished · ✕ cancelled</span></div>
     <div class="gantt"><div class="gax"><span class="gn"></span><span class="gt">${yrs.join('')}</span><span class="gd"></span></div>${rows||'<p class="mini">No programs yet.</p>'}</div>
     </div><div class="ft trft"><button class="pbtn" data-a="briefopen">🖨 One-page brief</button></div></div>`}
+// ---- what delays cost. A program you started is not in the do-nothing game, so every week it loses comes straight off your score.
+// Its weekly cost: the projection with its finish 13 weeks later, against as it is, per week. Worked out while paused.
+const DLY={busy:false};
+const dlMine=p=>!!p&&!p.inh&&(p.started??0)>=PLAY0;
+const dlDom=l=>[...DOMAINS,XDOM].find(D=>(D.layers||[]).includes(l))||(l==='EXPERT'?XDOM:null);
+function dlCost(p){const c=S.dlc?.[p.uid];return c&&S.w-c.w<26?c.c:null}
+// and what the program adds to your score at all (the projection without it): a program whose line is held back by other inputs adds nothing, so its delays cost nothing
+function dlCalc(p){let c=0,v=0;if(S.w+remW(p)<=END_W)try{const b=projInt(ceilProj({ordFull:1}));c=Math.max(0,(b-projInt(ceilProj({ordFull:1,shift:{[p.uid]:13}})))/SCW()*100/13);v=Math.max(0,(b-projInt(ceilProj({ordFull:1,drop:p.uid})))/SCW()*100)}catch(e){}(S.dlc=S.dlc||{})[p.uid]={w:S.w,c,v};return c}
+const dlVal=p=>{if(dlCost(p)==null)dlCalc(p);return S.dlc[p.uid].v||0};
+const dlTodo=()=>S.projects.find(q=>S.dlP?.[q.uid]&&dlCost(q)==null);
+function dlWork(){DLY.busy=false;if(!S||S.over||S.speed>0||S.sim||S.histMode||S.replay||CFQ)return;const p=dlTodo();if(!p)return;dlCalc(p);DLY.busy=true;setTimeout(dlWork,40)}
+function dlKick(){if(DLY.busy||!S||S.speed>0||S.sim||S.histMode||S.replay||!dlTodo())return;DLY.busy=true;setTimeout(dlWork,300)}
+function dlTot(){const by={};let t=0,wk=0;for(const [u,d] of Object.entries(S.dlP||{})){const c=S.dlc?.[u]?.c;for(const [l,x] of Object.entries(d.l)){const D=dlDom(l)?.id||'other',o=by[D]=by[D]||{pt:0,wk:0};o.wk+=x;wk+=x;if(c!=null){o.pt+=x*c;t+=x*c}}}return {t,wk,by}}
+const dlDN=id=>{if(id==='money')return 'Funding';const D=[...DOMAINS,XDOM].find(x=>x.id===id);return D?ttl(D.n):'Other'};
+// why a program adds nothing to your score by 2035
+function dlWhy0(p){const d=PD[p.def],c=d?.t?.line;if(!c)return 'what it supplies is not what holds your lines back';const r=(ceilProj({ordFull:1}).out['L:'+c]||[]).slice(-1)[0];return r&&r[4]!=null&&shareAt(c,r[4],END_W)>=.999?'its line meets the requirement by 2035 without it':'other inputs hold its line back'}
+const wkN=x=>`${fmt(x,0)} week${Math.round(x)===1?'':'s'}`;
+// a problem decided with a wait: what it costs, and what delays have cost so far
+function dlNote(p,od,w){if(S.sim||S.histMode||S.replay||CF_RUN||!dlMine(p))return;const c=dlCost(p)??dlCalc(p),v=dlVal(p),pt=c*w,T=dlTot(),top=Object.entries(T.by).sort((a,b)=>b[1].wk-a[1].wk)[0];
+  toast(`<b>Delay: ${projName(p)}, ${w} weeks</b> (${mclean(V(od.n))})<br>${v<.005?`No cost to your score yet: ${dlWhy0(p)}, so it adds nothing by 2035`:`About <b>${scTxt(-pt)}</b> off your score, ${pct(Math.min(1,pt/v))} of what this program adds`}.${T.wk>=1?`<br><span class="dim">Delays so far: ${wkN(T.wk)} on your programs${T.t>=.005?`, ${scTxt(-T.t)}`:''}${top?`; most in ${lc(dlDN(top[0]))}`:''}.</span>`:''}`,'',{a:'why',k:'base'},6500)}
 // ---- value for money: points of the 2035 outlook per $1B, worked out in the background for the options on screen
 const VFM={k:'',m:{},x:{},q:[],busy:false};
 function vfmKey(){return S.w+'|'+uidN+'|'+S.projects.length+'|'+JSON.stringify(S.ord||{})}
@@ -10964,7 +11001,7 @@ function whyHTML(){const k=S.whyK,c=S.whyC,R=S._R||production(false),A=AL(),cs=O
     const mch=(()=>{const h=(S.mgnH||[]).filter(p=>p[0]<=S.w),bp=(basePts()||[]).filter(p=>p[3]!=null&&p[0]<=S.w).map(p=>[p[0],p[3]*100]);if(m&&!m.fin)h.push([S.w,m.o,m.bp]);const pts=h.map(p=>[p[0],p[1]*100]);if(pts.length<2||!bp.length)return '';
       const vs=[...pts.map(p=>p[1]),...bp.map(p=>p[1])];return `<h5 class="mph5">Your score as you played</h5>${MP.chart(pts,{lo:Math.max(0,Math.floor((Math.min(...vs)-6)/5)*5),hi:Math.min(100,Math.ceil((Math.max(...vs)+6)/5)*5),f:x=>fmt(x,0)+'%',alt:bp,altL:'Doing nothing',endL:x=>pct(x/100),tipF:(w,v,a)=>`<b>${fmtDate(w)}</b><br>You, averaged 2027–2035: ${pct(v/100)}${a!=null?`<br>Doing nothing: ${pct(a/100)}<br>Margin: ${mgnF(v/100-a/100)}`:''}`})}<p class="mini">Solid: your share of the requirement averaged over 2027–2035, so far plus projected, week by week. Dashed: the do-nothing game, measured the same way. The gap is your margin.</p>`})();
     body=m?tiles([tile('Margin, projected',mgnF(m.v),`<i class="trd ${m.v>=.0005?'up':m.v<=-.0005?'dn':''}">the score</i>`),tile('You, averaged 2027–2035',pct(m.o),'<i class="trd">so far, then your outlook</i>'),tile('Doing nothing',pct(m.bp),'<i class="trd">measured the same way</i>')])
-      +(b?`<p class="mini">Today: you make <b>${pct(now)}</b> of the requirement; doing nothing, <b>${pct(b[1])}</b> (${mgnF(now-b[1])}).</p>`:'')+mch
+      +(b?`<p class="mini">Today: you make <b>${pct(now)}</b> of the requirement; doing nothing, <b>${pct(b[1])}</b> (${mgnF(now-b[1])}).</p>`:'')+mch+dlCard()
       +fx(`Your game is played again from January 2027 <b>with the same luck and no decisions at all</b>: no programs, orders, deals, reforms or rules beyond what was already under way, and the default for every event and problem. Both are scored the same way: the share of the requirement averaged over every week from January 2027 to January 2035, what has happened so far plus the projection for the years left. The do-nothing game is projected at the same week, so your margin never uses luck that has not happened yet. Something that lands early counts for more years than something that lands late.`)
       +note('On the charts:',`the dashed gray line is this do-nothing game. Luck is shared where it can be, but different decisions can still change which events strike, so small differences are noise. For what reforms would have added to your plan, see <span class="linkn" data-a="cfopen">What it would have taken →</span>`)
       :b?tiles([tile('Your game',pct(now),'<i class="trd">sufficiency today</i>'),tile('Doing nothing',pct(b[1]),'<i class="trd">same luck, no decisions</i>'),tile('Your decisions',Math.abs(now-b[1])<.0005?'0 pt':`${now>=b[1]?'+':'−'}${fmt(Math.abs(now-b[1])*100,1)} pt`,Math.abs(now-b[1])<.0005?'<i class="trd">no difference yet</i>':`<i class="trd ${now>=b[1]?'up':'dn'}">${now>=b[1]?'ahead of':'behind'} doing nothing</i>`)])
@@ -11100,7 +11137,7 @@ function renderReceipt(){let el=document.getElementById('receipt');if(!el){el=do
 const nodeVerdict=id=>launchVerdict({t:{node:id}});
 function sbxFill(){if(S&&S.sandbox){if(S.pc<5000)S.pc=9999;if(S.budget<5000)S.budget=9999}}
 function topFit(){const t=document.getElementById('top');if(!t)return;t.classList.remove('tfit1','tfit2');const over=()=>{const b=t.querySelector('.turnbtn');return t.scrollWidth>t.clientWidth+1||(b&&b.getBoundingClientRect().right>document.documentElement.clientWidth-2)};if(!over())return;t.classList.add('tfit1');if(over())t.classList.add('tfit2')}
-function render(){if(!S){renderTitle();return}{const tb=document.getElementById('toasts');if(tb)tb.style.visibility=TQ_M.includes(S.modal)?'hidden':''} /* no news pop-ups over a review or verdict */if(TQ.length&&!TQ_M.includes(S.modal)){const q=TQ.slice(-3);TQ=[];setTimeout(()=>q.forEach(a=>toast(...a)),300)}if(S._trnDue&&S.trnRep&&!S.modal&&!S.queue.length&&!decisionsPending()&&!S.sim){S._trnDue=0;S.modal='turn'}if(S.pc<0)S.pc=0;try{mcheck();if(!S.mh?.length)mhist(true)}catch(e){console.error(e)}if(!S.sim&&S.w>=PLAY0&&!(S.base&&S.base.done&&S.base.k===baseKey())&&!BASEQ.busy){BASEQ.busy=true;setTimeout(()=>{BASEQ.busy=false;baseTick()},1500)}sbxFill();try{trkUpdate()}catch(e){console.error(e)}renderGame();renderModal();pbMount();renderMoment();try{mnav();guideBody()}catch(e){console.error(e)}try{ttlPass(document.getElementById('app'));ttlPass(document.getElementById('ov'));xpPass(document.getElementById('app'));xpPass(document.getElementById('ov'));tipPass(document.getElementById('app'));tipPass(document.getElementById('ov'))}catch(e){console.error(e)}rehover();renderReceipt();try{topFit()}catch(e){}}
+function render(){if(!S){renderTitle();return}try{dlKick()}catch(e){}{const tb=document.getElementById('toasts');if(tb)tb.style.visibility=TQ_M.includes(S.modal)?'hidden':''} /* no news pop-ups over a review or verdict */if(TQ.length&&!TQ_M.includes(S.modal)){const q=TQ.slice(-3);TQ=[];setTimeout(()=>q.forEach(a=>toast(...a)),300)}if(S._trnDue&&S.trnRep&&!S.modal&&!S.queue.length&&!decisionsPending()&&!S.sim){S._trnDue=0;S.modal='turn'}if(S.pc<0)S.pc=0;try{mcheck();if(!S.mh?.length)mhist(true)}catch(e){console.error(e)}if(!S.sim&&S.w>=PLAY0&&!(S.base&&S.base.done&&S.base.k===baseKey())&&!BASEQ.busy){BASEQ.busy=true;setTimeout(()=>{BASEQ.busy=false;baseTick()},1500)}sbxFill();try{trkUpdate()}catch(e){console.error(e)}renderGame();renderModal();pbMount();renderMoment();try{mnav();guideBody()}catch(e){console.error(e)}try{ttlPass(document.getElementById('app'));ttlPass(document.getElementById('ov'));xpPass(document.getElementById('app'));xpPass(document.getElementById('ov'));tipPass(document.getElementById('app'));tipPass(document.getElementById('ov'))}catch(e){console.error(e)}rehover();renderReceipt();try{topFit()}catch(e){}}
 
 /* ---------- saving: autosave in this browser, plus a file to download or load ---------- */
 const SAVE_K='aob.save.v1',SAVE_SKIP=new Set(['_cpjX','_cpj','_R','_RS','_RSof','_tbA','_prC','_sc','_np','_pvc','_sp','_reel','_flW','_handT0']);
