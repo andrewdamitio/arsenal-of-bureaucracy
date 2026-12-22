@@ -1608,6 +1608,20 @@ body.g-no-strain #top [data-k="strain"],body.g-no-lev #top [data-k="lev"],body.g
 #view .rbdom .rstep>b{padding-left:22px;line-height:1.25}
 #view .rbdom .rstep::before{content:counter(rstep);position:absolute;left:9px;top:8px;width:16px;height:16px;border-radius:50%;background:#e4d9bb;color:#6b5a35;font:700 10.5px/16px var(--f-body);text-align:center}
 #view .rbdom .rstep.hot::before{background:#a3261c;color:#fff}#view .rbdom .rstep.warm::before{background:#c9952a;color:#231a0c}
+#view .rbdom .rstep{padding:9px 10px 8px;gap:3px}
+#view .rbdom .rstep>b{font-size:13.5px}
+#view .rbdom .rstep .rsd{font-size:12.5px;line-height:1.4;color:#5c4f33;margin-bottom:8px}
+.rsst{margin-top:auto;padding-top:7px;border-top:1px solid #e3d8bc;display:grid;grid-template-columns:1fr auto;gap:3px 6px;align-items:baseline;font-size:12px;line-height:1.3}
+.rsst .k{color:#7a6a48}
+.rsst .v{font-weight:700;text-align:right;font-variant-numeric:tabular-nums;color:#2d261a;white-space:nowrap}
+.rsst .rsp{font-size:14px;color:#3f6b33}
+.rstep.warm .rsst .rsp{color:#9a6b10}
+.rstep.hot .rsst .rsp{color:#a3261c}
+.rsst .rsbar{grid-column:1/-1;height:4px;border-radius:2px;background:#ece3cc;overflow:hidden;margin:0 0 1px}
+#view .rbdom .rstep .rsd *{white-space:nowrap}
+.rsst .rsbar>i{display:block;height:100%;border-radius:2px;background:#5f8f4e}
+.rstep.warm .rsbar>i{background:#c9952a}
+.rstep.hot .rsbar>i{background:#a3261c}
 #view .rbdom .rstep .odds{margin-top:auto;padding-top:4px}
 /* area headings */
 #view .rbdom{margin:14px 0;border:1px solid var(--paperEdge);border-radius:7px;background:var(--paperCard);padding:0 14px 12px;overflow:hidden}
@@ -5368,7 +5382,7 @@ function polDomHTML(D){const ids=domIds(D.id),rs=RULES.filter(r=>r.dom===D.id);
       // the permits behind this step: in every program's plan, or only in some programs' plans
       const pm=typeof PMD!=='undefined'?Object.values(PMD).filter(x=>x.ph==='b'&&(x.ob||[]).some(i=>i!=='lawsuit'&&ids2.includes(i))):[],inPlan=pm.length?(pm.some(x=>x.all)?'In every program’s plan':'In plans that need it'):'',pw=pm.length?Math.max(...pm.map(x=>x.w)):0;
       const dl=os.length?Math.round(Math.max(...odds.map(x=>x.who?obsEW(x.o,x.who):0))):0;
-      return `<div class="rstep ${mx>=.4?'hot':mx>=.2?'warm':''}" data-tip="${tipQ(os.length?`${inPlan?`${inPlan}: the time it normally takes${pw?`, about ${pw} weeks for a new plant,`:''} is already in the schedule; a program’s own page shows its share. `:''}The delay risk is the chance it takes longer than planned, for the most exposed program you could start now:<br>`+odds.map(x=>`<b>${ttl(V(x.o.n))}</b>: up to ${pct(x.c)}${x.who?` (${x.who.n})`:''}`).join('<br>'):t)}"><b>${ttl(nm)}</b><span class="mini">${t}</span>${inPlan?`<span class="mini rsplan">${inPlan}${pw?` · ~${pw} wk for a new plant`:''}</span>`:''}${os.length?`<span class="odds">${pct(mx)} <em>delay risk</em></span>${dl>=1?`<span class="mini rsdl">~${dl} wk if it happens</span>`:''}`:cr?`<span class="odds">${S.cr>0?S.cr+' wk left':'None now'}</span>`:bj?`<span class="odds">${S.truce?'Suspended':'In force'}</span>`:nm==='Range time'?(()=>{const q=poolState().ranges;return q?`<span class="odds">${q.d}/${fmt(q.cap,0)} slots</span>`:''})():`<span class="odds mini">No delay</span>`}</div>`}).join('<span class="sarr">→</span>'):'';
+      return `<div class="rstep ${mx>=.4?'hot':mx>=.2?'warm':''}" data-tip="${tipQ(os.length?`${inPlan?`${inPlan}: the time it normally takes${pw?`, about ${pw} weeks for a new plant,`:''} is already in the schedule; a program’s own page shows its share. `:''}The delay risk is the chance it takes longer than planned, for the most exposed program you could start now:<br>`+odds.map(x=>`<b>${ttl(V(x.o.n))}</b>: up to ${pct(x.c)}${x.who?` (${x.who.n})`:''}`).join('<br>'):t)}"><b>${ttl(nm)}</b><span class="mini rsd">${t}</span>${os.length?`<div class="rsst">${D.id==='permit'?`<span class="k">Planned</span><span class="v">${pw?`~${pw} wk`:'None'}</span>`:''}<span class="k">Delay risk</span><span class="v rsp">${pct(mx)}</span><span class="rsbar"><i style="width:${Math.min(100,mx*100).toFixed(0)}%"></i></span><span class="k">If delayed</span><span class="v">${dl>=1?`+${dl} wk`:'Under 1 wk'}</span></div>`:cr?`<span class="odds">${S.cr>0?S.cr+' wk left':'None now'}</span>`:bj?`<span class="odds">${S.truce?'Suspended':'In force'}</span>`:nm==='Range time'?(()=>{const q=poolState().ranges;return q?`<span class="odds">${q.d}/${fmt(q.cap,0)} slots</span>`:''})():`<span class="odds mini">No delay</span>`}</div>`}).join('<span class="sarr">→</span>'):'';
   const tbl=rows=>`<table class="ctable lev rbt"><colgroup><col style="width:100px"><col style="width:44%"><col></colgroup>${rows.join('')}</table>`;
   return `<div class="rbdom pdom1" id="rb-${D.id}">
    ${stalled.length?`<div class="mini pdstall">Stalled now: ${stalled.map(p=>`<span class="linkn" data-a="prog" data-u="${p.uid}">${projName(p)}</span>`).join(', ')}</div>`:''}
