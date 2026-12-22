@@ -7761,7 +7761,7 @@ function facCard(x){const sl=slipF().f,yr=w=>dateOf(w).getFullYear();
   if(x.p){const p=x.p,def=x.def,tgt=def.t.node?ND[def.t.node].n:LINES[def.t.line].n,tn=def.t.node||'L:'+def.t.line,D=p.dur[3],[stT,stC]=progStatus(p,true);
     const steps=FSTEP.map((n,i)=>{const skip=i<6&&p.dur[i]===0,cls=skip?'skip':i<p.stage?'done':i===p.stage?'cur':'';const f=i===p.stage&&p.dur[i]?Math.min(1,p.prog/p.dur[i]):0;return `<div class="fsg ${cls}"><i style="width:${cls==='cur'?f*100:0}%"></i><span>${n}</span></div>`}).join('');
     const pre=p.dur.slice(p.stage,3).reduce((a,b)=>a+b,0)-(p.stage<3?p.prog:0);
-    const bar=p.stage<3?`<div class="fbig"><span>Construction</span><b>Not started</b><span class="mini">groundbreaking ~${yr(Math.round(S.w+pre*sl))}</span></div>`
+    const bar=p.stage<3?`<div class="fbig"><span>Groundbreaking</span><b>~${yr(Math.round(S.w+pre*sl))}</b><span class="mini">at your track record</span></div>`
       :p.stage===3?`<div class="fbig"><span>Construction</span><div class="nb"><i style="width:${Math.min(100,p.prog/D*100)}%;background:#d9a441"></i></div><b>${pct(Math.min(1,p.prog/D))}</b><span class="mini">${fmt(p.prog,0)} of ${D} wk</span></div>`
       :`<div class="fbig"><span>Construction</span><b class="okt">Complete</b><span class="mini">now ${STAGE_L[STAGES[p.stage]].toLowerCase()}</span></div>`;
     const its=permitItems(p,true,null).filter(i=>i.ph==='b'&&i.st!=='covered'),cnt=k=>its.filter(i=>i.st===k).length;
@@ -7770,7 +7770,7 @@ function facCard(x){const sl=slipF().f,yr=w=>dateOf(w).getFullYear();
       <div class="fsteps">${steps}</div>${bar}
       <div class="fln"><span class="${stC}">${stT}</span></div>
       <div class="fln mini"><span class="linkn" data-a="pmgo">📋 ${perm}</span></div>
-      <div class="fln mini">Output starts ~<b>${yr(Math.round(S.w+remW(p)*sl))}</b> at your track record (${yr(S.w+remW(p))} on schedule) · ${money(p.spent||0)} obligated</div></div>`}
+      <div class="fln mini"><span class="xph" data-tip="At your track record so far; on schedule it would start in ${yr(S.w+remW(p))}.">Output from ~<b>${yr(Math.round(S.w+remW(p)*sl))}</b></span> (${yr(S.w+remW(p))} on schedule) · ${money(p.spent||0)} obligated</div></div>`}
   const pl=x.pl,isL=pl.kind==='line',L=isL?LINES[pl.target]:null,tn=(isL?'L:':'')+pl.target,tgt=isL?L.n:ND[pl.target].n,out=pl.gain*pl.yield*plantMult(pl),P=S._R.P;
   const steps=FSTEP.map((n,i)=>`<div class="fsg ${i<6||pl.full?'done':'cur'}"><i style="width:${i===6&&!pl.full?pl.yield/.9*100:0}%"></i><span>${n}</span></div>`).join('');
   return `<div class="fkcard ${x.stalled?'fstall':''} trc" data-tn="${tn}" data-pu="${pl.uid}"><div class="fch"><span class="fic">${x.stalled?'⚠':'🏭'}</span><div><b class="linkn" data-a="prog" data-u="${pl.uid}">${pl.nm}</b><div class="mini">${facKind(x.def)} · makes <span class="linkn" data-a="node" data-n="${tn}">${tgt}</span> · running since ${yr(pl.start)}</div></div></div>
@@ -9270,7 +9270,7 @@ function recBody(){const R=S._R||production(false),r0=S.rec0,cs=Object.keys(LINE
   const ex=S.hist.filter(x=>x.expo!=null).map(x=>[x.w,x.expo]);ex.push([S.w,S.exposure]);
   const sp=S.hist.filter(x=>x.spent!=null).map(x=>[x.w,x.spent]);sp.push([S.w,spent]);
   h+=recTimeline()+`<div class="rec-charts two"><div class="acard"><div class="ah"><b>Chinese and Russian content in what you build</b></div>${lineChart({unit:'Share of inputs',W:440,H:150,yMax:Math.max(.05,...ex.map(x=>x[1]))*1.1,yFmt:v=>pct(v),vf:v=>pct(v),series:[{pts:ex,c:'#b0453a',wd:2.2,n:'Chinese and Russian content'}]})}</div>
-    <div class="acard"><div class="ah"><b>Money spent since January 2027</b></div>${lineChart({unit:'Cumulative spending',W:440,H:150,yMax:Math.max(1,...sp.map(x=>x[1]))*1.08,yFmt:v=>'$'+fmt(v,0)+'B',vf:v=>money(v),series:[{pts:sp,c:'#8a6a1f',wd:2.2,n:'Spent'}]})}</div></div>`;
+    <div class="acard"><div class="ah"><b>Money spent since January 2027</b></div>${lineChart({unit:'Cumulative spending',W:440,H:150,yMax:Math.max(1,...sp.map(x=>x[1]))*1.08,yFmt:v=>'$'+fmt(v,Math.abs(v-Math.round(v))>.05?1:0)+'B',vf:v=>money(v),series:[{pts:sp,c:'#8a6a1f',wd:2.2,n:'Spent'}]})}</div></div>`;
   h+=billTable();if(REFORMS.some(R=>passed(R.id)))h+=`<div class="pdg">What your reforms were worth so far</div>${refWorthHTML(false)}`;
   // line by line
   h+=`<div class="pdg">Line by line</div><table class="ctable rec-lines"><tr><th>Line</th><th colspan="3">⟳ Output per year (flow)</th><th colspan="2">📦 In service (stock)</th></tr><tr class="sub"><th></th><th>Jan 2027</th><th>Now</th><th>${RV().n} now</th><th>Jan 2027</th><th>Now</th></tr>`+
@@ -10919,8 +10919,10 @@ function statsBody(){const R=S._R||production(false),cs=Object.keys(LINES),sc=S.
   const ids=Object.keys(S.know),avgK=ids.reduce((a,id)=>a+S.know[id],0)/Math.max(1,ids.length),lowK=ids.slice().sort((a,b)=>S.know[a]-S.know[b])[0];
   const sh=cs.map(c=>[c,Math.min(1,(R.out[c].yr+allyOut(c))/Math.max(reqOut(c),1e-9))]).sort((a,b)=>a[1]-b[1]);
   const divs=(S.divIds||[]).length,strNet=(S.divLoad||0)*DIV_STRAIN*52-(divOn()?0:S.strain>0||divs?STRAIN_REC*52:0);
+  const mg=S.fac==='US'?margin():null,dT=dlTot();
   const top=[
-   card('suff','','Sufficiency',pct(raceIdx(R.out)),'',null,`Weakest line: <b>${LINES[sh[0][0]].n}</b> at ${pct(sh[0][1])} of its requirement.`,'Against what a war with your rival would need: a diagnostic. Your mandate’s targets and test are the score.'),
+   ...(S.fac==='US'?[card('base','','Margin',mg?mgnF(mg.v):'…','',null,mg?`You, averaged 2027–2035: <b>${pct(mg.o)}</b>; doing nothing: ${pct(mg.bp)}.${dT.t>=.005?` Delays on your programs: ${scTxt(-dT.t)}.`:''}`:'The do-nothing game is still being worked out.','The score: the points of the requirement your decisions add over doing nothing.')]:[]),
+   card('suff','','Sufficiency',pct(raceIdx(R.out)),'',null,`Weakest line: <b>${LINES[sh[0][0]].n}</b> at ${pct(sh[0][1])} of its requirement.`,'Against what a war with your rival would need, today. Your score averages it over 2027–2035, against doing nothing.'),
    card('pc','','Political Capital',`${Math.floor(S.pc)}`,chg('pc',S.pc,true,x=>fmt(x,0)+MP.yl()),MP.series('pc',S.pc),`${parts[0]}: ${parts[1]>=0?'+':'−'}${fmt(Math.abs(parts[1]*52),0)} a year.`,`Pays for votes and fights. Election odds now ${pct(elecOdds())}.`),
    card('budget','','Budget',money(S.budget),chg('budget',S.budget,true,x=>money(x)+MP.yl()),MP.series('budget',S.budget),`Next appropriation +${money(nextFunds().amt)} ~${fmtDate(nextFunds().w)}.`,'Builds now, without waiting for Congress.'),
    card('req','',`FY${pkgFY()} request`,money(pkgSum()),'',null,`${pkgItems().length} plant${pkgItems().length===1?'':'s'}, ${refReqs().length} reforms, ${ordReqs().length} order increases.`,`Congress votes ~${fmtDate(pkgWhen())} and pays for what it funds.`),
