@@ -9474,8 +9474,10 @@ function mvRec(prev,cur,ran){if(!mOn())return;S.moves=S.moves||[];const A=S.acts
   if(ra&&!acts.some(a=>a.t==='prj')&&!ruleOn(ra.id)){const v=rulePV(RD2[ra.id],S.rproc?.[ra.id]?.k||defRoute(RD2[ra.id]),1);m.rv={id:ra.id,n:v.rows.length,saved:Math.round(v.saved),d:v.dl||{},nw:v.nw?Math.round(v.nw.e0-v.nw.e1):0}}
   S.moves.push(m);try{mvToast(prev,cur,acts)}catch(e){console.error(e)}}
 // after each decision: the January 2035 outlook before and after it, and the margin; a request counts once Congress acts
-function mvToast(prev,cur,acts){if(!prev||S.tut&&!S.tut.solo)return;const cs=Object.keys(LINES),avg=o=>cs.reduce((a,c)=>a+(o['L:'+c]?.end??0),0)/cs.length,a=avg(prev),b=avg(cur),dd=(b-a)*100,mg=margin(),p1=x=>fmt(x*100,1)+'%';
+// reforms and rules carry no score claim (later plants change what they are worth), and a notice that nothing changed is noise
+function mvToast(prev,cur,acts){if(!prev||S.tut&&!S.tut.solo)return;if(acts?.length&&acts.every(a=>['ref','rule','repeal','rreq'].includes(a.t)))return;const cs=Object.keys(LINES),avg=o=>cs.reduce((a,c)=>a+(o['L:'+c]?.end??0),0)/cs.length,a=avg(prev),b=avg(cur),dd=(b-a)*100,mg=margin(),p1=x=>fmt(x*100,1)+'%';
   const b0=S._mgSeen,sd=mg&&b0!=null?(mg.v-b0)*100:null;
+  if(sd!=null?Math.abs(sd)<.005:Math.abs(dd)<.05)return;
   toast(sd!=null?`<b>Your score: ${mgnF(b0)} → ${mgnF(mg.v)}</b> over doing nothing${Math.abs(sd)<.005?' (no change)':''}<br><span class="dim">January 2035 outlook: ${p1(a)} → ${p1(b)}</span>`:`<b>January 2035 outlook: ${p1(a)} → ${p1(b)}</b> (${Math.abs(dd)<.05?'no change':ptTxt(dd)})`,(sd??dd)>=.005?'good':'',{a:'why',k:'base'})}
 // a move’s title and what it builds
 function mvTitle(m){const a=m.acts.find(x=>x.t==='prj')||m.acts[0];if(!a)return {t:m.why,kind:'ev',now:'Decided.',sub:'event'};
