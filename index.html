@@ -2206,7 +2206,7 @@ html body #supply .csec,html body #right .csec{padding-top:12px!important;paddin
 /* precedents, what held you back, the trades pipeline */
 .ob2 .ob-pre{margin:-2px 0 8px!important;padding:6px 10px;border-left:3px solid #8a6a1f;background:#0000000a;font:12.5px/1.45 var(--f-body)!important}.ob2 .ob-pre b{font:700 11.5px var(--f-body);letter-spacing:.02em;margin-right:4px}
 .paper .ob2 .ob-pre{background:#efe5c9;color:#3a3020}
-.trp .hb-lede{margin-bottom:10px}.trp .hb-l{padding:7px 0;border-bottom:1px dotted #d6c79f}.trp .hb-h{display:flex;justify-content:space-between;gap:10px}.trp .hb-h b{font:700 14.5px var(--f-head);color:#231d14}.trp .hb-h span{font:12.5px var(--f-body);color:#6b5a35}.hb-h .hbbar{display:flex;align-items:center;gap:8px;white-space:nowrap}.hb-h .hbbar .yrvb{width:150px}
+.trp .hb-lede{margin-bottom:10px}.trp .hb-l{padding:7px 0;border-bottom:1px dotted #d6c79f}.trp .hb-h{display:flex;justify-content:space-between;gap:10px}.trp .hb-h b{font:700 14.5px var(--f-head);color:#231d14}.trp .hb-h span{font:12.5px var(--f-body);color:#6b5a35}.hbbar{display:flex;align-items:center;gap:8px;white-space:nowrap}.hbbar .yrvb{width:90px;flex:none}.hb-h .hbbar .yrvb{width:150px}.cbmore{color:#8a6a1f;border-bottom:1px dotted #8a6a1f;cursor:help;font-size:12px;margin-left:4px}.bchleg{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12px;color:#6b5a35;margin:2px 0 10px}.bchleg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
 .trp .hb-r{margin-top:3px;font:13px/1.5 var(--f-body);color:#3a3020}.trp .hb-r .okt{font-weight:600}
 #right .capx{padding:4px 10px 9px}#right .capx p{margin:0 0 6px;line-height:1.4}#right .capx .wfrows{display:grid;grid-template-columns:1fr auto;gap:2px 10px;margin:4px 0 6px}#right .capx .wfrows>div{display:contents}#right .capx .wfrows b{text-align:right}#right .capx .wftr{color:#c9b98f}#right .capx .wfbtn{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .bngrid>div:nth-child(3) .bnc.bnp,.bnc.bnp{display:block;margin:4px 0 10px}.bnph{display:flex;align-items:center;justify-content:space-between;gap:8px}
@@ -6153,7 +6153,9 @@ function cbTick(){if(S.fac!=='US'||S.histMode||S.sim)return;cvTick();
   for(const x of wfCo())if(!x.cbd&&x.due<=S.w&&x.w0>=PLAY0){x.cbd=1;cbAdd('wf',20,`The apprenticeship cohort you funded in ${monYr(x.w0)} has qualified: half a crew more of welders, pipefitters and electricians, for good.`)}}
 // one line per stockpile in the final report: its draws added up
 function cbMerge(L){const out=[],st={};for(const x of L){if(x.k!=='stock'||!x.id){out.push(x);continue}const m=st[x.id];if(!m){st[x.id]={...x};out.push(st[x.id]);continue}m.n+=x.n;m.w=Math.max(m.w,x.w);m.a=Math.min(m.a,x.a);m.v=Math.round(m.n*.5);m.t=`The ${lc(ND[x.id].n)} stockpile you added to through the NDAA covered ${m.n} weeks of shortfall in all, between ${monYr(m.a)} and ${monYr(m.w)}.`}return out}
-const cbRow=x=>`<div class="trn ${x.v<0?'bad':'good'}"><span class="trdt">${monYr(x.w)}</span><span>${x.t}</span></div>`;
+const cbRow=x=>{const ss=String(x.t).split(/(?<=[.!?])\s+(?=[A-Z<“])/);let h=ss[0],i=1;while(i<ss.length&&(h+' '+ss[i]).replace(/<[^>]+>/g,'').length<=160)h+=' '+ss[i++];
+  if(h.replace(/<[^>]+>/g,'').length>150&&h.includes(': ')){h=h.slice(0,h.indexOf(': '))+'.';i=0}
+  return `<div class="trn ${x.v<0?'bad':'good'}"><span class="trdt">${monYr(x.w)}</span><span>${h}${i<ss.length?` <span class="cbmore" data-tip="${tipQ(x.t)}">Why</span>`:''}</span></div>`};
 // a map pin's hover: what your choices did to this program. Finished: its callback; under way: the same count so far
 function cbPin(p,done){const t=cbTxt(p,done);return t?`<br><span class="tcb">↺ ${t}</span>`:''}
 function cbTxt(p,done){const mine=x=>x.uid!=null?x.uid===p.uid:x.t.startsWith(`<b>${p.nm||projName(p)}</b>`),it=t=>t.replace(/^<b>[^<]*<\/b> /,'It ');
@@ -6564,11 +6566,11 @@ function ibSpent(){const L=S.fyLed||{};let a=0;for(const y in L)for(const [k] of
 function refWorthHTML(full){const ids=REFORMS.filter(R=>passed(R.id)).map(R=>R.id);
   if(!ids.length)return full?'<p class="mini">You passed no reforms. Every week your programs lost, they lost under the rules as you found them.</p>':'';
   const rows=ids.map(id=>({id,R:RD[id],w:S.refW?.[id]||0,m:S.refM?.[id]||0,pc:S.refPC?.[id]||0,at:(S.lawLog||[]).find(x=>x.n===rname(RD[id]))?.w})).sort((a,b)=>b.w-a.w||b.m-a.m);
-  const tw=rows.reduce((a,x)=>a+x.w,0),tm=rows.reduce((a,x)=>a+x.m,0),tp=rows.reduce((a,x)=>a+x.pc,0);
+  const mxw=Math.max(1,...rows.map(x=>x.w)),tw=rows.reduce((a,x)=>a+x.w,0),tm=rows.reduce((a,x)=>a+x.m,0),tp=rows.reduce((a,x)=>a+x.pc,0);
   return `<p class="mini" style="margin:0 0 6px">Counted as you played: weeks your programs did not lose because a reform made a problem rarer or shorter, or a stage faster; money it took off plants. Programs run in parallel, so program-weeks add up faster than calendar time. Estimates from the game’s own rules.</p>
-   <table class="ctable"><tr><th>Reform</th><th>Enacted</th><th class="num">PC spent</th><th class="num">Delay avoided</th><th class="num">Money saved</th></tr>
-   ${rows.map(x=>`<tr><td><b>${rname(x.R)}</b><div class="mini">${sent1(x.R.d)}.</div></td><td style="white-space:nowrap">${x.at?fmtDate(x.at):'<span class="dim">Before 2027</span>'}</td><td class="num">${x.pc?Math.round(x.pc):'—'}</td><td class="num">${x.w>=1?`<b>${Math.round(x.w).toLocaleString()}</b> program-weeks`:'<span class="mini">no measured delay</span>'}</td><td class="num">${x.m>=.01?money(x.m):'—'}</td></tr>`).join('')}
-   <tr class="billsum"><td><b>All reforms</b></td><td></td><td class="num"><b>${Math.round(tp)||'—'}</b></td><td class="num"><b>${Math.round(tw).toLocaleString()}</b> program-weeks (about ${fmt(tw/52,1)} program-years)</td><td class="num"><b>${tm>=.01?money(tm):'—'}</b></td></tr></table>`}
+   <table class="ctable"><tr><th>Reform</th><th>Enacted</th><th class="num">PC spent</th><th>Delay avoided</th><th class="num">Money saved</th></tr>
+   ${rows.map(x=>`<tr><td><b>${rname(x.R)}</b><div class="mini">${sent1(x.R.d)}.</div></td><td style="white-space:nowrap">${x.at?fmtDate(x.at):'<span class="dim">Before 2027</span>'}</td><td class="num">${x.pc?Math.round(x.pc):'—'}</td><td>${x.w>=1?`<span class="hbbar"><span class="yrvb"><i class="pt" style="width:${(x.w/mxw*100).toFixed(1)}%"></i></span><b>${Math.round(x.w).toLocaleString()}</b> program-weeks</span>`:'<span class="mini">No measured delay</span>'}</td><td class="num">${x.m>=.01?money(x.m):'—'}</td></tr>`).join('')}
+   <tr class="billsum"><td><b>All reforms</b></td><td></td><td class="num"><b>${Math.round(tp)||'—'}</b></td><td><b>${Math.round(tw).toLocaleString()}</b> program-weeks (about ${fmt(tw/52,1)} program-years)</td><td class="num"><b>${tm>=.01?money(tm):'—'}</b></td></tr></table>`}
 function yrSnap(){const out=(S._R||production(false)).out,o={};for(const c in LINES)o[c]=out[c].yr;
   return {w:S.w,race:raceIdx(out),out:o,suff:Object.keys(LINES).filter(c=>suffLine(c,out[c].yr,S.w)>=1).length,
     spend:sumV(S.spendBy||{}),inc:sumV(S.incBy||{}),laws:(S.lawLog||[]).length,cn:{heat:cnS().heat,rung:cnS().rung},pc:S.pc}}
@@ -6638,7 +6640,7 @@ function endHTML(L,tot){const out=S.lastOut||production(false).out,idx=raceIdx(o
     ${lead}${tiles}${vsCh}${pbHTML()}${held}${cbEnd(card)}${outT}<div class="trgrid">${rec}${time}</div>
     ${card('Debrief','go deeper',debCards())}
     ${card('What your reforms were worth','',refWorthHTML(true))}
-    ${bt?card('The bill','everything the effort has cost, by fiscal year (Oct–Sep)',bt.replace(/^<div class="pdg">[\s\S]*?<\/div>/,'')):''}
+    ${bt?card('The bill','everything the effort has cost, by fiscal year (Oct–Sep)',`<h5 class="th5">The industrial base, by fiscal year</h5>${billChart()}`+bt.replace(/^<div class="pdg">[\s\S]*?<\/div>/,'')):''}
     </div><div class="ft trft"><button class="pbtn" data-a="restart">Play again</button>${S.gameNo?`<button class="pbtn" data-a="share" data-tip="${tipQ('Copies your result and a link to the same world: whoever opens it plays game '+S.gameNo+' with the same luck.')}">Share this result</button>`:''}<button class="pbtn primary" data-a="recgo">${vic('rec')}See the full record</button></div></div>`}
 // the after-action report: eight years on the map, played back. Each of your plants appears when it started, turns green when it produced, and greys when it was lost
 const MY=w=>`${MON[dateOf(w).getMonth()]} ${dateOf(w).getFullYear()}`;
@@ -9243,6 +9245,14 @@ const sumV=o=>Object.values(o||{}).reduce((a,b)=>a+b,0);
 function jobsNow(){let j=0,more=0;for(const pl of S.plants)if(pl.start>=PLAY0){const v=projCost(PD[pl.def])*JOBS_PER_B;j+=v*Math.min(1,pl.yield);more+=v*(1-Math.min(1,pl.yield))}
   for(const p of S.projects)if(!PD[p.def].ally&&p.dur[3]>0&&p.started>=PLAY0)more+=projCost(PD[p.def])*JOBS_PER_B;return {j,more}}
 const BILL_COLS=[['cap','Plants & deals','from your budget'],['cong','Plants & deals in the NDAA','Congress funded'],['nds','Stockpile','NDAA buys'],['ref','Reforms','and their costs'],['oth','Other','shifts, premiums, events'],['proc','Weapons','Congress buys on your orders'],['buy','Weapons','bought from your budget']];
+// the industrial base by fiscal year and source (validated palette on the paper surface; Other is gray on purpose)
+function billChart(){const L=S.fyLed||{},fys=Object.keys(L).map(Number).sort((a,b)=>a-b);
+  const ks=[['cap','#a07a1a','From your budget'],['cong','#2f62a0','Funded by Congress in the NDAA'],['nds','#16917f','NDAA stockpile buys'],['ref','#7a4fa8','Reforms'],['oth','#8a8270','Other: shifts, premiums, events']].filter(([k])=>fys.some(y=>(L[y][k]||0)>1e-6));if(fys.length<2||!ks.length)return '';
+  const tot=y=>ks.reduce((a,[k])=>a+(L[y][k]||0),0),mx=Math.max(...fys.map(tot),1e-9),W=1000,H=160,T=20,B=20,bw=W/fys.length,bar=Math.min(60,bw*.55),Y=v=>(H-T-B)*v/mx,now=FYOF(S.w);
+  let g=`<line x1="0" x2="${W}" y1="${H-B}" y2="${H-B}" stroke="#cbbd95"/>`;
+  fys.forEach((y,i)=>{const cx=bw*(i+.5);let y0=H-B;for(const [k,c,n] of ks){const v=L[y][k]||0;if(v<=1e-6)continue;const h=Y(v);if(h>=1)g+=`<rect x="${(cx-bar/2).toFixed(1)}" y="${(y0-h).toFixed(1)}" width="${bar.toFixed(1)}" height="${Math.max(.8,h-2).toFixed(1)}" fill="${c}" data-tip="${tipQ(`<b>FY${y}</b><br>${n}: ${money(v)}`)}"/>`;y0-=h}
+    const t=tot(y);g+=`<text x="${cx}" y="${(y0-6).toFixed(1)}" text-anchor="middle" style="fill:#2b241a;font-weight:600">${t>1e-6?money(t):''}</text><text x="${cx}" y="${H-5}" text-anchor="middle">FY${y}${y===now?' so far':''}</text>`});
+  return `<svg class="mpch" viewBox="0 0 ${W} ${H}">${g}</svg><div class="bchleg">${ks.map(([k,c,n])=>`<span><i style="background:${c}"></i>${n}</span>`).join('')}</div>`}
 function billTable(){const L=S.fyLed||{},fys=Object.keys(L).map(Number).sort((a,b)=>a-b);if(!fys.length)return '';
   const cols=BILL_COLS.filter(([k])=>fys.some(y=>(L[y][k]||0)>1e-6)),tot=y=>cols.reduce((a,[k])=>a+(L[y][k]||0),0),ib=y=>cols.filter(([k])=>k!=='proc'&&k!=='buy').reduce((a,[k])=>a+(L[y][k]||0),0);
   const sum=k=>fys.reduce((a,y)=>a+(L[y][k]||0),0),all=fys.reduce((a,y)=>a+tot(y),0),allIb=fys.reduce((a,y)=>a+ib(y),0);
