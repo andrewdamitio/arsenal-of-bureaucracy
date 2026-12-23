@@ -592,6 +592,7 @@ body{background:
 .jtabs{display:flex;align-items:stretch;border:1px solid #8a7850;background:#efe5ca}.jtabs .jl{font:600 10.5px var(--disp);letter-spacing:.01em;text-transform:none;color:#f3ead2;background:#6b5a35;padding:0 8px;display:flex;align-items:center}
 .jtabs button{background:none;border:0;border-left:1px solid #c8b48a;padding:5px 11px;font:600 13px var(--disp);letter-spacing:.03em;color:#3a3020;cursor:pointer}.jtabs button:hover{background:#e2d5b4;color:#000}
 .mkt tr.mkg td{background:#e2d5b4;font:600 12px var(--disp);letter-spacing:.01em;text-transform:none;color:#3a3020;padding:4px 8px}.mkt tr.mkg td span{font:400 12px var(--body,inherit);letter-spacing:0;text-transform:none;color:#5a4e38;margin-left:6px}
+.dtabs{display:flex;gap:4px;margin:8px 0 0;border-top:1px solid #d6c79f}.dtabs button{background:none;border:0;border-bottom:3px solid transparent;padding:7px 14px 5px;font:600 13.5px var(--disp);letter-spacing:.02em;color:#6b5a35;cursor:pointer}.dtabs button:hover{color:#2b241a}.dtabs button.on{color:#2b241a;border-bottom-color:#8a6d1f}.dossier .dlede{margin:2px 0 8px;color:#4a3f2a}.dkh{margin:0 0 6px;font-size:12.5px}
 .dtop{position:sticky;top:-12px;z-index:5;margin:-12px -18px 8px;padding:12px 18px 0;background:linear-gradient(#efe6cf,#ebe1c6);box-shadow:0 6px 8px -6px rgba(60,45,20,.35)}.dtop .dhead{margin-bottom:0}
 .rc-fixed{cursor:default}
 .lbu{display:inline-flex;flex-direction:column;gap:1px;padding:3px 8px;border:1px solid #6a8f5a;background:#e4ecd2;cursor:pointer;font-size:11.5px;line-height:1.25}.lbu b{color:#3f6a2e;font-size:12px}.lbu:hover{background:#d6e3bf}
@@ -4108,9 +4109,23 @@ function pjFinish(p,t,added){const def=PD[p.def];if(!def||def.kind==='maint')ret
 // {drop: uid} leaves out a program under way. Without alt this is the status quo, cached for the week.
 // what else the projection depends on, so the charts and their text never lag a change made while paused
 const cpSig=()=>JSON.stringify([S.order,S.shifts,S.spares,S.myo,S.ord,S.reforms,S.plants.length,S.budget]);
-function ceilProj(alt){const key=alt?(alt.drop!=null?'d'+alt.drop:alt.def?alt.def.id+'@'+alt.w:'')+(alt.shift?'s'+JSON.stringify(alt.shift):'')+(alt.ordFull?'o':'')+(alt.tag||'')+(alt.dropAll?'D'+alt.dropAll.join(','):''):'';
-  const g=cpSig(),ok=c=>c&&(c.w===S.w||(S.speed>0&&S.w-c.w>0&&S.w-c.w<6))&&c.n===S.projects.length&&c.u===uidN&&c.g===g;
-  if(!alt&&ok(S._cpj))return S._cpj;if(alt){if(!ok(S._cpjX))S._cpjX={w:S.w,n:S.projects.length,u:uidN,g,m:{}};if(S._cpjX.m[key])return S._cpjX.m[key]}
+const cpKey=alt=>alt?(alt.drop!=null?'d'+alt.drop:alt.def?alt.def.id+'@'+alt.w:'')+(alt.shift?'s'+JSON.stringify(alt.shift):'')+(alt.ordFull?'o':'')+(alt.tag||'')+(alt.dropAll?'D'+alt.dropAll.join(','):''):'';
+const cpOk=(c,g)=>c&&(c.w===S.w||(S.speed>0&&S.w-c.w>0&&S.w-c.w<6))&&c.n===S.projects.length&&c.u===uidN&&c.g===g;
+// paint first: when only the week has moved (no decision since), the screen is drawn with the last forecast and the new one is worked
+// out right after, one run at a time, then the screen is drawn again. A decision still gets a fresh forecast at once.
+let CP_SOFT=false,CPQ_T=0;const CPQ=[];
+const cpSig2=()=>JSON.stringify([S.order,S.shifts,S.spares,S.myo,S.ord,S.reforms,S.plants.length]);
+function cpCached(alt){const k=cpKey(alt),g=cpSig();if(!alt)return cpOk(S._cpj,g)?S._cpj:null;return cpOk(S._cpjX,g)?S._cpjX.m[k]||null:null}
+function cpStale(alt){const k=cpKey(alt),c=!alt?S._cpj:(S._cpjX?.m[k]||S._cpjXo?.m[k]);if(!c||c.g2==null)return null;
+  return c.w<S.w&&S.w-c.w<=13&&c.n===S.projects.length&&c.u===uidN&&c.g2===cpSig2()?c:null}
+function cpQ(alt){const k=cpKey(alt);if(!CPQ.some(x=>x.k===k))CPQ.push({k,alt});if(!CPQ_T)CPQ_T=setTimeout(cpWork,30)}
+function cpWork(){CPQ_T=0;if(!S||S.sim||S.histMode||S.replay){CPQ.length=0;return}const x=CPQ.shift();if(x&&!cpCached(x.alt))try{ceilProj(x.alt)}catch(e){console.error(e)}
+  if(CPQ.length){CPQ_T=setTimeout(cpWork,30);return}S._vdirty=true;render()}
+// the forecast for drawing the screen: the fresh one if it is ready, else last week's (and the fresh one is queued)
+function cpSoft(alt){if(!CP_SOFT||S.sim||S.histMode||S.replay)return ceilProj(alt);const f=cpCached(alt);if(f)return f;const o=cpStale(alt);if(o){cpQ(alt);return o}return ceilProj(alt)}
+function ceilProj(alt){const key=cpKey(alt);
+  const g=cpSig(),ok=c=>cpOk(c,g);
+  if(!alt&&ok(S._cpj))return S._cpj;if(alt){if(!ok(S._cpjX)){if(S._cpjX&&S._cpjX.w<S.w)S._cpjXo=S._cpjX;S._cpjX={w:S.w,n:S.projects.length,u:uidN,g,m:{}}}if(S._cpjX.m[key])return S._cpjX.m[key]}
   const bt={},save=S,u=uidN,snap=JSON.stringify(S,(k,v)=>SAVE_SKIP.has(k)||k==='ceil'?undefined:v),out={};
   let evs=S.projects.filter(p=>!alt||((alt.drop==null||p.uid!==alt.drop)&&!alt.dropAll?.includes(p.uid))).map(p=>({uid:p.uid,w:S.w+remW(p)+Math.round(alt?.shift?.[p.uid]||0)}));
   if(alt&&alt.def)evs.push({fake:{def:alt.def.id,gm:1,adv:0,uid:-1},w:alt.w});
@@ -4128,7 +4143,7 @@ function ceilProj(alt){const key=alt?(alt.drop!=null?'d'+alt.drop:alt.def?alt.de
       const R=production(false);for(const k of labKeys())(out[k]=out[k]||[]).push(ceilRow(t,ceilVals(R,k)));for(const c in LINES){const o=R.out[c];(bt[c]=bt[c]||[]).push([t,o.bott?o.chain.at(-1)||o.bott:o.ordLim?'ord':o.labF<.98?'lab':null])}
         for(const k of ORDER){const p=R.P[k];if(!(p.domRem>1e-6&&p.usedDom<p.dom-1e-6)||!ND[k].in.length)continue;const i=ND[k].in.reduce((a,i)=>{const q=R.P[i],v=q.extRem+q.domRem+q.stockRem;return !a||v<a[1]?[i,v]:a},null);if(i&&i[1]<1e-6)(bt['n:'+k]=bt['n:'+k]||[]).push([t,i[0]])}}}
   catch(err){console.error(err)}finally{S=save;uidN=u}
-  const res={w:S.w,n:S.projects.length,u:uidN,g,out,bt};if(alt)S._cpjX.m[key]=res;else S._cpj=res;return res}
+  const res={w:S.w,n:S.projects.length,u:uidN,g,g2:cpSig2(),out,bt};if(alt)S._cpjX.m[key]=res;else S._cpj=res;return res}
 // what a program does against the status quo: this item’s supply over time, and each end item’s output
 // why a program adds nothing by 2035: the item’s own lowest ceiling, or what limits its end items first
 // why an option adds nothing by 2035, read from the projection at January 2035: too late, already covered, or which ceiling binds
@@ -4173,6 +4188,7 @@ function impTable(cs,A,Bq,at,ts){const y0=dateOf(S.w).getFullYear()+1,yrs=[];for
   return any?h+'</table>':''}
 // the headline of a program’s projected impact: the end item it lifts most, by how much a year, and when that item’s gap closes with and without it
 function impSummary(def,wOn){if(S.histMode||!S.lab||!def||def.kind==='test'||def.kind==='power'||def.kind==='maint')return null;
+  if(CP_SOFT&&!S.sim&&!(cpCached()&&cpCached({def,w:wOn}))){cpQ();cpQ({def,w:wOn});return {pend:true}}
   const base=ceilProj(),alt=ceilProj({def,w:wOn}),at=(rows,t)=>{let r=null;for(const x of rows){if(x[0]<=t)r=x;else break}return r};
   const ref=Math.min(END_W,Math.max(wOn+52,weekOf(2030,0,1))),refY=dateOf(ref).getFullYear();let best=null;
   for(const c of Object.keys(LINES)){const a=at(alt.out['L:'+c]||[],ref),b=at(base.out['L:'+c]||[],ref);if(!a||!b||a[4]==null||b[4]==null)continue;const d=a[4]-b[4];
@@ -5172,7 +5188,10 @@ const billTop=fy=>{moodOf(fy);return BILL_TOP*TOP_F[S.moods[fy].i]};
 const pkgOrd=()=>pkgItems().slice().sort((a,b)=>(a.pri??a.uid)-(b.pri??b.uid));
 function pkgRoom(){return billTop(pkgFY())}
 // what a set of programs adds to the January 2035 outlook, in points: the projection run with and without them
-function worthOf(uids){if(!uids.length)return 0;return (outlookOfPJ(ceilProj({ordFull:1}))-outlookOfPJ(ceilProj({ordFull:1,dropAll:uids.slice().sort((a,b)=>a-b)})))*100}
+function worthOf(uids){if(!uids.length)return 0;const A={ordFull:1},B={ordFull:1,dropAll:uids.slice().sort((a,b)=>a-b)};
+  // both forecasts from the same week: last week's pair while the new pair is worked out
+  let a=cpCached(A),b=cpCached(B);if(!(a&&b)&&CP_SOFT&&!S.sim){const a0=cpStale(A),b0=cpStale(B);if(a0&&b0&&a0.w===b0.w){cpQ(A);cpQ(B);a=a0;b=b0}}
+  if(!(a&&b)){a=ceilProj(A);b=ceilProj(B)}return (outlookOfPJ(a)-outlookOfPJ(b))*100}
 // what the request adds to the 2035 outlook: its plants inside Congress's money line, from the projection; allied deals and order
 // increases at full rate against today's output. Reforms and stockpile buys are not counted.
 function reqWorth(){if(S.fac!=='US'||S.histMode||S.sim||S.over)return null;
@@ -6900,6 +6919,7 @@ function progGantt(p,live){
    <div class="sleg">${STAGES.map((s,i)=>p.dur[i]?`<span><i style="background:${STAGE_C[i]}"></i>${STAGE_L[s]}</span>`:'').join('')}<span><i style="background:repeating-linear-gradient(45deg,#8a785088 0 2px,transparent 2px 4px);border:1px dashed #8a7850"></i>Projected</span>${[...new Set(obs.map(o=>OD[o[0]].layer))].map(l=>`<span><i style="background:${LAYERS[l].c}"></i>${LAYERS[l].n}</span>`).join('')}</div>`}
 function pinTop(h){const i0=h.indexOf('<div class="dhead">');if(i0<0)return h;const c=h.lastIndexOf('<div class="crumb">',i0),i=c>=0&&h.slice(c,i0).split('<div').length===2?c:i0;
   let d=0,k=i0;const re=/<div\b|<\/div>/g;re.lastIndex=i0;let m;while((m=re.exec(h))){d+=m[0]==='</div>'?-1:1;if(d===0){k=m.index+6;break}}
+  if(h.startsWith('<div class="dtabs">',k))k=h.indexOf('</div>',k)+6;
   return h.slice(0,i)+'<div class="dtop">'+h.slice(i,k)+'</div>'+h.slice(k)}
 // ---- program progress: where each stage stands, and the milestones of the current one
 const STEP_N={approp:'Funding',contract:'Contract',permit:'Permits',build:'Construction',qual:'Qualification',ramp:'Ramp-up'};
@@ -7044,7 +7064,7 @@ function bnCover(r,P){const id=r.id,sl=slipF().f,s=S.nodes[id],it=[];
   it.sort((a,b)=>a.w-b.w);const need=Math.max(P[id].need,1e-9),gap=Math.max(0,r.short);let c=0,byW=null;
   for(const x of it){c+=x.u;if(byW==null&&c>=gap-1e-9)byW=x.w}
   const lastW=it.length?it[it.length-1].w:null,rem=Math.max(0,gap-c);
-  let inLim=[];try{const e=ceilProj().out[id]?.at(-1),ix=x=>CEIL_K.indexOf(x)+1;if(e&&e[ix('M')]!=null&&e[ix('N')]>0&&e[ix('M')]<e[ix('N')]*.98)inLim=[id]}catch(e){}
+  let inLim=[];try{const e=cpSoft().out[id]?.at(-1),ix=x=>CEIL_K.indexOf(x)+1;if(e&&e[ix('M')]!=null&&e[ix('N')]>0&&e[ix('M')]<e[ix('N')]*.98)inLim=[id]}catch(e){}
   return {gapP:gap/need*100,closedP:Math.min(c,gap)/need*100,remP:rem/need*100,byW,lastW,pend:it.filter(x=>x.pend).length,n:it.length,share:gap>0?rem/gap:0,inLim}}
 // options for an item in the order to show them: best value for money first once every value is known, soonest ready until then
 function levRank(ds){const rw=d=>readyW(d,needsContract(d)?ctDefault(d):null,true),v=ds.map(d=>({d,v:vfmOf(d),w:rw(d)})),known=v.every(x=>x.v!=null);
@@ -7132,15 +7152,15 @@ function raisePanel(id,P){
     status=p.need<1e-6?'Nothing you build uses it right now.':short>1e-9?`<span class="redt">Short by ${pct(short/p.need)} of what your lines need.</span>`:`<span class="okt">Covered (${pct(Math.min(p.cover,9.99))} of need).</span> More supply adds margin against cuts.`;
     pool=leversFor(id).filter(d=>!d.kind||d.kind==='cap'||d.kind==='mod'||d.ally)}
   const under=S.projects.filter(q=>isL?PD[q.def].t.line===l:PD[q.def].t.node===id);
-  const opts=pool.filter(d=>!under.some(q=>q.def===d.id)&&!leverDone(d)).sort((a,b)=>projGain(b)-projGain(a)).slice(0,3);
+  const opts=pool.filter(d=>!under.some(q=>q.def===d.id)&&!leverDone(d)).sort((a,b)=>projGain(b)-projGain(a)).slice(0,2);
   const Y=h=>dateOf(h.w).getFullYear(),gapS=(h0,h1)=>!h1?'Not enough on its own to close the gap by 2035.':h1.w<=S.w?'The gap is already closed.':!h0?`Closes the gap in <b>${Y(h1)}</b>; without it, not by 2035.`:h1.w<h0.w-26?`Closes the gap in <b>${Y(h1)}</b> instead of ${Y(h0)}.`:`The gap still closes in ${Y(h0)}.`;
   const card=d=>{const v=previewOf(d,ctDefault(d)),best=v.rows.filter(r=>r.d>LINES[r.c].k*.002).sort((a,b)=>b.d/LINES[b.c].k-a.d/LINES[a.c].k)[0],held=v.rows.find(r=>r.chain);
     const gain=isL?`+${fmtN(d.gain*LINES[l].k)} ${LINES[l].u}/yr`:leverEffect(d,P);
-    const sm=impSummary(d,v.wOn);const impact=sm&&!sm.none?sm.html:sm&&sm.none?(held?`<span class="redt">More supply, but no more weapons by 2035: the lines that use it are held back by ${held.chain.map(i=>lc(ND[i].n)).join(' ← ')}.</span>`:'<span class="mini">More supply, but no more weapons by 2035.</span>'):best?`${isL?'':`<span class="okt">${LINES[best.c].n} +${fmtN(best.d)}/yr.</span> `}${gapS(best.h0,best.h1)}`:held?`<span class="redt">More supply, but no more weapons yet: the lines that use it are held back by ${held.chain.map(i=>lc(ND[i].n)).join(' ← ')}.</span>`:'<span class="mini">More supply, but no more weapons yet.</span>';
+    const sm0=impSummary(d,v.wOn),pend=!!sm0?.pend,sm=pend?null:sm0;const impact=sm&&!sm.none?sm.html:sm&&sm.none?(held?`<span class="redt">More supply, but no more weapons by 2035: the lines that use it are held back by ${held.chain.map(i=>lc(ND[i].n)).join(' ← ')}.</span>`:'<span class="mini">More supply, but no more weapons by 2035.</span>'):best?`${isL?'':`<span class="okt">${LINES[best.c].n} +${fmtN(best.d)}/yr.</span> `}${gapS(best.h0,best.h1)}`:held?`<span class="redt">More supply, but no more weapons yet: the lines that use it are held back by ${held.chain.map(i=>lc(ND[i].n)).join(' ← ')}.</span>`:'<span class="mini">More supply, but no more weapons yet.</span>';
     const g=isL?gain:d.kind==='mod'?'+15% at existing plants':d.kind==='know'?'+20 know-how':gain,Y1=w=>dateOf(w).getFullYear();
     const one=(c,dd,refY,h0,h1)=>{const Ln=LINES[c].n,more=`${Ln} +${fmtN(dd)} a year${refY?' by '+refY:''}`;return !h1?`: ${more}, not enough alone to close the gap`:h1<=S.w?`: ${more}`:!h0?`: closes the ${Ln} gap in <b>${Y1(h1)}</b>, which otherwise stays open past 2035`:h1<h0-26?`: closes the ${Ln} gap in <b>${Y1(h1)}</b> instead of ${Y1(h0)}`:`: ${more}, though the gap closes in ${Y1(h0)} either way`};
     const root=held?lc(ND[held.chain[held.chain.length-1]].n):'';
-    const sent=sm&&!sm.none?one(sm.c,sm.d,sm.refY,sm.h0,sm.h1):held?`, <span class="redt">but no more weapons until ${root} is fixed</span>`:sm&&sm.none?(isL&&S._R?.out[l]?.ordLim?', <span class="redt">but no more weapons unless Congress orders more</span>':', but no more weapons by 2035'):best?one(best.c,best.d,null,best.h0?.w,best.h1?.w):', but no more weapons yet';
+    const sent=pend?', <span class="dim">working out what it adds</span>':sm&&!sm.none?one(sm.c,sm.d,sm.refY,sm.h0,sm.h1):held?`, <span class="redt">but no more weapons until ${root} is fixed</span>`:sm&&sm.none?(isL&&S._R?.out[l]?.ordLim?', <span class="redt">but no more weapons unless Congress orders more</span>':', but no more weapons by 2035'):best?one(best.c,best.d,null,best.h0?.w,best.h1?.w):', but no more weapons yet';
     return `<div class="rcard"><div class="rk">${d.nt?'🌐 Neutral supply':d.ally?'🤝 Allied supply':KIND_L[d.kind||'cap']}</div><b>${d.n}</b><div class="rsent" data-tip="${tipQ(`${gain}.<br>${impact}`)}">${g}${sent}.</div>${!isL&&id==='machine_tools'&&!d.ally&&!d.nt&&(!d.kind||d.kind==='cap')?'<div class="mini okt">Also: two more places for programs under construction, once it runs at full rate (machine tools are shared by every build).</div>':''}
       <div class="rmeta">${money(listCost(d))} · ${v.isPlant?'First output':'Online'} ${yr(v.wOn)}${v.isPlant&&v.wFull<END_W?`, full rate ${yr(v.wFull)}`:''}</div>
       ${d.req&&!passed(d.req)?`<span class="mini redt">🔒 Needs ${rname(RD[d.req])}</span>`:launchBtn(d,1)}</div>`};
@@ -7149,7 +7169,7 @@ function raisePanel(id,P){
   return `<div class="raise"><div class="raiseh"><b>⬆ ${head}</b><span class="dsp"></span><span class="mini">${status}</span></div>
     ${under.length?`<div class="mini" style="margin:2px 0 4px">Under way: ${under.map(q=>{const [t,c]=progStatus(q,true);return `<span class="linkn" data-a="prog" data-u="${q.uid}">${projName(q)}</span> <span class="${c}">${t.replace(/^\S+\s/,'')}</span>${swapBtn(q)?' '+swapBtn(q):''}`}).join(' · ')}</div>`:''}
     ${opts.length?`<div class="rcards">${opts.map(card).join('')}</div>`:'<p class="mini">Every build option is already under way or done.</p>'}
-    <div class="rquick"><span class="mini">Quick fixes:</span>${quick}<span class="dsp"></span><span class="linkn mini" data-a="aotog">${!S.aoShut?'Hide options ▴':'All options ▾'}</span></div></div>`}
+    <div class="rquick"><span class="mini">Quick fixes:</span>${quick}</div></div>`}
 /* ---------- permits: the docket a program has to clear, and the ones a plant has to keep ---------- */
 // ph 'b' = before construction (the Siting & Permitting stage); 'o' = to operate, renewed for the life of the plant
 const PERMITS=[
@@ -7256,7 +7276,7 @@ function permitsBody(){
    <div><div class="sktool" style="padding:0 0 6px"><span class="lab">Show</span>${btn('st','open','Open')}${btn('st','all','All')}<span class="lab">Phase</span>${btn('ph','all','Both')}${btn('ph','b','To build')}${btn('ph','o','To operate')}${f.ag!=='all'?`<span class="lab">Agency</span><button class="pbtn sm on" data-a="pmf" data-k="ag" data-v="all">${f.ag} ✕</button>`:''}</div>
     ${rows.length?`<table class="ctable pmt"><tr><th>Permit</th><th>Program or site</th><th>Agency</th><th>Status</th><th style="text-align:right">Weeks</th></tr>${rows.map(i=>`<tr class="pmr" ${i.site?`data-a="node" data-n="${i.site}"`:`data-a="prog" data-u="${i.uid}"`}><td><b>${i.x.n}</b><div class="mini">${i.x.law}${i.ph==='b'?(i.odds>0?` · ${pct(i.odds)} delay risk`:''):` · every ${i.x.yrs===1?'year':i.x.yrs+' yr'} · ${pct(i.risk)} contested`}</div></td><td><span class="linkn">${i.nm}</span></td><td>${i.x.ag}</td><td class="${i.cls}">${i.t}</td><td style="text-align:right" class="${i.extra?'redt':''}">${i.ph==='b'?`${i.weeks}${i.extra?` (+${i.extra})`:''}`:`${i.x.yrs} yr`}</td></tr>`).join('')}</table>`:`<div class="pmnone">${all.length?`No ${f.st==='open'?'open ':''}permits${f.ph==='b'?' to build':f.ph==='o'?' to operate':''}${f.ag!=='all'?` at ${f.ag}`:''}.${f.st==='open'?(()=>{const sc=all.filter(i=>match(i,{...f,st:'all'})),iss=sc.filter(i=>i.st==='issued').length,rest=sc.length-iss;return ` Open means stalled, in review, contested or due for renewal within a year. Of these ${sc.length}, ${iss} ${iss===1?'is':'are'} issued${rest?` and ${rest} not yet started`:''}.`})():''} ${f.st!=='all'?'<button class="pbtn sm" data-a="pmf" data-k="st" data-v="all">Show all</button>':''}`:'Order a new plant to start a permit docket.'}</div>`}</div></div>`;
   return h}
-function openDossier(id){if(S.sel&&S.modal==='node'&&S.sel!==id)(S.navBack=S.navBack||[]).push(S.sel);S.sel=id;S.modal='node';S.speed=0}
+function openDossier(id){if(S.modal!=='node')S.dtab='fix';if(S.sel&&S.modal==='node'&&S.sel!==id)(S.navBack=S.navBack||[]).push(S.sel);S.sel=id;S.modal='node';S.speed=0}
 function endItemsOf(id){const seen=new Set(),st=[id],lines=new Set();while(st.length){const x=st.pop();for(const c of CONSUMERS[x]||[]){if(c.startsWith('L:'))lines.add(c.slice(2));else if(!seen.has(c)){seen.add(c);st.push(c)}}}return [...lines]}
 function leversFor(id){return PROJECTS.filter(d=>facOk(d)&&d.t.node===id)}
 const KIND_L={cap:'Build capacity',mod:'Strengthen existing plants',power:'Strengthen existing plants',test:'Qualification & testing',know:'Workforce',ally:'Allied supply'};
@@ -7493,7 +7513,7 @@ function makersHTML(id,P){const isL=id.startsWith('L:'),l=isL?id.slice(2):null,y
     if(p.ally>1e-9)rows.push(`<tr><td><b>🤝 Allied suppliers</b><div class="mini">${S.nodes[id].ally.src||'Allied producers'}</div></td><td>${share(p.ally)}</td><td>${allyBar(id)?'<span class="redt">⚖ barred by law for defense work</span>':'<span class="okt">Supplying</span>'}</td></tr>`);
     if(p.prc+p.lost>1e-9)rows.push(`<tr><td><b>${FLAGS.cn} China / ${FLAGS.ru} Russia</b></td><td>${share(p.prc)}</td><td>${p.lost>.005?`<span class="redt">✂ ${share(p.lost)} cut off</span>`:'Supplying'}</td></tr>`)}
   const grp=(t,n)=>`<tr class="mkg"><td colspan="3">${t} <span>${n}</span></td></tr>`;
-  return `<div class="dsec" id="makers"><h4>🏭 Who makes it <span class="linkn mktop" data-a="ovtop">↑ Back to the overview</span></h4><table class="ctable mkt"><tr><th>Producer</th><th>${isL?'Output':'Supply'}</th><th>Status</th></tr>${grp('Existing',`${rows.length} source${rows.length===1?'':'s'}${pls.length+ald.length?` · ${pls.length+ald.length} you built or funded`:''}`)}${rows.join('')}${grp('Upcoming',up.length?`${up.length} under construction`:'nothing ordered')}${up.length?up.join(''):`<tr><td colspan="3" class="mini">No new capacity on order. The options above start some.</td></tr>`}</table></div>`}
+  return `<div class="dsec" id="makers"><h4>🏭 Who makes it</h4><table class="ctable mkt"><tr><th>Producer</th><th>${isL?'Output':'Supply'}</th><th>Status</th></tr>${grp('Existing',`${rows.length} source${rows.length===1?'':'s'}${pls.length+ald.length?` · ${pls.length+ald.length} you built or funded`:''}`)}${rows.join('')}${grp('Upcoming',up.length?`${up.length} under construction`:'nothing ordered')}${up.length?up.join(''):`<tr><td colspan="3" class="mini">No new capacity on order. The options above start some.</td></tr>`}</table></div>`}
 // lift one titled section out of a page: [page without it, the section]
 function takeSec(h,title){const k=h.indexOf('<div class="dsec"><h4>'+title);if(k<0)return [h,''];let d=0,e=k;const re=/<div\b|<\/div>/g;re.lastIndex=k;let m;
   while((m=re.exec(h))){d+=m[0]==='</div>'?-1:1;if(d===0){e=m.index+6;break}}return [h.slice(0,k)+h.slice(e),h.slice(k,e)]}
@@ -7502,18 +7522,22 @@ const BLAST={ap:[.8,40],nc:[.7,20],rdx:[.6,20]};
 function blastRisk(id){const b=BLAST[id];if(!b||S.fac!=='US'||!(S.nodes[id]?.base>0))return '';const [hit,wk]=b,ls=Object.keys(LINES).filter(c=>upOf('L:'+c).has(id)).map(c=>lc(LINES[c].n));
   const base=S.nodes[id].base,own=plantsFor('node',id).reduce((a,pl)=>a+pl.gain*pl.yield,0),cut=hit*base/(base+own);
   return `<p class="warnp">Single point of failure: an explosion at the one US plant would cut ${lc(ND[id].n)} ${pct(hit)} for up to ${wk} weeks, slowing ${lst2(ls)}. ${own>base*.05?`Your newer US capacity would not be hit: an accident now costs ${pct(cut)} of US supply.`:'A second US source would not be hit: building one limits the damage.'}</p>`}
-function dossierHTML(id,P){
+// the item and line pages open on what to do; the rest sits in tabs, and only the open tab is built
+const DTABS={L:[['fix','What to Do'],['race','The Race'],['chain','Supply Chain']],N:[['fix','What to Do'],['chain','Supply Chain'],['makers','Producers']]};
+const dtabOf=id=>{const ts=DTABS[id.startsWith('L:')?'L':'N'];return ts.some(x=>x[0]===S.dtab)?S.dtab:'fix'};
+const dtabBar=(id,T)=>`<div class="dtabs">${DTABS[id.startsWith('L:')?'L':'N'].map(([k,n])=>`<button class="${k===T?'on':''}" data-a="dtab" data-t="${k}">${n}</button>`).join('')}</div>`;
+function dossierHTML(id,P){const T=dtabOf(id),on=t=>T===t;
   const sb=`<div class="dsb">${[1,2,3,4].map(t=>`<div class="dsbt">T${t} · ${TIERS[t]}</div>`+NODES.filter(n=>n.t===t).map(n=>{const st=nodeStatus(P[n.id]);return `<div class="dsbi ${n.id===id?'on':''}" data-a="node" data-n="${n.id}"><i class="dot st-${st}"></i>${n.n}</div>`}).join('')).join('')}
     <div class="dsbt">T5 · ${TIERS[5]}</div>${S.order.map(l=>{const o=S._R.out[l],r=o.n/Math.max(o.cap,1e-9);return `<div class="dsbi ${id==='L:'+l?'on':''}" data-a="node" data-n="L:${l}"><i class="dot st-${r>=.999?'ok':r>=.8?'tight':'short'}"></i>${LINES[l].n}</div>`}).join('')}</div>`;
   const back='';
   let main='';
   if(id.startsWith('L:')){const l=id.slice(2),L=LINES[l],o=S._R.out[l],f=F();
-    const projs=PROJECTS.filter(d=>facOk(d)&&d.t.line===l&&d.kind!=='maint');const lp=linePipe(l),pj0=project(Object.fromEntries(Object.keys(LINES).map(c=>[c,S._R.out[c].yr]))),rq=reqRate(l,pj0);
-    main=`${crumb()}<div class="dhead"><span class="dic">${lineIcon(l,36,'lic big')}</span><div><h3>${L.n}</h3><div class="sub2">Tier 5 · End item · ${pct(o.n/Math.max(o.cap,1e-9))} of capacity · ${fmtN(o.yr)}/yr of ${fmtN(o.capYr)}/yr</div><div class="sub2 lmxp">${lineMix(l,S._R||production(false)).html}</div></div><span class="dsp"></span><div class="jtabs"><button data-a="flow" data-f="L:${l}">⇶ Flows</button></div></div>
-     <div class="dsec"><h4>The race: output per year</h4>${outRaceHTML(l,o,lp)}<p class="mini"><span class="linkn" data-a="why" data-k="line" data-c="${l}">🧮 How the share, output and requirement are worked out →</span></p></div><!--CEIL--><div class="dsec dlim"><h4>What limits output</h4>${ladder(l,S._R,6)}</div>${ordSec(l,o)}<!--ISV-->${raisePanel(id,P)}<!--AOHERE--><div class="dsec"><h4>Situation</h4><p>${LINEINFO[l]}</p>${exPlants(id)}</div>
-     <div class="dsec"><h4>Made from</h4>${supplyWeb(id,P)}${o.bott?`<p class="warnp">Short right now. Root cause: ${o.chain.map(i=>`<span class="linkn" data-a="node" data-n="${i}">${ND[i].n}</span>`).join(' ← ')} · <span class="linkn" data-a="bngo" data-n="${o.chain[o.chain.length-1]}">⛓ Why it’s short →</span></p>`:''}</div>
-     <div class="dsec"><h4>In service</h4>${inServiceHTML(l,o,pj0)}</div>
-     <!--AO--><div class="dsec" id="allopts"><h4>All ways to raise output</h4>${budgetNote(Math.min(...projs.filter(d=>!d.req||passed(d.req)).map(projCost)))}${(()=>{
+    const projs=PROJECTS.filter(d=>facOk(d)&&d.t.line===l&&d.kind!=='maint');const lp=linePipe(l),pj0=on('race')?project(Object.fromEntries(Object.keys(LINES).map(c=>[c,S._R.out[c].yr]))):null;
+    main=`${crumb()}<div class="dhead"><span class="dic">${lineIcon(l,36,'lic big')}</span><div><h3>${L.n}</h3><div class="sub2">Tier 5 · End item · ${pct(o.n/Math.max(o.cap,1e-9))} of capacity · ${fmtN(o.yr)}/yr of ${fmtN(o.capYr)}/yr</div><div class="sub2 lmxp">${lineMix(l,S._R||production(false)).html}</div></div><span class="dsp"></span><div class="jtabs"><button data-a="flow" data-f="L:${l}">⇶ Flows</button></div></div>${dtabBar(id,T)}
+     ${on('race')?`<div class="dsec"><h4>The race: output per year</h4>${outRaceHTML(l,o,lp)}<p class="mini"><span class="linkn" data-a="why" data-k="line" data-c="${l}">🧮 How the share, output and requirement are worked out →</span></p></div>`:''}<!--CEIL-->${on('fix')?`<div class="dsec dlim"><h4>What limits output</h4>${ladder(l,S._R,6)}</div>`:''}${on('race')?ordSec(l,o):''}<!--ISV-->${on('fix')?raisePanel(id,P):''}<!--AOHERE--><div class="dsec"><h4>Situation</h4><p>${LINEINFO[l]}</p>${exPlants(id)}</div>
+     ${on('chain')?`<div class="dsec"><h4>Made from</h4>${supplyWeb(id,P)}${o.bott?`<p class="warnp">Short right now. Root cause: ${o.chain.map(i=>`<span class="linkn" data-a="node" data-n="${i}">${ND[i].n}</span>`).join(' ← ')} · <span class="linkn" data-a="bngo" data-n="${o.chain[o.chain.length-1]}">⛓ Why it’s short →</span></p>`:''}</div>`:''}
+     ${on('race')?`<div class="dsec"><h4>In service</h4>${inServiceHTML(l,o,pj0)}</div>`:''}
+     ${on('fix')?`<!--AO--><div class="dsec" id="allopts"><h4>All ways to raise output</h4>${budgetNote(Math.min(...projs.filter(d=>!d.req||passed(d.req)).map(projCost)))}${(()=>{
   const gOf=d=>d.kind==='know'?'lab':d.kind==='test'||d.kind==='power'?'risk':'fac',pr=k=>projs.filter(d=>gOf(d)===k);
   const prow=d=>`<tr><td><b>${d.n}</b><div class="mini">${d.d}</div><div class="mini">${likely(d).map(x=>LAYERS[x].n).join(' · ')}</div></td><td>+${fmtN(d.gain*L.k)} ${L.u}/yr at full rate</td><td>${money(projCost(d))}</td><td>~${yrs(planDur(d).reduce((a,b)=>a+b,0))} + ramp</td><td>${d.req&&!passed(d.req)?`🔒 ${rname(RD[d.req])}`:`${launchBtn(d)}`}</td></tr>`;
   const shift=`<tr><td><b class="xph" data-tip="Overtime and another shift at existing lines. Only helps when the line itself, not its inputs, is the limit. Tired crews and harder-run machines mean more breakdowns and accidents${BOOM_L.includes(l)?', and fires where explosives are loaded':''}.">⏩ Fund extra shifts</b></td><td>+${Math.round((SHIFT_M-1)*100)}% line capacity${o.bott?` · <span class="redt">${ND[o.bott].n} binds now</span>`:''}</td><td>${money(SHIFT_C)}/yr</td><td>now</td><td><button class="pbtn sm" data-a="shift" data-l="${l}">${S.shifts[l]?'Stop':'Fund'}</button></td></tr>`;
@@ -7531,9 +7555,9 @@ function dossierHTML(id,P){
     ['Allocate scarce parts','which lines get shared inputs first',alloc],
     ['Cut risk and delay','no new output: programs here land on time more often',pr('risk').map(prow).join('')]];
   return `<table class="ctable lev"><colgroup><col style="width:41%"><col style="width:26%"><col style="width:10%"><col style="width:8%"><col style="width:15%"></colgroup><tr><th>Action</th><th>Effect</th><th>Cost</th><th>Time</th><th></th></tr>${G.filter(([n,sub,rows])=>rows||n==='Raise the materials ceiling').map(([n,sub,rows])=>`<tr class="grp"><td colspan="5">${n} <span class="grps">— ${sub}</span></td></tr>${rows}`).join('')}`})()}</table></div>
-     <!--/AO--><div class="dsec"><h4>Capacity pipeline</h4>${(()=>{const yr=usReq(l);return stackBar(lp.seg,v=>fmtN(v)+'/yr',yr,'Your share of the requirement')})()}
-      <div class="lgrp">Projects</div>${projTable(S.projects.filter(p=>PD[p.def].t.line===l))}${plantsFor('line',l).length?`<div class="lgrp">Plants</div>${plantsTable(plantsFor('line',l))}`:''}</div>
-     ${S.ready[l]!=null?`<div class="dsec"><h4>Readiness — built but not available</h4>${readyCard(l,true,true)}</div>`:''}`;
+     <!--/AO-->`:''}${on('chain')?`<div class="dsec"><h4>Capacity pipeline</h4>${(()=>{const yr=usReq(l);return stackBar(lp.seg,v=>fmtN(v)+'/yr',yr,'Your share of the requirement')})()}
+      <div class="lgrp">Projects</div>${projTable(S.projects.filter(p=>PD[p.def].t.line===l))}${plantsFor('line',l).length?`<div class="lgrp">Plants</div>${plantsTable(plantsFor('line',l))}`:''}</div>`:''}
+     ${on('race')&&S.ready[l]!=null?`<div class="dsec"><h4>Readiness — built but not available</h4>${readyCard(l,true,true)}</div>`:''}`;
   } else {
     const n=ND[id],p=P[id],s=S.nodes[id],st=nodeStatus(p),I=INFO[id]||{},who=I.who?(I.who[S.fac]||I.who.US||I.who):'';
     const ends=endItemsOf(id);const domUse=Math.min(p.dom,Math.max(0,p.avail0-p.ext-(S.stock[id]||0)));const den=Math.max(p.need,1e-9);
@@ -7544,19 +7568,19 @@ function dossierHTML(id,P){
     if(n.in.length)groups[`Raise the materials ceiling <span class="grps">— fix what it is made from: ${n.in.map(i=>`<span class="linkn" data-a="node" data-n="${i}">${lc(ND[i].n)}</span>`).join(', ')}</span>`]=[];
     const act=S.projects.filter(q=>PD[q.def].t.node===id),plants=S.plants.filter(q=>q.target===id),fl=S.nflags[id]||{};
     const sameTier=NODES.filter(x=>x.t===n.t),ix=sameTier.findIndex(x=>x.id===id);
-    main=`${crumb()}<div class="dhead"><span class="dic dtier" data-tip="Tier ${n.t}: ${TIERS[n.t]}">T${n.t}</span><div><h3>${n.n}</h3><div class="sub2">Tier ${n.t} · ${TIERS[n.t]} · ${st==='idle'?`<b class="st-t-idle nodem" data-tip="${tipQ(idleWhy(id,P))}">No demand now</b>`:`${st==='ok'?'':`<b class="st-t-${st}">${({tight:'Tight',short:'Short',cut:'Cut off'})[st]||capF(st)}</b> · `}cover ${pct(Math.min(p.cover,9.99))}`} · PRC exposure ${pct(p.expo)} · <span class="linkn" data-a="why" data-k="know" data-c="${id}">know-how ${Math.round(S.know[id])}</span></div><div class="dlede">${n.d}</div>${blastRisk(id)}</div><span class="dsp"></span>${back}
-      <button class="pbtn sm" data-a="node" data-n="${sameTier[(ix-1+sameTier.length)%sameTier.length].id}">‹</button><button class="pbtn sm" data-a="node" data-n="${sameTier[(ix+1)%sameTier.length].id}">›</button><div class="jtabs"><button data-a="ovjump" data-s="#makers">🏭 Producers</button><button data-a="flow" data-f="${id}">⇶ Flows</button></div></div>
-     ${nodeLinks(id)}<!--CEIL-->${raisePanel(id,P)}<!--AOHERE--><div class="dsec"><h4>${n.in.length?'Made from, and what it feeds':'Where it goes'}</h4>${supplyWeb(id,P)}</div><div class="dsec"><h4>Why it matters</h4><p>${n.d}</p>${I.why?`<p>${I.why}</p>`:''}${n.ss?`<p class="warnp">⚠ ${n.ss}.</p>`:''}
+    main=`${crumb()}<div class="dhead"><span class="dic dtier" data-tip="Tier ${n.t}: ${TIERS[n.t]}">T${n.t}</span><div><h3>${n.n}</h3><div class="sub2">Tier ${n.t} · ${TIERS[n.t]} · ${st==='idle'?`<b class="st-t-idle nodem" data-tip="${tipQ(idleWhy(id,P))}">No demand now</b>`:`${st==='ok'?'':`<b class="st-t-${st}">${({tight:'Tight',short:'Short',cut:'Cut off'})[st]||capF(st)}</b> · `}${pct(Math.min(p.cover,9.99))} of need`}</div>${blastRisk(id)}</div><span class="dsp"></span>${back}
+      <button class="pbtn sm" data-a="node" data-n="${sameTier[(ix-1+sameTier.length)%sameTier.length].id}">‹</button><button class="pbtn sm" data-a="node" data-n="${sameTier[(ix+1)%sameTier.length].id}">›</button><div class="jtabs"><button data-a="flow" data-f="${id}">⇶ Flows</button></div></div>${dtabBar(id,T)}
+     ${on('fix')?nodeLinks(id):''}<!--CEIL-->${on('fix')?raisePanel(id,P):''}<!--AOHERE-->${on('chain')?`<div class="dsec"><h4>${n.in.length?'Made from, and what it feeds':'Where it goes'}</h4>${I.world&&n.d.startsWith(I.world.slice(0,25))?'':`<p class="dlede">${n.d}</p>`}${supplyWeb(id,P)}</div>`:''}<div class="dsec"><h4>Why it matters</h4><p>${n.d}</p>${I.why?`<p>${I.why}</p>`:''}${n.ss?`<p class="warnp">⚠ ${n.ss}.</p>`:''}
       <div class="kv"><b>Feeds</b><span class="chipsP">${CONSUMERS[id].map(c=>c.startsWith('L:')?`<span class="npill np-ok" data-a="node" data-n="${c}">${LINES[c.slice(2)].n}</span>`:pill(c,P)).join('')}</span><b>Ends up in</b><span>${ends.map(l=>`<span class="linkn" data-a="node" data-n="L:${l}">${LINES[l].n}</span>`).join(' · ')}</span></div></div>
-     <div class="dsec"><h4>Where it comes from</h4>${exPlants(id)}${I.world?`<p><b>World:</b> ${I.world}</p>`:''}${who?`<p><b>${S.fac==='US'?'United States':'Europe'}:</b> ${who}</p>`:''}
+     ${on('chain')?`<div class="dsec"><h4>Where it comes from</h4>${exPlants(id)}${I.world?`<p><b>World:</b> ${I.world}</p>`:''}${who?`<p><b>${S.fac==='US'?'United States':'Europe'}:</b> ${who}</p>`:''}
       <div class="bigbar"><i style="left:0;width:${W(domUse)}%;background:#5f9e4a"></i><i style="left:${W(domUse)}%;width:${W(p.ally)}%;background:#5f8fc4"></i><i style="left:${W(domUse+p.ally)}%;width:${W(p.neut)}%;background:#c2a04e"></i><i style="left:${W(domUse+p.ally+p.neut)}%;width:${W(p.spot+p.div)}%;background:#8a7cc0"></i><i style="left:${W(domUse+p.ally+p.neut+p.spot+p.div)}%;width:${W(p.prc)}%;background:#b0453a"></i><i class="hatch" style="left:${W(domUse+p.ext)}%;width:${W(p.lost)}%"></i><span class="need" style="left:${Math.min(99.5,W(p.need))}%"></span></div>
       <div class="kv"><b>Domestic</b><span>${pct(domUse/den)} of need (capacity ${pct(p.dom/den)}${p.ramp>.01?', plants still ramping':''})${p.starvedBy?` — <span class="redt">starved by <span class="linkn" data-a="node" data-n="${p.starvedBy}">${ND[p.starvedBy].n}</span></span>`:''}${p.domPrcFrac>.01?` · <span class="redt">${pct(p.domPrcFrac)} on PRC precursors</span>`:''}</span>
        <b>Allied</b><span>${pct(p.ally/den)} of need${s.ally.adv>.02?` · <span class="redt">${pct(s.ally.adv)} PRC content upstream</span>`:''}${s.ally.src?' · '+s.ally.src:''}</span>
        ${p.neut/den>.005?`<b>Neutral</b><span>${pct(p.neut/den)} of need${s.neut.src?' · '+s.neut.src:''} · sells to both sides${s.neut.adv>.02?` · <span class="redt">${pct(s.neut.adv)} PRC content upstream</span>`:''}</span>`:''}
        <b>PRC / Russia</b><span>${pct(p.prc/den)} of need${p.lost>.01?` · <span class="redt">${pct(p.lost/den)} currently cut off</span>`:''}${S.fac==='US'&&S.dfars&&DFARS_NODES.includes(id)&&!carveOn('cvDfars')?' · <b>DFARS-restricted</b>':''}</span>
        ${p.spot+p.div>0?`<b>Spot / diverted</b><span>${pct((p.spot+p.div)/den)} of need</span>`:''}${S.stock[id]>0?`<b>Stockpile</b><span>${fmt(S.stock[id]/Math.max(s.scale,1e-9),1)} weeks of base demand</span>`:''}</div></div>
-     <div class="dsec"><h4>How it’s made</h4><div class="steps">${n.in.length?`<div class="step in">${n.in.map(i=>`<span class="linkn" data-a="node" data-n="${i}">${ND[i].n}</span>`).join('<br>')}</div><span class="sarr">→</span>`:''}${(I.chain||[]).map(x=>`<div class="step">${x}</div>`).join('<span class="sarr">→</span>')}<span class="sarr">→</span><div class="step out">${n.n}</div></div></div>
-     <!--AO--><div class="dsec" id="allopts"><h4>All ways to increase supply</h4>${budgetNote(Math.min(spotKind(id)?spotCost(id):Infinity,...levs.filter(d=>!d.req||passed(d.req)).map(projCost)))}
+     <div class="dsec"><h4>How it’s made</h4><div class="steps">${n.in.length?`<div class="step in">${n.in.map(i=>`<span class="linkn" data-a="node" data-n="${i}">${ND[i].n}</span>`).join('<br>')}</div><span class="sarr">→</span>`:''}${(I.chain||[]).map(x=>`<div class="step">${x}</div>`).join('<span class="sarr">→</span>')}<span class="sarr">→</span><div class="step out">${n.n}</div></div></div>`:''}
+     ${on('fix')?`<!--AO--><div class="dsec" id="allopts"><h4>All ways to increase supply</h4>${budgetNote(Math.min(spotKind(id)?spotCost(id):Infinity,...levs.filter(d=>!d.req||passed(d.req)).map(projCost)))}
       <table class="ctable lev"><colgroup><col style="width:41%"><col style="width:26%"><col style="width:10%"><col style="width:8%"><col style="width:15%"></colgroup><tr><th>Action</th><th>Effect</th><th>Cost</th><th>Time</th><th></th></tr>${Object.entries(groups).map(([g,ds])=>`<tr class="grp"><td colspan="5">${g}</td></tr>${ds.map(d=>{const done=leverDone(d),running=S.projects.some(q=>q.def===d.id);return `<tr class="${d.ally?'al':''}"><td><b>${d.nt?'🌐 ':d.ally?'🤝 ':''}${d.n}</b><div class="mini">${d.d===n.d?'':d.d}</div><div class="mini">Likely barriers: ${likely(d).map(x=>LAYERS[x].n).join(' · ')||'few'}</div></td><td>${leverEffect(d,P)}</td><td>${money(projCost(d))}</td><td>~${yrs(planDur(d).reduce((a,b)=>a+b,0))}</td><td>${done?'<span class="okt">✓ Done</span>':running?`<span class="linkn mini" data-a="prog" data-u="${S.projects.find(q=>q.def===d.id).uid}">Under way →</span>${(q=>q?' '+swapBtn(q):'')(S.projects.find(q=>q.def===d.id&&(q.pkg||q.apw)))}`:d.req&&!passed(d.req)?`🔒 ${rname(RD[d.req])}`:`${launchBtn(d)}`}</td></tr>`}).join('')}`).join('')}
       <tr class="grp"><td colspan="5">Short-term measures</td></tr>
        <tr><td><b class="xph" data-tip="Weekend overtime and another shift at existing US plants, as the Scranton shell plant did on its way from 24,000 to 36,000 rounds a month. About three months to hire and train. Shifts only go so far. Worn equipment breaks, tired crews get hurt${ENERGETIC.includes(id)?', energetics plants risk fires':''}, and each costs weeks of output.">⏩ Overtime and extra shifts at suppliers</b></td><td>${S.nodes[id].base>0?`+15% of existing domestic capacity${nshiftOn(id)?` · <span class="okt">on, ${pct(Math.min(1,(S.w-S.nshift[id].since)/NSHIFT_RAMP))} staffed</span> · <span class="amb">~${pct(1-Math.pow(1-shiftHaz(S.nshift[id].since),52))} odds of an outage a year</span>`:''}`:'<span class="mini">No US plant to run longer</span>'}</td><td>${money(NSHIFT_C)}/yr</td><td>~3 mo</td><td><button class="pbtn sm" data-a="nshift" data-n="${id}" ${S.nodes[id].base>0||nshiftOn(id)?'':'disabled'} ${!nshiftOn(id)&&S.budget<NSHIFT_C/4?'disabled':''}>${nshiftOn(id)?'Stop':'Fund'}</button></td></tr>
@@ -7565,16 +7589,16 @@ function dossierHTML(id,P){
         :`<tr><td><b>🚫 No emergency purchase</b><div class="mini">${spotNone(id)}</div></td><td>—</td><td>—</td><td>—</td><td></td></tr>`}
        ${n.civ?`<tr><td><b>🏭 Defense priority (DPA ratings)</b><div class="mini">${CIV[n.cv||'general']}</div></td><td>${prioOff(id)?'Waived: civilian buyers keep their supply':p.div>1e-9?`Taking ${pct(p.div/Math.max(p.need,1e-9))} of need from civilian buyers now`:`Automatic when short: up to ${pct(p.civPool/Math.max(p.need,s.scale*.5))} of need from civilian buyers of US and allied output`}</td><td>free</td><td>now</td><td><button class="pbtn sm" data-a="prio" data-n="${id}">${prioOff(id)?'Restore':'Waive'}</button></td></tr>`:''}
        ${S.fac==='US'?(ndsOk(id)?(()=>{const q=ndsReqs().find(x=>x.id===id),wk=(S.stock[id]||0)/Math.max(s.scale,1e-9);return `<tr><td><b>📦 Stockpile buy</b><div class="mini">Requested in the annual NDAA: about ${NDS_WK} weeks of demand, held in the National Defense Stockpile and drawn down only when supply falls short.${wk>0?` Holds ${fmt(wk,0)} weeks now.`:''}</div></td><td>+${NDS_WK} weeks of demand</td><td>${money(NDS_C)}, paid by Congress</td><td>Congress, ~${fmtDate(pkgWhen())}</td><td>${q?`<span class="lbu" data-a="bill"><b>✓ In the FY${pkgFY()} request</b><span>Work the bill →</span></span>`:`<button class="pbtn sm" data-a="ndsadd" data-n="${id}" ${S.pc>=REQ_PC(NDS_C)?'':'disabled'} data-tip="Request it in the FY${pkgFY()} NDAA.">NDAA · ${REQ_PC(NDS_C)} PC</button>`}</td></tr>`})():''):`<tr><td><b>📦 Stockpile</b><div class="mini">Strategic Stockpiling Strategy reform buys buffers of gallium, germanium, heavy REEs, antimony, tungsten.</div></td><td>${S.stock[id]>0?'Buffer held':'—'}</td><td colspan="3">${passed('nds')?'Enacted':'Via the legislative agenda'}</td></tr>`}</table></div>
-     <!--/AO--><div class="dsec"><h4>Capacity pipeline — domestic, as share of demand from your lines</h4>${(()=>{const np=nodePipe(id,P);return stackBar(np.seg,v=>pct(v),1,'Demand')+(np.blocked>0?`<p class="mini redt">${pct(np.blocked)} of demand is stuck behind an obstacle.</p>`:'')})()}
-      ${act.length?`<div class="lgrp">Projects</div>${projTable(act)}`:''}${plants.length?`<div class="lgrp">Plants</div>${plantsTable(plants)}`:''}</div>
-     ${Object.keys(fl).length?`<div class="dsec"><h4>Improvements in place</h4><p>${Object.keys(fl).map(k=>({mod:'Modernized',know:'Workforce trained',power:'Firm power secured',test:'Qualification capacity'}[k])).join(' · ')}</p></div>`:''}`;
+     <!--/AO-->`:''}${on('makers')?`<div class="dsec"><h4>Capacity pipeline — domestic, as share of demand from your lines</h4>${(()=>{const np=nodePipe(id,P);return stackBar(np.seg,v=>pct(v),1,'Demand')+(np.blocked>0?`<p class="mini redt">${pct(np.blocked)} of demand is stuck behind an obstacle.</p>`:'')})()}
+      ${act.length?`<div class="lgrp">Projects</div>${projTable(act)}`:''}${plants.length?`<div class="lgrp">Plants</div>${plantsTable(plants)}`:''}</div>`:''}
+     ${on('makers')&&Object.keys(fl).length?`<div class="dsec"><h4>Improvements in place</h4><p>${Object.keys(fl).map(k=>({mod:'Modernized',know:'Workforce trained',power:'Firm power secured',test:'Qualification capacity'}[k])).join(' · ')}</p></div>`:''}`;
   }
-  {const i=main.indexOf('<!--AO-->'),j=main.indexOf('<!--/AO-->');if(i>=0&&j>i){const sec=main.slice(i+9,j),n=(sec.match(/data-a="launch"/g)||[]).length,open=!S.aoShut;
+  {const i=main.indexOf('<!--AO-->'),j=main.indexOf('<!--/AO-->');if(i>=0&&j>i){const sec=main.slice(i+9,j),n=(sec.match(/data-a="launch"/g)||[]).length,open=!!S.aoOpen;
     main=main.slice(0,i)+main.slice(j+10);main=main.replace('<!--AOHERE-->',`<div class="aopts ${open?'open':''}"><button class="aotog" data-a="aotog">${open?'▾':'▸'} All ways to ${id.startsWith('L:')?'raise output':'increase supply'}${n?` · ${n} program${n===1?'':'s'}`:''} and short-term measures</button>${open?sec.replace('<div class="dsec" id="allopts"><h4>','<div class="dsec" id="allopts"><h4 style="display:none">'):''}</div>`)}}
   // page order: what limits it, what you can do, how it is supplied, what is coming, how you compare, then background
-  {const cs=ceilSec(id);if(main.includes('<!--CEIL-->'))main=main.replace('<!--CEIL-->',cs);else{const q=main.indexOf('<div class="dsec">');main=q>=0?main.slice(0,q)+cs+main.slice(q):main+cs}}
+  {const cs=on('fix')?ceilSec(id):'';if(main.includes('<!--CEIL-->'))main=main.replace('<!--CEIL-->',cs);else{const q=main.indexOf('<div class="dsec">');main=q>=0?main.slice(0,q)+cs+main.slice(q):main+cs}}
    {let bg='',isv;for(const t of ['Situation','Why it matters',"How it’s made"]){const r=takeSec(main,t);main=r[0]}{const r=takeSec(main,'Where it comes from');main=r[0];bg=r[1]}
-   [main,isv]=takeSec(main,'In service');const wd=WMD.filter(x=>x.node===id),mk=(wd.length?`<div class="dsec"><h4>Where US imports come from</h4>${wd.map(x=>`<div class="wmsrc" style="margin:2px 0 6px"><b>${x.n}</b> (USGS, 2021–24): ${x.ln} <button class="btn sm" data-a="map" data-m="${x.k}">🌍 On the map</button></div>`).join('')}</div>`:'')+(id.startsWith('L:')?'':makersHTML(id,S._R.P)),pk='<div class="dsec"><h4>Capacity pipeline';main=main.includes(pk)?main.replace(pk,mk+pk):main+mk;
+   [main,isv]=takeSec(main,'In service');const wd=WMD.filter(x=>x.node===id),mk=(on('chain')&&wd.length?`<div class="dsec"><h4>Where US imports come from</h4>${wd.map(x=>`<div class="wmsrc" style="margin:2px 0 6px"><b>${x.n}</b> (USGS, 2021–24): ${x.ln} <button class="btn sm" data-a="map" data-m="${x.k}">🌍 On the map</button></div>`).join('')}</div>`:'')+(id.startsWith('L:')||!on('makers')?'':`<p class="dkh"><span class="linkn" data-a="why" data-k="know" data-c="${id}">Know-how ${Math.round(S.know[id])} →</span></p>`+makersHTML(id,S._R.P)),pk='<div class="dsec"><h4>Capacity pipeline';main=main.includes(pk)?main.replace(pk,mk+pk):main+mk;
    if(isv){const rk='<div class="dsec"><h4>Readiness';main=main.includes('<!--ISV-->')?main.replace('<!--ISV-->',isv):main.includes(rk)?main.replace(rk,isv+rk):main+isv}
    if(bg)main+=bg}
   return `<div class="paper dossier"><div class="dwrap">${sb}<div class="dmain">${pinTop(main)}</div></div></div>`;
@@ -9502,7 +9526,7 @@ const mFmt=(x,v)=>x.kind==='margin'?`${v>=0?'+':'−'}${fmt(Math.abs(v)*100,1)} 
 // ---- the 2035 outlook. The game is played forward to January 2035 with every program under way, assuming Congress orders what
 // the lines can build (cached for the week). Each line then reads: met (enough now), on track (enough by 2035), rising, holding or
 // slipping (its share of the requirement in 2035 against today). Lines whose 2035 output needs more orders than Congress funds say so.
-const trkRows=k=>(ceilProj({ordFull:1}).out||{})[k]||[];
+const trkRows=k=>(cpSoft({ordFull:1}).out||{})[k]||[];
 const shareAt=(c,O,w)=>{const rq=reqOut(c,w);return rq>1e-9?Math.min(1,(O+allyOut(c,w))/rq):1};
 function trkOf(k){if(!k.startsWith('L:'))return null;const c=k.slice(2),R=S._R||production(false),now=shareAt(c,R.out[c].yr,S.w);
   const rows=trkRows(k),z=rows[rows.length-1];if(!z||z[4]==null)return {s:now>=.999?'met':'flat',now,end:now};
@@ -9585,6 +9609,7 @@ function mvPanel(){const M=S.moves||[];if(!M.length||(S.tut&&!S.tut.g)||S.w<PLAY
 // a weapon line’s gain from this turn’s moves, as a badge by its name
 function mvBadge(c){const x=(S.moves||[]).reduce((a,m)=>a+(m.d[c]||0),0);return Math.abs(x)>=.1?`<span class="mvbadge ${x>0?'up':'dn'}" data-tip="${tipQ(`Your recent moves change its January 2035 outlook by ${x>0?'+':'−'}${fmt(Math.abs(x),1)} points of its requirement.`)}">${x>0?'▲':'▼'} ${fmt(Math.abs(x),1)} pt from your moves</span>`:''}
 function trkUpdate(){if(!S||S.sim||S.histMode||S.over||S.replay||S.w<PLAY0||S.speed>0||S.modal==='scenPick')return;
+  if(CP_SOFT&&!cpCached({ordFull:1})&&cpStale({ordFull:1})){cpQ({ordFull:1});return}
   const cs=Object.keys(LINES),cur={};for(const c of cs){const t=trkOf('L:'+c);cur['L:'+c]={s:t.s,end:t.end,w:t.w}}
   const prev=S.trk,pw=S.trkW;S.trk=cur;S.trkW=S.w;if(S.trk0==null)S.trk0=trkAll().end;try{mvRec(prev,cur,pw!=null&&pw!==S.w)}catch(e){console.error(e)}try{S._mgSeen=margin()?.v}catch(e){}if(!prev)return;
   const nm=k=>LINES[k.slice(2)].n,up=[],dn=[];
@@ -10711,7 +10736,7 @@ function baseProjAt(w=S.w){const ps=basePts();if(!ps)return null;let a=null,z=nu
   if(!a)return null;if(!z)return baseDone()||w-a[0]<=4?a[3]:null;return a[3]+(z[3]-a[3])*(w-a[0])/(z[0]-a[0])}
 function baseNow(w=S.w){const ps=basePts();if(!ps)return null;let r=null;for(const p of ps){if(p[0]<=w)r=p;else break}return r&&(baseDone()||w-r[0]<=4)?r:null}
 function margin(){if(!S||S.sim||S.histMode||S.w<PLAY0)return null;const fin=S.w>=END_W||!!S.over,b=baseNow(),today=b?raceIdx(susR().out)-b[1]:null;
-  const bp=baseProjAt();if(bp==null)return null;const pj=ceilProj({ordFull:1});if(S._mgC&&S._mgC.pj===pj&&S._mgC.w===S.w&&S._mgC.bp===bp)return S._mgC.m;
+  const bp=baseProjAt();if(bp==null)return null;const pj=cpSoft({ordFull:1});if(S._mgC&&S._mgC.pj===pj&&S._mgC.w===S.w&&S._mgC.bp===bp)return S._mgC.m;
   const o=(realSum(youSmp(),S.w)+projInt(pj))/SCW(),m={v:o-bp,today,o,bp,fin};S._mgC={pj,w:S.w,bp,m};
   S.mgnH=S.mgnH||[];if(!S.mgnH.length||S.w-S.mgnH.at(-1)[0]>=4)S.mgnH.push([S.w,+o.toFixed(4),+bp.toFixed(4)]);return m}
 const mgnF=v=>v==null?'…':Math.abs(v)<.0005?'0 pt':`${v>0?'+':'−'}${fmt(Math.abs(v)*100,1)} pt`;
@@ -11159,10 +11184,10 @@ function renderReceipt(){let el=document.getElementById('receipt');if(!el){el=do
 const nodeVerdict=id=>launchVerdict({t:{node:id}});
 function sbxFill(){if(S&&S.sandbox){if(S.pc<5000)S.pc=9999;if(S.budget<5000)S.budget=9999}}
 function topFit(){const t=document.getElementById('top');if(!t)return;t.classList.remove('tfit1','tfit2');const over=()=>{const b=t.querySelector('.turnbtn');return t.scrollWidth>t.clientWidth+1||(b&&b.getBoundingClientRect().right>document.documentElement.clientWidth-2)};if(!over())return;t.classList.add('tfit1');if(over())t.classList.add('tfit2')}
-function render(){if(!S){renderTitle();return}try{dlKick()}catch(e){}{const tb=document.getElementById('toasts');if(tb)tb.style.visibility=TQ_M.includes(S.modal)?'hidden':''} /* no news pop-ups over a review or verdict */if(TQ.length&&!TQ_M.includes(S.modal)){const q=TQ.slice(-3);TQ=[];setTimeout(()=>q.forEach(a=>toast(...a)),300)}if(S._trnDue&&S.trnRep&&!S.modal&&!S.queue.length&&!decisionsPending()&&!S.sim){S._trnDue=0;S.modal='turn'}if(S.pc<0)S.pc=0;try{mcheck();if(!S.mh?.length)mhist(true)}catch(e){console.error(e)}if(!S.sim&&S.w>=PLAY0&&!(S.base&&S.base.done&&S.base.k===baseKey())&&!BASEQ.busy){BASEQ.busy=true;setTimeout(()=>{BASEQ.busy=false;baseTick()},1500)}sbxFill();try{trkUpdate()}catch(e){console.error(e)}renderGame();renderModal();pbMount();renderMoment();try{mnav();guideBody()}catch(e){console.error(e)}try{ttlPass(document.getElementById('app'));ttlPass(document.getElementById('ov'));xpPass(document.getElementById('app'));xpPass(document.getElementById('ov'));tipPass(document.getElementById('app'));tipPass(document.getElementById('ov'))}catch(e){console.error(e)}rehover();renderReceipt();try{topFit()}catch(e){}}
+function render(){if(!S){renderTitle();return}try{dlKick()}catch(e){}{const tb=document.getElementById('toasts');if(tb)tb.style.visibility=TQ_M.includes(S.modal)?'hidden':''} /* no news pop-ups over a review or verdict */if(TQ.length&&!TQ_M.includes(S.modal)){const q=TQ.slice(-3);TQ=[];setTimeout(()=>q.forEach(a=>toast(...a)),300)}if(S._trnDue&&S.trnRep&&!S.modal&&!S.queue.length&&!decisionsPending()&&!S.sim){S._trnDue=0;S.modal='turn'}if(S.pc<0)S.pc=0;try{mcheck();if(!S.mh?.length)mhist(true)}catch(e){console.error(e)}if(!S.sim&&S.w>=PLAY0&&!(S.base&&S.base.done&&S.base.k===baseKey())&&!BASEQ.busy){BASEQ.busy=true;setTimeout(()=>{BASEQ.busy=false;baseTick()},1500)}sbxFill();CP_SOFT=true;try{try{trkUpdate()}catch(e){console.error(e)}renderGame();renderModal()}finally{CP_SOFT=false}pbMount();renderMoment();try{mnav();guideBody()}catch(e){console.error(e)}try{ttlPass(document.getElementById('app'));ttlPass(document.getElementById('ov'));xpPass(document.getElementById('app'));xpPass(document.getElementById('ov'));tipPass(document.getElementById('app'));tipPass(document.getElementById('ov'))}catch(e){console.error(e)}rehover();renderReceipt();try{topFit()}catch(e){}}
 
 /* ---------- saving: autosave in this browser, plus a file to download or load ---------- */
-const SAVE_K='aob.save.v1',SAVE_SKIP=new Set(['_cpjX','_cpj','_R','_RS','_RSof','_tbA','_prC','_sc','_np','_pvc','_sp','_reel','_flW','_handT0']);
+const SAVE_K='aob.save.v1',SAVE_SKIP=new Set(['_cpjX','_cpjXo','_cpj','_R','_RS','_RSof','_tbA','_prC','_sc','_np','_pvc','_sp','_reel','_flW','_handT0']);
 const saveable=()=>S&&!S.replay&&!S.histMode&&!S.over&&!(S.w===PLAY0&&S.modal==='scenPick');
 function saveData(){const o={};for(const k in S)if(!SAVE_SKIP.has(k))o[k]=S[k];return JSON.stringify({v:1,at:Date.now(),uidN,S:o})}
 function saveGame(){if(!saveable())return false;try{localStorage.setItem(SAVE_K,saveData());S._svW=S.w;S._svAt=Date.now();return true}catch(e){S._svErr=String(e.message||e);return false}}
@@ -11315,7 +11340,8 @@ if(a==='tguide'&&!S){TGUIDE=b.dataset.m==='on';renderTitle();return}
     case 'bpl':pledge(b.dataset.u);break;
     case 'bwd':billAct('wd',b.dataset.u);break;
     case 'bnow':billAct('now',b.dataset.u);S._vdirty=true;break;
-    case 'aotog':S.aoShut=!S.aoShut;break;
+    case 'aotog':S.aoOpen=!S.aoOpen;break;
+    case 'dtab':S.dtab=b.dataset.t;setTimeout(()=>{for(const el of document.querySelectorAll('#ov .dmain'))el.scrollTop=0},0);break;
     case 'fcf':S.fcF=b.dataset.v;break;
     case 'facf':S.facF=b.dataset.v;break;
     case 'baseall':S.baseAll=!S.baseAll;break;
