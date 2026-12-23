@@ -645,7 +645,8 @@ body{background:
 .ref .rbtns{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;align-items:center}
 .rbkey{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 0 12px}.rbkey div{display:flex;flex-direction:column;gap:2px;padding:8px 10px;border:1px solid #c8b48a;background:#f3ebd6;font-size:12.5px;color:#3d3426}.rbkey b{font:600 13.5px var(--disp);letter-spacing:.03em;color:#2a2418}@media(max-width:900px){.rbkey{grid-template-columns:1fr}}
 .wmv{max-width:none}.wmv .dtop{position:static;margin:0 0 6px;padding:0;background:none;box-shadow:none}
-.sbmore{padding:6px 10px 8px;font-size:12px}.bnlink{cursor:pointer}.bnlink:hover{filter:brightness(1.1);text-decoration:underline}
+.sbmore{padding:6px 10px 8px;font-size:12px}.bnlink{cursor:pointer}
+.bnloss b{color:#a3261c}.bnlink:hover{filter:brightness(1.1);text-decoration:underline}
 .cnp{border:1px solid #c8b48a;background:#f3ebd6;padding:10px 12px 12px;margin:0 0 12px;color:#3d3426}.cnph{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}.cnph b{font:600 15px var(--disp);letter-spacing:.03em;color:#2a2418}.cnph span{font-size:12.5px;color:#5a4e38;flex:1}
 .cnbar{position:relative;height:12px;background:#e2d6b8;border:1px solid #c8b48a;margin:22px 4px 10px}.cnbar>i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#d9a05a,#b0453a)}
 .cnt{position:absolute;top:-20px;bottom:-4px;width:0}.cnt i{position:absolute;left:-1px;top:14px;bottom:0;width:2px;background:#6b5a35}.cnt em{position:absolute;top:0;left:-8px;width:16px;height:16px;border-radius:50%;font:700 10px/16px var(--disp);font-style:normal;text-align:center;background:#f3ebd6;border:1px solid #8a7850;color:#5a4e38;cursor:help}
@@ -3588,8 +3589,8 @@ function toggleNShift(id){S.nshift=S.nshift||{};actRec('nshift',{id});if(S.nshif
 const SHIFT_HAZ=.005,ENERGETIC=['tnt','rdx','nc','imx','ap','propchem','primers','srm','warhead','al_powder','fuzes'],BOOM_L=['shells','interceptors','strike','a2a','fires'];
 const shiftWear=since=>Math.min(1,Math.max(0,(S.w-since)/52)),shiftHaz=since=>SHIFT_HAZ*(.5+shiftWear(since));
 function shiftRisk(){if(S.histMode)return;const run=[];for(const l in S.shifts)if(S.shifts[l])run.push(['line',l,S.shiftW?.[l]??S.w]);for(const id in S.nshift||{})run.push(['node',id,S.nshift[id].since]);
-  for(const [k,id,since] of run){if(S.tmods.some(m=>m.kind===k&&m.id===id&&m.shift)||rand('r1')>=shiftHaz(since))continue;
-    const boom=k==='node'?ENERGETIC.includes(id):BOOM_L.includes(id),r=rand('r2'),nm=k==='line'?`${LINES[id].n} lines`:`${ND[id].n} suppliers`;
+  for(const [k,id,since] of run){if(S.tmods.some(m=>m.kind===k&&m.id===id&&m.shift)||rand('r1'+k+id)>=shiftHaz(since))continue;
+    const boom=k==='node'?ENERGETIC.includes(id):BOOM_L.includes(id),r=rand('r2'+k+id),nm=k==='line'?`${LINES[id].n} lines`:`${ND[id].n} suppliers`;
     const ev=boom&&r<.2?{l:'Fire: investigation and repairs',m:.35,w:10+Math.round(rand('r3')*10),ic:'🔥'}:r<.55?{l:'Injury: safety stand-down',m:.6,w:2+Math.round(rand('r4')*2),ic:'⛑'}:{l:'Worn equipment: unplanned repairs',m:.7,w:4+Math.round(rand('r5')*4),ic:'🔧'};
     S.tmods.push({kind:k,id,mult:ev.m,left:ev.w,label:ev.l,shift:1});
     if(ev.ic!=='⛑'){if(k==='line')S.shiftW[id]=S.w;else S.nshift[id].since=Math.min(S.w,S.nshift[id].since+26)}
@@ -3877,7 +3878,7 @@ const CONSUMERS=(()=>{const c={};for(const n of NODES)c[n.id]=[];for(const n of 
 function newGame(fac,watch){ // watch: play 2025–26 on the board instead of starting in January 2027
   const X=FACTIONS[fac];
   const gno=NEXT_SEED!=null?null:(NEXT_GNO??gnoNew());
-  S={seed:NEXT_SEED!=null?NEXT_SEED:seedOfNo(gno),gameNo:gno,fac,w:0,speed:0,pc:X.pc0,budget:X.budget0,lev:X.lev0,slots:X.slots,strain:0,mob:0,mobLow:0,
+  S={uid0:uidN,seed:NEXT_SEED!=null?NEXT_SEED:seedOfNo(gno),gameNo:gno,fac,w:0,speed:0,pc:X.pc0,budget:X.budget0,lev:X.lev0,slots:X.slots,strain:0,mob:0,mobLow:0,
      nodes:{},lines:Object.fromEntries(Object.entries(X.lines).map(([k,v])=>[k,{base:v}])),order:[...X.order],
      know:{},inv:{...X.inv},q:{...X.q},allied:{...X.allied},theaters:[...X.theaters],
      enemy:null,scT:null,mc:null,aidLvl:1,q0:{...X.q},btRec:{},ready:{...READY0[fac]},ready0:{...READY0[fac]},mxAdd:{aircraft:0,surface:0,subs:0},mxDone:{},spares:{},atab:'stock',view:'cmd',range:'all',hide:{},
@@ -4201,10 +4202,11 @@ function impSummary(def,wOn){if(S.histMode||!S.lab||!def||def.kind==='test'||def
   for(const c of Object.keys(LINES)){const a=at(alt.out['L:'+c]||[],ref),b=at(base.out['L:'+c]||[],ref);if(!a||!b||a[4]==null||b[4]==null)continue;const d=a[4]-b[4];
     if(d>LINES[c].k*.002&&(!best||d/LINES[c].k>best.d/LINES[best.c].k))best={c,d}}
   if(!best)return {none:true};
+  const hurt=Object.keys(LINES).map(c=>{const a=at(alt.out['L:'+c]||[],ref),b=at(base.out['L:'+c]||[],ref);return a&&b&&a[4]!=null&&b[4]!=null&&b[4]-a[4]>LINES[c].k*.002?[c,b[4]-a[4]]:null}).filter(Boolean);
   const closes=rows=>{for(const r of rows){if(r[4]!=null&&r[4]>=Math.max(0,reqOut(best.c,r[0])-allyOut(best.c,r[0]))*.999)return r[0]}return null};
   const h1=closes(alt.out['L:'+best.c]||[]),h0=closes(base.out['L:'+best.c]||[]),Y=w=>dateOf(w).getFullYear();
   const gap=!h1?'Not enough on its own to close the gap by 2035.':h1<=S.w?'The gap is already closed.':!h0?`Closes the gap in <b>${Y(h1)}</b>; without it, not by 2035.`:h1<h0-26?`Closes the gap in <b>${Y(h1)}</b> instead of ${Y(h0)}.`:`The gap still closes in ${Y(h0)}.`;
-  return {html:`<span class="okt">${LINES[best.c].n} +${fmtN(best.d)}/yr by ${refY}.</span> ${gap}`,c:best.c,d:best.d,refY,h0,h1}}
+  return {html:`<span class="okt">${LINES[best.c].n} +${fmtN(best.d)}/yr by ${refY}.</span> ${gap}${hurt.length?` <span class="redt">${hurt.map(([c,d])=>`${LINES[c].n} −${fmtN(d)}/yr`).join(', ')}: lines ahead in the order take the parts they share.</span>`:''}`,c:best.c,d:best.d,refY,h0,h1}}
 const RISK_K={test:{layer:'QUAL',flag:'test',n:'qualification'},power:{layer:'GRID',flag:'power',n:'power and grid'}};
 function expDelay(p,layer,from){return gfFor(p,()=>expDelay0(p,layer,from))}
 function expDelay0(p,layer,from){const def=PD[p.def];let e=0;
@@ -4510,7 +4512,7 @@ function ordDrop(c){const x=ordReqs().find(y=>y.c===c);if(x){S.pc+=x.pc;spent('p
 function ordBuy(c,add){const cost=add*UC[c];if(add<=0||S.budget<cost)return;actRec('obuy',{c,add});spendB(cost,'Weapons bought now');spent('$',cost);(S.ordBuy=S.ordBuy||[]).push({c,add,left:52});
   log(`Bought from the budget: +${fmtN(add)} ${LINES[c].u} over the next year (${money(cost)}).`)}
 function ordEnact(got,lost,fy,auth,apT){const its=ordReqs().filter(x=>x.pkg<S.w);if(!its.length)return;S.ordReq=ordReqs().filter(x=>!its.includes(x));
-  for(const x of its){const nm=`Orders: +${fmtN(x.add)} ${LINES[x.c].u} a year`,mr=mkRes(fy,'o:'+x.c);const ow=`${LINES[x.c].n}: the lines build ${fmtN(x.add)} more a year, about ${money(x.add*UC[x.c])} a year that Congress pays`;if(mr?mr==='cut':rand('r24')<ordCut(fy)){lost.push(nm+(mr?' (cut in conference)':' (cut in markup)'));bRow({kind:'Weapons order',n:nm,what:ow,out:mr?'Cut in conference':'Cut in markup',ok:0});continue}if(auth){auth({t:'ord',c:x.c,add:x.add,req:x.add*UC[x.c]},ow);actRec('ord',{c:x.c,add:x.add});got.push(nm+' (authorized)');bRow({kind:'Weapons order',n:nm,what:ow,out:`Authorized · ${apT()}`,ok:1});continue}bRow({kind:'Weapons order',n:nm,what:ow,out:'Funded · ordered from now',ok:1});
+  for(const x of its){const nm=`Orders: +${fmtN(x.add)} ${LINES[x.c].u} a year`,mr=mkRes(fy,'o:'+x.c);const ow=`${LINES[x.c].n}: the lines build ${fmtN(x.add)} more a year, about ${money(x.add*UC[x.c])} a year that Congress pays`;if(mr?mr==='cut':rand('r24'+x.c)<ordCut(fy)){lost.push(nm+(mr?' (cut in conference)':' (cut in markup)'));bRow({kind:'Weapons order',n:nm,what:ow,out:mr?'Cut in conference':'Cut in markup',ok:0});continue}if(auth){auth({t:'ord',c:x.c,add:x.add,req:x.add*UC[x.c]},ow);actRec('ord',{c:x.c,add:x.add});got.push(nm+' (authorized)');bRow({kind:'Weapons order',n:nm,what:ow,out:`Authorized · ${apT()}`,ok:1});continue}bRow({kind:'Weapons order',n:nm,what:ow,out:'Funded · ordered from now',ok:1});
     S.ord[x.c]+=x.add;actRec('ord',{c:x.c,add:x.add});got.push(nm);log(`🏛 FY${fy%100} ${billN()}: ${nm} funded (${money(x.add*UC[x.c])} a year).`,'good')}}
 const RATION=[.05,.1,.15,.2,.25]; // equal shares, as fractions of each line’s claim
 let PAR_OF=null;const parOf=id=>{if(!PAR_OF){PAR_OF={};for(const x of ORDER)for(const i of ND[x].in)(PAR_OF[i]=PAR_OF[i]||[]).push(x)}return PAR_OF[id]||[]};
@@ -5322,7 +5324,7 @@ function enactPkg(src){
   BROWS=[];const drop=(p,why)=>{bRow({kind:pkKind(PD[p.def]),n:projName(p),what:plantWhat(p),out:capF(why),ok:0});S.projects=S.projects.filter(x=>x!==p);S.built[p.def]=Math.max(0,(S.built[p.def]||1)-1);lost.push(`${projName(p)} (${why})`);log(`✂ FY${fy%100} ${billN()}: ${projName(p)} not funded, ${why}.`,'bad')};
   const fund=p=>{p.spent=p.req;p.cong=1;p.pkg=null;p.prog=p.dur[0];pmark(p,{funded:1});fyLed('cong',p.req)},room={r:src?Infinity:Infinity};
   const auth=(x,what)=>{x.what=what;x.fy=fy;apQ().push(x)},apT=()=>{const a=apOf(fy);return a&&a.done&&!a.full?'funded below':a&&!a.done&&!a.full?`awaits appropriations, ~${fmtDate(a.w)}`:a&&a.full?'awaits next year’s appropriations (a full-year continuing resolution)':'awaits appropriations'};
-  for(const p of its){const mr=mkRes(fy,'p:'+p.uid),why=room.r<p.req-1e-9?'below the money line':(mr?mr==='cut':rand('r34')<cutP(p))?(mr?'cut in conference':'cut in markup'):null;
+  for(const p of its){const mr=mkRes(fy,'p:'+p.uid),why=room.r<p.req-1e-9?'below the money line':(mr?mr==='cut':rand('r34'+p.uid)<cutP(p))?(mr?'cut in conference':'cut in markup'):null;
     if(why){if(!/^cut/.test(why))room.r=-1;drop(p,why);continue}room.r-=p.req;const pw=plantWhat(p);
     if(!src){const fz=mr==='fence'?mkFence():0;p.pkg=null;p.apw=fy;auth({t:'plant',uid:p.uid,def:p.def,req:p.req,fence:fz},pw);got.push(`${projName(p)} (authorized)`);bRow({kind:pkKind(PD[p.def]),n:projName(p),what:pw,out:`Authorized · ${apT()}`,ok:1});continue}
     fund(p);if(mr==='fence'){const fw=mkFence();p.dur[1]+=fw;pmark(p,{fence:fw});got.push(`${projName(p)} (funds fenced: contract about ${fw} weeks later)`);bRow({kind:pkKind(PD[p.def]),n:projName(p),what:pw,out:`Funded · funds fenced, contract about ${fw} weeks later`,ok:1})}else{got.push(projName(p));bRow({kind:pkKind(PD[p.def]),n:projName(p),what:pw,out:`Funded · ${money(p.req)}, contracting starts now`,ok:1})}}
@@ -5350,7 +5352,7 @@ function ndsAdd(id){const k=REQ_PC(NDS_C);if(!ndsOk(id)||ndsReqs().some(x=>x.id=
 function ndsDrop(id){const x=ndsReqs().find(y=>y.id===id);if(x){S.pc+=x.pc||0;spent('pc',-(x.pc||0))}S.ndsReq=ndsReqs().filter(y=>y.id!==id)}
 function ndsCut(id){const fy=pkgFY();return clamp(moodOf(fy).f*.08*cpF({t:{node:id}},fy),.02,.5)}
 function ndsEnact(got,lost,fy,room,auth,apT){const its=ndsReqs().filter(x=>x.pkg<S.w);if(!its.length)return;S.ndsReq=ndsReqs().filter(x=>!its.includes(x));
-  for(const x of its){const n=ND[x.id].n,mr=mkRes(fy,'n:'+x.id),why=room.r<x.req-1e-9?'below the money line':(mr?mr==='cut':rand('r36')<ndsCut(x.id))?(mr?'cut in conference':'cut in markup'):null;
+  for(const x of its){const n=ND[x.id].n,mr=mkRes(fy,'n:'+x.id),why=room.r<x.req-1e-9?'below the money line':(mr?mr==='cut':rand('r36'+x.id)<ndsCut(x.id))?(mr?'cut in conference':'cut in markup'):null;
     const nw=`Holds ${ndsWk(x.id)===52?'a year':ndsWk(x.id)+' weeks'} of ${lc(n)} demand in the National Defense Stockpile, drawn only when supply falls short`;if(why){if(!/^cut/.test(why))room.r=-1;lost.push(`Stockpile: ${n} (${why})`);bRow({kind:'Stockpile buy',n,what:nw,out:capF(why),ok:0});continue}if(auth){auth({t:'nds',id:x.id,req:x.req},nw);got.push(`Stockpile: ${n} (authorized)`);bRow({kind:'Stockpile buy',n,what:nw,out:`Authorized · ${apT()}`,ok:1});continue}room.r-=x.req;fyLed('nds',x.req);bRow({kind:'Stockpile buy',n,what:nw,out:`Funded · ${money(x.req)}`,ok:1});S.stock[x.id]=(S.stock[x.id]||0)+S.nodes[x.id].scale*ndsWk(x.id);stkMark(x.id,fy);got.push(`Stockpile: ${n}`);log(`📦 FY${fy%100} ${billN()}: stockpile buy of ${lc(n)} funded, about ${NDS_WK} weeks of demand.`,'good')}}
 function billAct(a,uid,d){const p=S.projects.find(x=>x.uid===+uid);if(!p||!p.pkg)return;const o=pkgOrd();o.forEach((x,i)=>x.pri=i);
   if(a==='mv'){const i=o.indexOf(p),j=i+(+d);if(j<0||j>=o.length)return;[o[i].pri,o[j].pri]=[o[j].pri,o[i].pri]}
@@ -5764,12 +5766,12 @@ function enterStage(p){
   while(p.stage<STAGES.length&&p.dur[p.stage]===0)p.stage++;
   if(p.stage>=STAGES.length){pmark(p,{done:1});return complete(p)}
   pmark(p,{st:p.stage});xfOrder(p);
-  if(p.uca&&STAGES[p.stage]==='build'&&!S.histMode&&rand('r37')<.25)spawnObs(p,'costOverrun',true);
-  else if(p.ot&&!p.otChk&&STAGES[p.stage]==='build'&&!S.histMode){p.otChk=1;if(rand('r38')<.15)spawnObs(p,'costOverrun',true)} // OT awards: less cost insight (GAO-25-107546); 15% is a game estimate
+  if(p.uca&&STAGES[p.stage]==='build'&&!S.histMode&&rand('r37'+p.uid)<.25)spawnObs(p,'costOverrun',true);
+  else if(p.ot&&!p.otChk&&STAGES[p.stage]==='build'&&!S.histMode){p.otChk=1;if(rand('r38o'+p.uid)<.15)spawnObs(p,'costOverrun',true)} // OT awards: less cost insight (GAO-25-107546); 15% is a game estimate
   p.prog=0;p.sched=[];
   if(STAGES[p.stage]==='qual'&&!S.histMode&&!p.qAdj){const def0=PD[p.def],m=qualJointM(def0),ov=qualOverlap(def0,p.dur);p.qAdj=1;const q0=typeof p.qPlan==='object'?p.qPlan:{m:1,o:false},mm=m/q0.m,oo=q0.o?0:ov;if(mm<1||oo){const q0=p.dur[4];p.dur[4]=Math.max(1,Math.round(p.dur[4]*Math.min(1,mm))-oo);if(q0>p.dur[4])(p.rw=p.rw||{})['x:qual']=(p.rw['x:qual']||0)+q0-p.dur[4];pmark(p,{note:'qualification shortened by policy'})}}
   const st=STAGES[p.stage],D=p.dur[p.stage],def=PD[p.def];
-  if(!S.histMode)for(const o of OBSTACLES){if(o.stage!==st)continue;let c=gfFor(p,()=>obsChance(o,def));if(p.inh)c*=.6;if(p.lm?.[o.layer]!=null)c*=p.lm[o.layer];if(o.mods)cvObs(o,def,c);if(c>0&&rand('r38')<c)p.sched.push({id:o.id,at:Math.floor(rand('r39')*D)})}
+  if(!S.histMode)for(const o of OBSTACLES){if(o.stage!==st)continue;let c=gfFor(p,()=>obsChance(o,def));if(p.inh)c*=.6;if(p.lm?.[o.layer]!=null)c*=p.lm[o.layer];if(o.mods)cvObs(o,def,c);if(c>0&&rand('r38'+p.uid+o.id)<c)p.sched.push({id:o.id,at:Math.floor(rand('r39'+p.uid+o.id)*D)})}
   p.sched.sort((a,b)=>a.at-b.at);
 }
 function notify(html,cls,act){if(S.autoPause&&!S.sim)S.speed=0} // decisions show in the decisions bar, not as toasts
@@ -5779,7 +5781,7 @@ function spawnObs(p,id,front){
   notify(`⛔ <b>${V(od.n)}</b><br><span class="dim">${projName(p)}</span>`,'',{a:'prog',u:p.uid});
   if(p.ct&&!S.histMode&&od.stage!=='event'){ // the contract decides who eats the delay
     if(p.ct.k==='cp'){const x=.06*p.price;if(S.budget>=x){spendB(x,'Cost-plus delays');p.spent+=x;log(`🧾 Cost-plus: ${projName(p)} bills ${money(x)} for the delay.`,'bad')}else if(!p.obs.some(i=>i.id==='costOverrun'))spawnObs(p,'costOverrun')}
-    if(p.ct.k==='fp'&&rand('r40')<.22*(p.ct.b==='prime'?reaF():1)&&!p.obs.some(i=>i.id==='reprice'))spawnObs(p,'reprice')}
+    if(p.ct.k==='fp'&&rand('r40'+p.uid)<.22*(p.ct.b==='prime'?reaF():1)&&!p.obs.some(i=>i.id==='reprice'))spawnObs(p,'reprice')}
 }
 function complete(p){credDone(p);pcResult(p);cbDone(p);
   const def=PD[p.def];const plan=(p.dur||[]).reduce((a,b)=>a+b,0);
@@ -5818,9 +5820,9 @@ function failWhat(f,od,def){if(!f)return '';const w=f.wait?Math.round(od?f.wait*
 function rollsHTML(rl,head,max=14){if(!rl.length)return '';const n=rl.filter(x=>x.ok).length,all=rl.length;
   if(rl.length>max){const fl=rl.filter(x=>!x.ok),ok=rl.filter(x=>x.ok),keep=new Set([...fl,...ok.slice(-Math.max(0,max-fl.length))]);rl=rl.filter(x=>keep.has(x))}const more=all-rl.length;
   return `<div class="rolls"><div class="rollh">${head}<span>${n} of ${all} worked</span></div>${rl.map(x=>`<div class="roll"><b class="${x.ok?'rw':'rf'}">${x.ok?'✔ Worked':'✘ Failed'}</b><span><b>${x.nm}</b>: ${x.what} <span class="rp">${pct(x.p)} odds${x.auto?', taken by default':''}</span>${x.then?`<span class="rthen">→ ${x.then}</span>`:''}</span></div>`).join('')}${more?`<div class="roll"><span></span><span class="rp">+ ${more} earlier choice${more===1?'':'s'} that worked</span></div>`:''}</div>`}
-function applyOpt(od,opt){
+function applyOpt(od,opt,key=''){
   S.pc-=opt.pc||0;spendB(opt.$||0,'Workarounds');if(opt.waiver)S.waivers++;
-  const prob=optP(od,opt),ok=rand('r41')<prob,eff=ok?opt:(opt.fail||{});
+  const prob=optP(od,opt),ok=rand('r41'+key)<prob,eff=ok?opt:(opt.fail||{});
   S.pages+=eff.pages||0;if(eff.lev)S.lev=clamp(S.lev+eff.lev,0,100);
   return {ok,prob,eff};
 }
@@ -5855,7 +5857,7 @@ const TUT=[
  {p:'bn',sel:'#view .skctl',t:'Supply Flows',x:'<p>Where every weapon’s parts come from, and so where to look when a line falls short. The controls:</p><ul class="tut-l"><li><b>Show</b> the diagram or a sourcing table</li><li><b>Follow</b> one end item, or all of them</li><li><b>Size</b> the bands by deterrence value or by output</li><li><b>Trace</b> value back to raw materials, or to each manufacturing step</li></ul>',next:1},
  {p:'bn',sel:'#view svg.sk',t:'The diagram',x:'<p>Left to right: raw sources feed four tiers of the supply chain, which feed the end items.</p>',do:'Hover anything to trace its chain; click it to open its page.',next:1},
  {p:'bn',...SUB('bn','Bottlenecks')},
- {p:'bn',sel:'#view .bnsort',t:'Bottlenecks',x:'<p>The inputs costing you the most output, ranked two ways:</p><ul class="tut-l"><li><b>Output lost today</b>: what each shortage costs right now</li><li><b>Output lost after current fixes</b>: what it will still cost once the programs you started land. This puts first the shortages that need a new decision.</li></ul><p>The colored key says why each is short: cut off, waiting on an input, plant problems, still ramping, or not enough capacity.</p>',next:1},
+ {p:'bn',sel:'#view .bnsort',t:'Bottlenecks',x:'<p>The inputs costing you the most output, ranked two ways:</p><ul class="tut-l"><li><b>Output lost after current fixes</b>, the default: what each will still cost once the programs under way land. The shortages that need a new decision come first.</li><li><b>Output lost today</b>: what each costs right now, whatever is under way.</li></ul><p>The colored key says why each is short: cut off, waiting on an input, plant problems, still ramping, or not enough capacity.</p>',next:1},
  {p:'bn',sel:'#view .bncard .bnhd',t:'One bottleneck',x:'<p>Its rank, its tier and how short it is.</p><ul class="tut-l"><li>The <b>green chips</b> are the output you would gain on each end item by fixing it. Click one to see that line.</li></ul>',next:1},
  {p:'bn',sel:'#view .bncard .bngrid > div:nth-child(1)',t:'Why it’s short',x:'<ul class="tut-l"><li>Supply as a share of need, by where it comes from</li><li>The reason it falls short</li></ul>',next:1},
  {p:'bn',sel:'#view .bncard .bngrid > div:nth-child(2)',t:'Fixes under way',x:'<p>Programs already working on it, and when they land. Until then the gap still costs output.</p>',next:1},
@@ -5916,7 +5918,7 @@ const gLine=()=>{const sc=S.scen&&SCD[S.scen];const m=sc?.mand?.find(m=>m.c);ret
 const gCut=()=>S.scen==='cutoff';
 const PH=()=>matchMedia('(max-width:560px)').matches; // a phone: the page's columns stack, top to bottom
 const gFree=id=>{const P=susR().P;return Math.min(1,freeSup(id,P)/Math.max(need27(id),1e-9))};
-const gPick=()=>{if(gCut()){const ids=CN_MIN().filter(id=>document.querySelector(`#supply .hb[data-n="${id}"]`)).sort((a,b)=>gFree(a)-gFree(b));if(ids.length)return ids[0]}return document.querySelector('#supply .hb[data-n]')?.dataset.n};
+const gPick=()=>{if(gCut()){const ids=CN_MIN().filter(id=>document.querySelector(`#supply .hb[data-n="${id}"]`)).sort((a,b)=>gFree(a)-gFree(b));if(ids.length)return ids[0]}const hb=[...document.querySelectorAll('#supply .hb[data-n]')].map(e=>e.dataset.n);return hb.find(id=>!S.projects.some(q=>PD[q.def]?.t?.node===id)&&!S.plants.some(pl=>pl.target===id&&!pl.full))||hb[0]};
 const gComp=()=>S.gComp||(S.gComp=gPick()),gHB=()=>gComp()?document.querySelector(`#supply .hb[data-n="${gComp()}"]`):null;
 const gAct=()=>(S.acts||[]).length>(S.gActs0||0);
 const GUIDE={
@@ -5924,7 +5926,6 @@ const GUIDE={
   {t:'The job',x:()=>{const sc=SCD[S.scen],th=(sc.threat||'').replace(/\[c:[^\]]*\]/g,'').split(/(?<=\.)\s/)[0];return `<p>January 2027. You run the effort to rebuild America’s defense industrial base, and you have until <b>January 2035</b>.</p><div class="tut-q">${sc.open?`Your own race against ${RV().n}.`:th}</div><p>You do not fight the war; you build for it. America’s weapon lines make too little, for two reasons:</p><ul class="tut-l"><li><b>Parts in short supply</b>, many of them from China</li><li><b>The years it takes</b> to fund, contract, permit, staff and qualify a new plant</li></ul><p>You start plants, deals, stockpiles and orders, and change the rules that slow them. Each turn is two months.</p>`},next:1},
   {sel:'.sc-card',t:()=>SCD[S.scen].open?'How your race is judged':'How you win',x:()=>{const sc=SCD[S.scen],n=sc.mand.length;return `<p>In January 2035 you are judged on the ${n} targets in this table, drawn from public goals. To win:</p><ul class="tut-l"><li><b>Meet every target.</b></li><li><b>Pass the ${sc.test.n} test</b>: ${sc.test.cut?'would your lines keep running if China stopped selling you parts and materials?':'would your stocks and forces cover the fight?'} Fail it and the verdict is Shortfall, however many targets you meet.</li><li><b>Leave no line behind</b>: a target counts only while every weapon line makes at least 75% of its January 2027 output.</li></ul><p>${NF(sc)?'<b>January 2029</b>: Russia tests the flank. It is a warning, not the verdict.':'<b>January 2030</b>: a halfway check on each target.'}</p><p>The targets are hard to meet. <b>Your score</b> is your margin over doing nothing: the points of the requirement your decisions add, averaged over every week to 2035, against the same game, with the same luck, played with no decisions. New plants show what they add before you commit. Delays on the programs you start cost points; reforms make them rarer and shorter.</p>`},next:1},
   {sel:'#top',t:'The top bar',x:'<p>What you have to work with:</p><ul class="tut-l"><li><b>Margin</b>: your score, the points your decisions add over doing nothing, averaged over 2027–2035</li><li><b>Capital</b>: Political Capital, for requests to Congress, reforms and fights</li><li><b>Budget</b>: money to build now</li><li><b>Decisions</b>: anything waiting on you</li><li><b>Sufficiency</b>: you and your allies against the requirement. It shows how far there is to go.</li></ul><p>More join as they start to matter. Click any number for its page.</p>',next:1},
-  {sel:'.cneed',skip:()=>!document.querySelector('.cneed'),t:'Needs you',x:'<p>The few things worth doing now, most urgent first:</p><ul class="tut-l"><li>Your NDAA request about to lock</li><li>A part holding back your lines with no fix under way</li><li>Political Capital or budget sitting unspent</li><li>Weeks piling up in delays</li></ul><p>Click one to go there.</p>',next:1},
   {sel:()=>document.getElementById('rc-'+gLine()),t:()=>`Why output is short: ${lc(LINES[gLine()].n)}`,x:'<p>A weapon line makes only as much as its scarcest input allows.</p><ul class="tut-l"><li><b>Limits, lowest first</b>: the first one stops output. Fixing it lifts output only as far as the next.</li><li><b>Line capacity</b>: the line itself is full and needs a bigger plant.</li></ul>',next:1},
   {sel:()=>gHB(),skip:()=>!gHB(),t:()=>`Start with one ${gCut()?'mineral':'part'}: ${lc(ND[gComp()].n)}`,x:()=>{const id=gComp(),n=lc(ND[id].n);
     if(gCut()){const uses=NODES.filter(x=>(x.in||[]).includes(id)).map(x=>x.n),ls=endItemsOf(id).map(c=>LINES[c].n);
@@ -6169,7 +6170,7 @@ function cbEnd(card){const xs=cbMerge(cbs());if(!xs.length)return '';
 function chooseOpt(uid,k){
   const p=S.projects.find(x=>x.uid==uid);if(!p)return;const inst=p.obs[0];if(!inst||inst.wait>0)return;
   const od=OD[inst.id],opt=od.o[k];if(!opt||!optOk(opt))return;
-  S._mcause=`${mclean(V(od.n))} (${mclean(projName(p))}): ${mclean(optSplit(V(opt.l))[0])}`;cbOpt(p,od,k);const {ok,prob,eff}=applyOpt(od,opt);decRec(S._auto);
+  S._mcause=`${mclean(V(od.n))} (${mclean(projName(p))}): ${mclean(optSplit(V(opt.l))[0])}`;cbOpt(p,od,k);const {ok,prob,eff}=applyOpt(od,opt,'p'+p.uid);decRec(S._auto);
   if(eff.gain)p.gm*=eff.gain;if(eff.adv)p.adv=Math.min(1,p.adv+eff.adv);if(ok&&opt.ot)p.ot=1;
   log(`${S._auto?'⏱ No decision in time. ':''}${projName(p)}: ${V(od.n)} → ${V(opt.l)}${prob<1?(ok?' ✔':' ✘ failed'):''}`,ok?'':'bad');if(prob<1)rollRec(projName(p),`${V(od.n)} → ${V(opt.l)}`,prob,ok,failWhat(opt.fail,od,PD[p.def]));
   if(eff.spawn){p.obs.shift();pmark(p,{clr:inst.id,how:V(opt.l)});spawnObs(p,V(eff.spawn),true);return}
@@ -6180,7 +6181,7 @@ function chooseOpt(uid,k){
 function chooseOps(uid,k){
   const pl=S.plants.find(x=>x.uid==uid);if(!pl||!pl.issue||pl.issue.wait>0)return;
   const od=OPSD[pl.issue.id],opt=od.o[k];if(!opt||!optOk(opt))return;
-  S._mcause=`${mclean(V(od.n))} (${mclean(pl.nm||'plant')}): ${mclean(optSplit(V(opt.l))[0])}`;const {ok,prob,eff}=applyOpt(od,opt);decRec(S._auto);
+  S._mcause=`${mclean(V(od.n))} (${mclean(pl.nm||'plant')}): ${mclean(optSplit(V(opt.l))[0])}`;const {ok,prob,eff}=applyOpt(od,opt,'l'+pl.uid);decRec(S._auto);
   if(eff.know)S.know[pl.target]=Math.min(95,S.know[pl.target]+eff.know);
   if(eff.yieldMul)pl.yield*=eff.yieldMul;if(eff.adv)pl.adv=Math.min(1,pl.adv+eff.adv);
   log(`${S._auto?'⏱ No decision in time. ':''}${pl.nm}: ${od.n} → ${V(opt.l)}${prob<1?(ok?' ✔':' ✘ failed'):''}`,ok?'':'bad');if(prob<1)rollRec(pl.nm,`${od.n} → ${V(opt.l)}`,prob,ok,failWhat(opt.fail,null));
@@ -6214,7 +6215,7 @@ function sitesInit(){S.sites={};const keys=[...ORDER.filter(id=>S.nodes[id].base
 function sitesTick(){if(S.histMode)return;if(!S.sites)sitesInit();const busy=S.queue.some(q=>q.ev==='siteRenew')||(S.inbox||[]).some(x=>x.ev==='siteRenew')||S.w-(S.renW??-999)<17;
   for(const k in S.sites){const st=S.sites[k],kn=S.know[k.startsWith('L:')?k.slice(2):k]??40;if(st.contest&&st.contest.until<=S.w)st.contest=null;
     for(const o of st.ops)if(S.w>=o.next){const x=PMD[o.id];if(active('needAct')&&NEED_P.includes(x.id)){o.next=S.w+520;continue}o.next=S.w+pYrs(x)*52;o.last=S.w;
-      if(!busy&&!st.contest&&rand('r43')<renewRisk(x,kn)*SITE_F){st.contest={permit:x.id,until:S.w+DECIDE_WK+1};S._site={k,permit:x.id};S.renW=S.w;S.ledger.PERMIT.n++;queueEvent('siteRenew');return}}}}
+      if(!busy&&!st.contest&&rand('r43'+k+o.id)<renewRisk(x,kn)*SITE_F){st.contest={permit:x.id,until:S.w+DECIDE_WK+1};S._site={k,permit:x.id};S.renW=S.w;S.ledger.PERMIT.n++;queueEvent('siteRenew');return}}}}
 function siteHit(m,wk){const {k,permit}=S._site||{};if(!k)return;const st=S.sites?.[k];if(st)st.contest={permit,until:S.w+wk};
   if(k.startsWith('L:'))tmod('line',k.slice(2),m,wk,'Permit renewal contested');else tmod('cap',k,m,wk,'Permit renewal contested');S.ledger.PERMIT.wk+=wk}
 function siteItems(){const out=[];for(const k in S.sites||{}){const st=S.sites[k],kn=S.know[k.startsWith('L:')?k.slice(2):k]??40;
@@ -6226,14 +6227,14 @@ function plantsTick(){sitesTick();
   for(const pl of S.plants){
     const k=pl.target,kn=S.know[k];
     for(const o of pl.ops||[])if(S.w>=o.next){const x=PMD[o.id];if(active('needAct')&&NEED_P.includes(x.id)){o.next=S.w+520;continue}o.next=S.w+pYrs(x)*52;o.last=S.w;
-      if(!pl.issue&&!S.histMode&&rand('r44')<renewRisk(x,kn)){pl.issue={id:'permitRenew',wait:0,permit:x.id};S.ledger.PERMIT.n++;log(`⚠ ${pl.nm}: ${x.n} renewal contested`,'bad');notify(`⚠ <b>${x.n} renewal contested</b><br><span class="dim">${pl.nm}</span>`,'',{a:'prog',u:pl.uid})}}
+      if(!pl.issue&&!S.histMode&&rand('r44'+pl.uid+o.id)<renewRisk(x,kn)){pl.issue={id:'permitRenew',wait:0,permit:x.id};S.ledger.PERMIT.n++;log(`⚠ ${pl.nm}: ${x.n} renewal contested`,'bad');notify(`⚠ <b>${x.n} renewal contested</b><br><span class="dim">${pl.nm}</span>`,'',{a:'prog',u:pl.uid})}}
     if(pl.issue){S.ledger[OPSD[pl.issue.id].layer].wk++;if(pl.issue.wait>0&&--pl.issue.wait<=0){log(`✔ Resolved: ${OPSD[pl.issue.id].n} (${pl.nm})`);pl.issue=null}continue}
     pl.yield=Math.min(1,pl.yield+Math.max(.02,pl.yield)*(1-pl.yield)*RAMP(kn)*(pl.rampM||1));
     S.know[k]=Math.min(95,kn+(pl.full?.01:.05));
     if(!pl.full&&pl.yield>=.9){pl.full=true;pl.fullW=S.w;log(`🏭 ${pl.nm} reaches full-rate production after ${yrs(S.w-pl.start)} of ramp-up.`,'good')}
     let ch=.013*(1.3-kn/100)*(pl.full?.35:1);if((S.nflags[k]||{}).know)ch*=.7;if((pl.kind==='line'&&S.shifts?.[k])||S.nshift?.[k])ch*=1.3;if(passed('workforce')||carveOn('cvHire'))ch*=.85;
-    if(!S.histMode&&rand('r45')<ch){let pool=OPS.filter(o=>opsMatch(o,pl));if(carveOn('cvQual'))pool=pool.concat(pool.filter(o=>o.id==='quality'));if(pl.full)pool=pool.filter(o=>o.id!=='zero');
-      if(pool.length){const o=pool[Math.floor(rand('r46')*pool.length)];pl.issue={id:o.id,wait:0};S.ledger[o.layer].n++;log(`⚠ ${pl.nm}: ${o.n}`,'bad');notify(`⚠ <b>${o.n}</b><br><span class="dim">${pl.nm}</span>`,'',{a:'prog',u:pl.uid})}}
+    if(!S.histMode&&rand('r45'+pl.uid)<ch){let pool=OPS.filter(o=>opsMatch(o,pl));if(carveOn('cvQual'))pool=pool.concat(pool.filter(o=>o.id==='quality'));if(pl.full)pool=pool.filter(o=>o.id!=='zero');
+      if(pool.length){const o=pool[Math.floor(rand('r46'+pl.uid)*pool.length)];pl.issue={id:o.id,wait:0};S.ledger[o.layer].n++;log(`⚠ ${pl.nm}: ${o.n}`,'bad');notify(`⚠ <b>${o.n}</b><br><span class="dim">${pl.nm}</span>`,'',{a:'prog',u:pl.uid})}}
   }
 }
 /* ---------- reforms & carve-outs ---------- */
@@ -6360,7 +6361,7 @@ function eventsTick(){
     log(`🤝 Allied makers of defense-only parts now serve their own forces first: allied supply of those items −${pct(1-m)} for a year${m>.8?', softened by the Security of Supply Arrangements':''}.`,'bad');S._apAt=null;S._apM=null}
   for(const e of EVENTS){
     if(!facOk(e)||e.manual)continue;if(e.once!==false&&S.fired[e.id])continue;
-    let fire=false;if(e.when)fire=e.when();else if(S.evAt[e.id]!=null)fire=S.evAt[e.id]===S.w;else if(e.p)fire=(!e.cond||e.cond())&&rand('r50')<e.p;
+    let fire=false;if(e.when)fire=e.when();else if(S.evAt[e.id]!=null)fire=S.evAt[e.id]===S.w;else if(e.p){const u=rand('r50'+e.id);fire=(!e.cond||e.cond())&&u<e.p}
     if(fire){S.fired[e.id]=(S.fired[e.id]||0)+1;e.fx?.();S.queue.push({ev:e.id,fxDone:1});log(`📰 ${V(e.t)}`,'ev')}
   }
 }
@@ -7060,8 +7061,8 @@ const bnKey=()=>[S.w,S.projects.length,S.plants.length,S.truce,S.dfars,S.spot.le
 function bnScan(){const key=bnKey();if(S._bnc?.key===key)return S._bnc.v;
   const R0=production(false),P=R0.P,ids=ORDER.filter(id=>P[id].need>1e-6&&P[id].cover<.999),v=[];
   for(const id of ids){const x={id,amt:P[id].need*1.3+1e-6,left:1};S.spot.push(x);let R1;try{R1=production(false)}finally{S.spot.splice(S.spot.indexOf(x),1)}
-    const gain={};let score=0;for(const c in LINES){const d=R1.out[c].n-R0.out[c].n;if(d>1e-9){gain[c]=d*LINES[c].k;score+=d/Math.max(R0.out[c].cap,1e-9)}}
-    v.push({id,gain,score,causes:shortCauses(id,P),short:P[id].need-P[id].avail0})}
+    const gain={},loss={};let score=0;for(const c in LINES){const d=R1.out[c].n-R0.out[c].n;if(d>1e-9)gain[c]=d*LINES[c].k;else if(d<-1e-9)loss[c]=-d*LINES[c].k;if(Math.abs(d)>1e-9)score+=d/Math.max(R0.out[c].cap,1e-9)}
+    v.push({id,gain,loss,score,causes:shortCauses(id,P),short:P[id].need-P[id].avail0})}
   v.sort((a,b)=>b.score-a.score||a.id.localeCompare(b.id));S._bnc={key,v:{rows:v,R0}};return S._bnc.v}
 const LAYER_DOM=l=>DOMAINS.find(D=>D.layers.includes(l));
 // supply each program or ramping plant will add once it lands, in the item’s own units; training and test programs add know-how, not capacity
@@ -7094,11 +7095,11 @@ function bnCovLine(c,yr){const g=Math.max(1,Math.round(c.gapP)),pend=c.pend?` ($
   if(c.closedP<.5)return `<div class="bncov none">What is under way adds know-how, not capacity: the whole ${g}-point gap is open.</div>`;
   return `<div class="bncov part">Closes ${Math.round(c.closedP)} of the ${g}-point gap by ~${yr(c.lastW)}${pend}; <b>${Math.max(1,Math.round(c.remP))} points have no fix yet.</b></div>`}
 function bnBody(){
-  const {rows:rows0,R0}=bnScan(),P=R0.P,sl=slipF().f,yr=w=>dateOf(w).getFullYear(),open=S.bnSort==='open';
+  const {rows:rows0,R0}=bnScan(),P=R0.P,sl=slipF().f,yr=w=>dateOf(w).getFullYear(),open=S.bnSort!=='now';
   const cov={};for(const r of rows0)cov[r.id]=bnCover(r,P);const nowRank={};rows0.forEach((r,i)=>nowRank[r.id]=i+1);
   // two orders: what costs output today, or what still costs it once everything under way has landed
-  const rows=open?rows0.slice().sort((a,b)=>(cov[b.id].remP>=.5)-(cov[a.id].remP>=.5)||b.score*cov[b.id].share-a.score*cov[a.id].share||b.score-a.score):rows0;
-  let h=`<div class="bnsort"><span class="bnsl">Rank shortages by</span><button class="bnopt ${open?'':'on'}" data-a="bnsort" data-v="now"><b>Output lost today</b><em>What each shortage costs you right now</em></button><button class="bnopt ${open?'on':''}" data-a="bnsort" data-v="open"><b>Output lost after current fixes</b><em>What it will still cost once the programs you have started land</em></button>
+  const rows=open?rows0.slice().sort((a,b)=>b.score*cov[b.id].share-a.score*cov[a.id].share||(cov[b.id].remP>=.5)-(cov[a.id].remP>=.5)||b.score-a.score):rows0;
+  let h=`<div class="bnsort"><span class="bnsl">Rank shortages by</span><button class="bnopt ${open?'on':''}" data-a="bnsort" data-v="open"><b>Output lost after current fixes</b><em>What it will still cost once the programs under way land</em></button><button class="bnopt ${open?'':'on'}" data-a="bnsort" data-v="now"><b>Output lost today</b><em>What each shortage costs you right now</em></button>
    <span class="mini">${open?'Shortages your programs already cover sink to the bottom (they still cost output until the fixes arrive); the ones at the top need a new decision from you.':`The output each one costs you today, whatever is under way. Line-by-line gaps against ${RV().n}: <span class="linkn" data-a="home">Your weapon lines on Command →</span>`}</span></div>`;
   h+=`<div class="prstrip"><span class="bnsl">When an input is short, lines are served in this order</span><span class="prchips">${S.order.map((c,i)=>`<span>${i+1} · ${LINES[c].n}</span>`).join('')}</span><span class="linkn" data-a="prjump">Change the order ↓</span></div>`;
   {const on=Object.keys(S.nshift||{});if(on.length)h+=`<div class="nshstrip">⏩ <b>Supplier shifts running</b> at ${on.map(id=>`<span class="linkn" data-a="node" data-n="${id}">${lc(ND[id].n)}</span>`).join(', ')} · ${money(NSHIFT_C*on.length)} a year in all. Each item’s page shows how worn the crews are and lets you stop them.</div>`}
@@ -7113,7 +7114,7 @@ function bnBody(){
     const {ls:levAll,known:levK}=levRank(leversFor(id).filter(d=>!S.projects.some(q=>q.def===d.id)&&!leverDone(d))),levMore=!!(S.bnMore||{})[id],levs=levMore?levAll:levAll.slice(0,3);
     const cutDom=r.causes.cut>1e-9?(S.fac==='US'?(icBars(id)||(S.dfars&&DFARS_NODES.includes(id)&&!carveOn('cvDfars'))?'source':'export'):null):null;
     const bo=S.bnO?.[id]??(PHW()?ix===0:ix<3);return `<div class="bncard${bo?'':' bnshut'}" id="bn-${id}"><div class="bnhd"><button class="bnfo" data-a="bnfo" data-n="${id}" data-o="${bo?1:0}" aria-expanded="${bo}" aria-label="${bo?'Collapse':'Show why it is short and what you can do'}">${bo?'▴':'▾'}</button><span class="bnrank">${ix+1}</span>${open&&nowRank[id]!==ix+1?`<span class="bnnow" data-tip="Rank by today’s cost">#${nowRank[id]} today</span>`:''}<span class="dic" style="font-size:20px">${n.ic}</span><div><b class="linkn" data-a="node" data-n="${id}" style="font:700 16px Georgia;color:inherit">${n.n}</b><div class="mini">Tier ${n.t} · <b class="st-t-${st}">${({ok:'Supplied',tight:'Tight',short:'Short',cut:'Cut off',idle:'No demand'})[st]||capF(st)}</b> · ${pctN(Math.min(p.cover,9.99))} of need${n.ss?' · sole source':''}</div></div><span class="dsp"></span>
-      <div class="bngain">${gains.length?gains.map(([c,g])=>`<span class="bnlink" data-a="rcgo" data-c="${c}" data-tip="${tipQ(`Fully supplying ${lc(n.n)} would add this much ${LINES[c].u} output a year. Click to see ${lc(LINES[c].n)} in the race on Command.`)}"><b>+${fmtN(g)}</b>/yr ${LINES[c].n} →</span>`).join(''):'<span class="mini">Another input binds first</span>'}</div></div>
+      <div class="bngain">${gains.length?gains.map(([c,g])=>`<span class="bnlink" data-a="rcgo" data-c="${c}" data-tip="${tipQ(`Fully supplying ${lc(n.n)} would add this much ${LINES[c].u} output a year. Click to see ${lc(LINES[c].n)} in the race on Command.`)}"><b>+${fmtN(g)}</b>/yr ${LINES[c].n} →</span>`).join(''):'<span class="mini">Another input binds first</span>'}${Object.entries(r.loss||{}).map(([c,g])=>`<span class="bnlink bnloss" data-a="rcgo" data-c="${c}" data-tip="${tipQ(`Lines served ahead of ${lc(LINES[c].n)} would use more of the parts they share, so it would make this much less a year. Change the order below, or fix the shared part too.`)}"><b>−${fmtN(g)}</b>/yr ${LINES[c].n} →</span>`).join('')}</div></div>
      <div class="bngrid"><div><h5>Why it’s short</h5><div class="bnsrc"><span class="bnsl2">Supply against demand from your lines</span>${srcViz(id,p,cov[id])}</div><span class="bnsl2">Shortfall, by cause</span><div class="bigbar" style="display:flex">${CAUSES.filter(([k])=>r.causes[k]>1e-9).map(([k,nm,c])=>`<i style="position:static;flex:${r.causes[k]/tot};background:${c}" title="${nm}: ${pct(r.causes[k]/Math.max(p.need,1e-9))} of need"></i>`).join('')}${(()=>{const c=cov[id],f=c.gapP>0?Math.min(1,c.closedP/c.gapP):0;return f>=.01?`<b class="bnclose${c.pend?' pend':''}" style="width:${(f*100).toFixed(1)}%" data-tip="${tipQ(`<b>${c.inLim?.length?'Capacity added by fixes under way':'Closed by fixes under way'}</b><br>${pct(f)} of this shortfall, once they land${c.byW||c.lastW?` (about ${dateOf(c.byW??c.lastW).getFullYear()})`:''}.${c.pend?' Some still wait for Congress to fund them.':''}`)}"></b>`:''})()}</div>
        ${(()=>{const c=cov[id],f=c.gapP>0?Math.min(1,c.closedP/c.gapP):0;return f>=.01?`<div class="bnc"><span class="sw bnclose-sw"></span>${c.inLim?.length?'Capacity added by fixes under way':'Closed by fixes under way'} <b>${pct(Math.min(c.closedP,c.gapP)/100)}</b> <span class="mini">of need by ~${dateOf(c.byW??c.lastW).getFullYear()}${c.inLim?.length?', but its inputs still fall short':''}</span></div>`:''})()}
        ${CAUSES.filter(([k])=>r.causes[k]>1e-9).map(([k,nm,c])=>`<div class="bnc"><span class="sw" style="background:${c}"></span>${nm} <b>${pct(r.causes[k]/Math.max(p.need,1e-9))}</b>${k==='starved'&&p.starvedBy?` — <span class="linkn" data-a="bngo" data-n="${p.starvedBy}">${ND[p.starvedBy].n}</span>`:''}${k==='cut'&&cutDom?` — <span class="linkn" data-a="rbgo" data-d="${cutDom}">⚖ ${DOMAINS.find(D=>D.id===cutDom).n}</span>`:''}</div>`).join('')}</div>
@@ -10171,7 +10172,7 @@ function alliesBody(){if(S.fac!=='US')return '<p class="mini">The allies view co
 // spare capacity (~15% of it); only the rest squeezes the allies’ own lines, and that squeeze shrinks as sustained demand makes
 // their suppliers expand (up to three-quarters closed after about two years; the expansion stays).
 const ALLY_SLACK=.15,ALLY_GROW_WK=104,ALLY_GROW_MAX=.75;
-const allyBuy=id=>spotKind(id)==='ally'?S.spot.filter(x=>x.id===id).reduce((a,x)=>a+x.amt,0):0;
+const allyBuy=(id,w=S.w)=>spotKind(id)==='ally'?S.spot.filter(x=>x.id===id&&x.left>w-S.w).reduce((a,x)=>a+x.amt,0):0;
 const allyGrowth=id=>Math.min(ALLY_GROW_MAX,(S.allyGrow?.[id]||0)/ALLY_GROW_WK*ALLY_GROW_MAX);
 // allied arms makers’ own use of an input: their end-item output that depends on it (one unit of each input per unit of output)
 const alRaw=(c,w=S.w)=>alMem().reduce((a,m)=>a+alMemOut(m,c,w),0);
@@ -10180,15 +10181,15 @@ function allyUse(id){const key=S.w+'|'+(S.rival||'pac')+'|'+AL().n;if(AU_C.k!==k
   let u=0;for(const c in LINES)if(AL().lines[c]&&upOf('L:'+c).has(id))u+=alRaw(c)/LINES[c].k;return AU_C.m[id]=u}
 // the share of their use that emergency buys take: purchases beyond the slack in the allied market (15%, more as suppliers expand
 // with sustained buying) come out of the arms makers’ supply, at most half of it
-function allyDivertOf(id,extra=0){const x=allyBuy(id)+extra,U=allyUse(id);if(x<=0||U<=1e-9)return 0;const M=(S.rec0?.ally?.[id]||0)+U;
+function allyDivertOf(id,extra=0,w=S.w){const x=allyBuy(id,w)+extra,U=allyUse(id);if(x<=0||U<=1e-9)return 0;const M=(S.rec0?.ally?.[id]||0)+U;
   return Math.min(.5,Math.max(0,x-ALLY_SLACK*M)*(1-allyGrowth(id))/U)}
 // what one more emergency buy of this input would take from allied arms makers, line by line (a year of output)
 function allyDivHit(id){if(spotKind(id)!=='ally')return [];const add=S.nodes[id].scale*.25;
   return Object.keys(LINES).filter(c=>AL().lines[c]&&upOf('L:'+c).has(id)).map(c=>{let a=0,b=0;for(const u of upOf('L:'+c)){a=Math.max(a,allyDivertOf(u));b=Math.max(b,allyDivertOf(u,u===id?add:0))}return {c,d:(b-a)*alRaw(c),f:b-a}}).filter(x=>x.d>0)}
 function allyDivTxt(id){const h=allyDivHit(id),A=AL().n.replace(/s$/,'s’').replace(/([^’])$/,'$1’s');
   return h.length?`<b>Takes supply from ${A} own arms makers</b><br>${h.map(x=>`${LINES[x.c].n}: −${fmtN(x.d)} a year (−${pct(x.f)} of their output)`).join('<br>')}<br>Their suppliers can absorb about ${pct(ALLY_SLACK)} more on short notice; sustained buying lets them expand.`:`<b>Allied suppliers have room for it</b><br>${A} arms makers lose nothing.`}
-function allyDivert(c){let m=0;for(const id of upOf('L:'+c))m=Math.max(m,allyDivertOf(id));return m}
-function allyOut(c,w=S.w){if(!AL().lines[c])return 0;const v=alMem().reduce((a,m)=>a+alMemOut(m,c,w),0);return v*(w>=S.w-1?1-allyDivert(c):1)}
+function allyDivert(c,w=S.w){let m=0;for(const id of upOf('L:'+c))m=Math.max(m,allyDivertOf(id,0,w));return m}
+function allyOut(c,w=S.w){if(!AL().lines[c])return 0;const v=alMem().reduce((a,m)=>a+alMemOut(m,c,w),0);return v*(w>=S.w-1?1-allyDivert(c,Math.max(w,S.w)):1)}
 // the requirement grows as the rival out-builds its own 2027 level
 function reqOut(c,w=S.w){const a=AL().lines[c],base=REQ_US[c].v+(a?.tgt||0);return base*Math.max(1,cnOut(c,w)/Math.max(cnOut(c,PLAY0),1e-9))}
 const suffLine=(c,us,w=S.w)=>Math.min(1,(us+allyOut(c,w))/Math.max(reqOut(c,w),1e-9));
@@ -10300,12 +10301,13 @@ function renderGame(){
   if(S.fac==='US'){const st=!M?.s?['Committee markup of the NDAA',D.s,'your request locks']:!M?.c?['NDAA conference',D.c,'the final bill is settled']:['Congress votes on the NDAA',D.v,'the money line, then law'];nx.push({t:st[0],w:st[1],d:st[2],a:'data-a="view" data-v="ndaa"'})}
   if(cn&&isFinite(cn.yrsTo))nx.push({t:`Beijing: ${ttl(cn.nx.s)}`,tc:1,w:S.w+Math.max(1,Math.round(cn.yrsTo*52)),d:'possible from about then',est:1,a:'data-a="view" data-v="imports"'});
   if(sc){const cw=S.w<sc.mid?sc.mid:sc.dl;if(cw>S.w)nx.push({t:cw===sc.mid?(sc.midT||'The Halfway Check'):'The Final Verdict',w:cw,d:sc.n,a:'data-a="sbrief"'})}
+  {const E=budExpiring();if(S.fac==='US'&&E.amt>=.1&&E.w>S.w)nx.push({t:'Unspent budget lapses',w:E.w,d:`${money(E.amt)} unless you commit it`,a:'data-a="view" data-v="bn"'})}
   {const n=apNext(),q=apQ().length;if(S.fac==='US')nx.push({t:n.full?'Full-year continuing resolution':n.est?'Fiscal year starts':'Appropriations act',w:n.w,d:n.full?'no new starts this year':n.est?'appropriations due, or a continuing resolution':q?`pays for ${q} authorized item${q===1?'':'s'}`:'brings your industrial budget',est:n.est,a:'data-a="view" data-v="ndaa"'})}
   nx.sort((a,b)=>a.w-b.w);
   return `<div class="csec"><span>Coming next</span></div><div class="cnext">${nx.slice(0,4).map(x=>`<div class="cnx linkn" ${x.a}><span class="cnx-d">${x.est?'~':''}${MON[dateOf(x.w).getMonth()]} ${dateOf(x.w).getFullYear()}</span><span class="cnx-t"><b>${x.tc?x.t:ttl(x.t)}</b><em>${capF(x.d)}</em></span></div>`).join('')}</div>`;
   })();
   // needs you: the few things worth doing now, most urgent first, each a link to where you do it
-  const needH=(()=>{if(S.fac!=='US'||S.replay||S.histMode||S.over)return '';const xs=[];
+  const needH=(()=>{return '';const xs=[];
     const L=reqLock();if(L&&!L.locked&&L.wk<=13)xs.push({f:L.wk?`${L.wk} wk`:'Now',t:'Your NDAA request locks',d:L.n?`${L.n} item${L.n===1?'':'s'} in it so far`:'Nothing in it yet',a:'data-a="view" data-v="ndaa"'});
     try{const B=bnScan(),r=B.rows.find(r=>r.score>0&&!S.projects.some(p=>PD[p.def]?.t?.node===r.id));if(r){const nl=Object.keys(r.gain).length;xs.push({f:pct(B.R0.P[r.id].cover),t:`${ND[r.id].n}: no fix under way`,d:`of need met; it holds back ${nl} line${nl===1?'':'s'}`,a:`data-a="bngo" data-n="${r.id}"`})}}catch(e){}
     const nR=REFORMS.filter(R=>vehOf(R)==='ndaa'&&reformAvail(R)&&!inReq(R.id)).length;if(S.pc>=60&&nR)xs.push({f:`${Math.floor(S.pc)} PC`,t:'Political Capital to spend',d:`${nR} reforms you can request in the NDAA`,a:'data-a="brgo" data-v="ndaa" data-t="ref"'});
@@ -10325,7 +10327,7 @@ function renderGame(){
     const nxN=x=>x.next==='cap'?'factory capacity':x.next==='ord'?'funded orders':lc(ND[x.next].n),ties=g=>g.ls.filter(x=>x.tie),lnBar=g=>{const v=Math.min(1,...g.ls.map(x=>x.get));return `<span class="hb-bar" data-tip="${tipQ(`<b>What the lines it holds back get</b><br>${g.ls.map(x=>`${LINES[x.c].n}: ${pct(Math.min(1,x.get))} of what they need`).join('<br>')}<br>Across all its users, ${pct(cov(g.id))} of need is met.`)}"><i style="width:${(v*100).toFixed(1)}%;background:${v>=.995?'#76b357':v>=.795?'#c9952a':'#d0503f'}"></i></span><span class="hb-pc">${pctN(v)}</span>`};
     sup+=G.length?G.map(g=>`<div class="hb trc" data-n="${g.id}"><div class="hb1"><b class="linkn" data-a="bngo" data-n="${g.id}">${ND[g.id].n}</b><span class="hb-pt" data-tip="${tipQ(g.pt>=.05?`<b>What fixing it alone gains</b><br>Your share of the requirement would rise by up to <b>${fmt(g.pt,1)} points</b>, until each line hits its next limit: ${g.ls.map(x=>`${lc(LINES[x.c].n)}, ${nxN(x)}`).join('; ')}.${ties(g).length?` It adds nothing to ${lst2(ties(g).map(x=>lc(LINES[x.c].n)))}, where it is tied with ${lc(ND[ties(g)[0].tie].n)}.`:''}`:ties(g).length?`<b>Tied</b><br>Fixing it alone adds nothing to ${lst2(ties(g).map(x=>lc(LINES[x.c].n)))}: it is tied with ${lc(ND[ties(g)[0].tie].n)}. Fix both.`:'<b>Surplus</b><br>These lines already make enough.')}">${g.pt>=.05?'−'+fmt(g.pt,1)+' pt':ties(g).length?'tied':'surplus'}</span></div>
       <div class="hb2"><span class="hb-t">T${ND[g.id].t}</span>${lnBar(g)}<span class="hb-c">of need</span></div>
-      <div class="hb3">Holds back ${g.ls.map(l=>`<span class="linkn trc" data-a="node" data-n="L:${l.c}" data-tip="${tipQ(idleTip(l.c,'st',l.st))}">${LINES[l.c].n}${mL.has(l.c)?'<i class="hb-m" data-tip="One of your mandate’s lines"></i>':''}</span>`).join(', ')}</div></div>`).join(''):`<div class="empty" style="padding:10px 12px">No line is short of parts: every line you have built is running.</div>`;
+      <div class="hb3">${S.projects.some(q=>PD[q.def]?.t?.node===g.id)||S.plants.some(pl=>pl.target===g.id&&!pl.full)?'':'<span class="redt hb-nf" data-tip="No program of yours adds to it yet. Click its name for the options.">No fix under way</span> · '}Holds back ${g.ls.map(l=>`<span class="linkn trc" data-a="node" data-n="L:${l.c}" data-tip="${tipQ(idleTip(l.c,'st',l.st))}">${LINES[l.c].n}${mL.has(l.c)?'<i class="hb-m" data-tip="One of your mandate’s lines"></i>':''}</span>`).join(', ')}</div></div>`).join(''):`<div class="empty" style="padding:10px 12px">No line is short of parts: every line you have built is running.</div>`;
     // also short: items short of what your lines need that are not the first limit on any line, each with the reason it costs no output on its own
     const LV={},whyNot=(id,dp=0)=>{for(const c of CONSUMERS[id]){if(!c.startsWith('L:'))continue;const l=c.slice(2),o=R.out[l],x=(o?.lims||[]).find(y=>y.id===id);if(!x||x.f>=.995||!o.bott||o.bott===id)continue;const b=(o.lims||[]).find(y=>y.id===o.bott);
         LV[id]=Math.min(LV[id]??9,x.f);return b&&x.f<=b.f*1.01+1e-9?`Binds ${lc(LINES[l].n)} alongside ${lc(ND[o.bott].n)}`:`Next limit on ${lc(LINES[l].n)}, after ${lc(ND[o.bott].n)}`}
@@ -10378,7 +10380,7 @@ function renderGame(){
   const needsYou=p=>p.obs.length&&!p.obs[0].wait?0:1; // projects waiting on a decision float to the top
   const inhF=p=>p.inh&&needsYou(p),inhs=S.projects.filter(inhF),inhLate=inhs.filter(p=>Object.values(p.lost||{}).reduce((a,b)=>a+(+b||0),0)>=8).length;let inhT=0;
   let pn=0;for(const p of [...S.projects].sort((a,b)=>needsYou(a)-needsYou(b)||inhF(a)-inhF(b))){
-    if(inhF(p)&&!inhT++)pr+=`<button class="pinhtog${phShut('inh')}" data-a="phf" data-k="inh" data-tip="Programs already under way when you took office. They count toward your lines like your own, but their delays are not yours."><span>📜 ${inhs.length} program${inhs.length>1?'s':''} begun before 2027${inhLate?` · <span class="amber">${inhLate} delayed</span>`:''}</span><span class="dim">${UIP.ph?.inh?'Hide ▴':'Show ▾'}</span></button>`;
+    if(inhF(p)&&!inhT++)pr+=`<button class="pinhtog${UIP.ph?.inhX?' phshut':''}" data-a="phf" data-k="inhX" data-tip="Programs already under way when you took office. They count toward your lines like your own, but their delays are not yours."><span>📜 ${inhs.length} program${inhs.length>1?'s':''} begun before 2027${inhLate?` · <span class="amber">${inhLate} delayed</span>`:''}</span><span class="dim">${UIP.ph?.inhX?'Show ▾':'Hide ▴'}</span></button>`;
     const def=PD[p.def],st=STAGES[p.stage],D=p.dur[p.stage];
     const tgt=def.t.node?ND[def.t.node].n:LINES[def.t.line].n;
     const remain=p.dur.slice(p.stage).reduce((a,b)=>a+b,0)-p.prog;
@@ -10539,7 +10541,7 @@ function cfApply(a){try{switch(a.t){
   case 'nds':ndsAdd(a.id);return true;
   case 'cntalk':cnTalk();return true;case 'ruguard':ruGuard();return true;case 'aid':setAid(a.v);return true}}catch(e){console.error(e)}return true}
 function cfRun(pass,useActs,toW,seed){const save=S,u=uidN,R0=RNG,pts=[];let res=null;CF_RUN=true;
-  try{RNG=mulb(seed);RNG_K=null;NEXT_SEED=seed;newGame('US');NEXT_SEED=null;S.modal=null;if(save.scen)chooseScen(save.scen);else S.scenSkip=true;if(save.scen==='open'&&save.rival&&save.rival!==S.rival){S.rival=save.rival;setTheater(S.rival)}S.modal=null;S.queue=[];S.sim=1;S.sandbox=save.sandbox;
+  try{RNG=mulb(seed);RNG_K=null;NEXT_SEED=seed;uidN=uid0Of(save);newGame('US');NEXT_SEED=null;S.modal=null;if(save.scen)chooseScen(save.scen);else S.scenSkip=true;if(save.scen==='open'&&save.rival&&save.rival!==S.rival){S.rival=save.rival;setTheater(S.rival)}S.modal=null;S.queue=[];S.sim=1;S.sandbox=save.sandbox;
     for(const id of pass)cfPass(id);
     const acts=useActs?(save.acts||[]).map(a=>({...a,tries:0})).sort((a,b)=>a.w-b.w):[];let i=0;const pend=[];pts.push([S.w,raceIdx(production(false).out)]);
     while(S.w<toW&&!S.over){if(useActs){S.pc=Math.max(S.pc,5000);S.budget=Math.max(S.budget,5000)}
@@ -10718,12 +10720,14 @@ function briefHTML(){const R=S._R||production(false),sc=S.scen&&SCD[S.scen],d=ti
 // ---- the do-nothing twin: your game started again from January 2027 with the same luck and no decisions, run to 2035 a few months
 // at a time in the background (so the page stays live), kept with the save
 const BASEQ={k:null,sim:null,u:0,rec:[],rs:0};
-function baseKey(){return S?(S.seed+'|'+(S.scen||'open')+'|'+S.fac+(S.scen==='open'?'|'+(S.rival||'pac'):'')+'|v3'):null}
+// the first number this game gave out (older saves: the lowest among the programs begun before 2027)
+function uid0Of(G){if(G.uid0!=null)return G.uid0;const xs=[...(G.projects||[]),...(G.done||[]),...(G.gone||[])].filter(x=>x.inh&&x.uid!=null).map(x=>+x.uid).filter(isFinite);return xs.length?Math.min(...xs):uidN}
+function baseKey(){return S?(S.seed+'|'+(S.scen||'open')+'|'+S.fac+(S.scen==='open'?'|'+(S.rival||'pac'):'')+'|v4'):null}
 function baseTick(){if(!S||S.sim||S.histMode||S.replay||CFQ||S.w<PLAY0||(!S.scen&&!S.scenSkip)||S.modal==='scenPick')return;
   const k=baseKey();if(S.base&&S.base.k===k&&S.base.done)return;
   if(BASEQ.k!==k){BASEQ.k=k;BASEQ.sim=null;BASEQ.rec=[]}
   const save=S,u0=uidN,R0=RNG;CF_RUN=true;
-  try{if(!BASEQ.sim){NEXT_SEED=save.seed;newGame('US');NEXT_SEED=null;S.modal=null;if(save.scen)chooseScen(save.scen);else S.scenSkip=true;if(save.scen==='open'&&save.rival&&save.rival!==S.rival){S.rival=save.rival;setTheater(S.rival)}S.modal=null;S.queue=[];S.sim=1;S.sandbox=save.sandbox;BASEQ.sim=S;BASEQ.u=uidN}
+  try{if(!BASEQ.sim){NEXT_SEED=save.seed;uidN=uid0Of(save);newGame('US');NEXT_SEED=null;S.modal=null;if(save.scen)chooseScen(save.scen);else S.scenSkip=true;if(save.scen==='open'&&save.rival&&save.rival!==S.rival){S.rival=save.rival;setTheater(S.rival)}S.modal=null;S.queue=[];S.sim=1;S.sandbox=save.sandbox;BASEQ.sim=S;BASEQ.u=uidN}
     else{S=BASEQ.sim;uidN=BASEQ.u}
     const cs=Object.keys(LINES),rec=pj=>{const R=production(false);S._R=R;const l=BASEQ.rec.at(-1);if(!BASEQ.rec.length)BASEQ.rs=0;else if(l[0]>=PLAY0)BASEQ.rs+=l[1]*(S.w-l[0]);
       BASEQ.rec.push([S.w,raceIdx(susR().out),Object.fromEntries(cs.map(c=>[c,R.out[c].yr+allyOut(c)])),pj&&S.w>=PLAY0?+((BASEQ.rs+projInt(ceilProj({ordFull:1})))/SCW()).toFixed(5):null])};
