@@ -6493,7 +6493,7 @@ function turnGo(){if(!TURN()||S.over)return;if(S.tut&&!S.tut.solo&&S.tut.i<TUT.f
   if(S.turnEnd==null){S.turnEnd=turnEndW();S.trn0=trnSnap()}S.modal=null;S.speed=S.tspd||3}
 function turnDone(){S.speed=0;S._blHi=null;const a=S.trn0||trnSnap();S.turnEnd=null;S.trnRep={a,b:trnSnap(),rolls:(S.rolls||[]).filter(x=>!x.shown),moves:S.moves||[]};S.moves=[];S.mvAll=false;for(const x of S.rolls||[])x.shown=1;if((S.modal&&S.modal!=='turn')||S.queue.length||decisionsPending())S._trnDue=1;else S.modal='turn'}
 function turnCtl(){const pend=decisionsPending(),run=S.turnEnd!=null&&S.speed>0,mid=S.turnEnd!=null&&!S.speed;
-  if(S.over)return '';
+  if(S.over)return S.replay||S.histMode?'':`<button class="turnbtn endbtn" data-a="endrep" data-tip="${tipQ('The game ended on '+fmtDate(S.w)+'. Browse the record as you like; nothing more can change.')}">${vic('ndaa')} After-action report</button>`;
   return `<button class="turnbtn ${pend&&!run?'blocked':''} ${waitingToStart()?'go-pulse':''}" data-a="${run?'tpause':'turn'}" data-tip="${tipQ(run?'Pause.':pend?`${pend} decision${pend>1?'s':''} waiting. Click to open ${pend>1?'the most urgent':'it'}; once decided, continue. Nothing is decided for you.`:mid?`Continue to the end of the two months, ${fmtDate(S.turnEnd)}.`:`Play the next two months, to ${fmtDate(turnEndW())}. Time stops for anything that needs you. Space works too.`)}">${run?'❚❚ Pause':pend?`Decide ${pend} first`:mid?`Continue ▸ <span class="tnl">to ${fmtDate(S.turnEnd).replace(/ \d{4}$/,'')}</span>`:`Next ▸ <span class="tnl">${turnLabel(S.w)}</span>`}</button>`}
 const ACK_RE=/^(understood|noted|onward|ok|okay|continue|close)[.!]?$/i;
 function turnHTML(){const r=S.trnRep;if(!r)return '';const {a,b}=r,w0=a.w,inW=w=>w>w0&&w<=b.w,yr=w=>dateOf(w).getFullYear();
@@ -6666,7 +6666,7 @@ addEventListener('input',e=>{if(e.target?.id==='pbr'){PB.run=false;PB.t=+e.targe
 function gameOver(why){
   if(S.over)return;S.over=true;S.queue=[];S.overWhy=why;S.speed=0;
   if(why)S.verdict='DEFEAT';else{const x=raceIdx(S.lastOut||production(false).out),h0=S.hist.find(h=>h.w>=PLAY0&&h.prod),x0=h0?raceIdx(null,h0.w,c=>h0.prod[c]):x;S.race0=x0;S.verdict=x>=1?'ARSENAL RESTORED':x>=.75?'WITHIN REACH':x>=x0+.05?'GAINED GROUND':'OUT-BUILT'}
-  S.modal='end';
+  S.modal='end';if(!S.sim&&!CF_RUN)setTimeout(saveGame,0);
 }
 
 /* =====================================================================
@@ -8940,7 +8940,7 @@ function renderTitle(){ov.innerHTML='';ov.classList.remove('show');ov.dataset.k=
      <div class="t3-col">${head}
       <p class="t3-pitch">China and Russia out-produce the United States in munitions, ships and missiles. You take charge of an industrial base that has withered, suppliers that move slowly, and minerals that come from the rivals you are racing. You have until 2035.</p>
       <div class="t3-menu">
-       ${sv?`<button class="t3-btn prime" data-a="tcont"><b>Continue</b><span>${sv.scen&&SCD[sv.scen]?SCD[sv.scen].n:'Open race'} · ${fmtDate(sv.w)} · saved ${agoT}</span></button>`:''}
+       ${sv?`<button class="t3-btn prime" data-a="tcont"><b>${sv.over?'Your Last Game':'Continue'}</b><span>${sv.scen&&SCD[sv.scen]?SCD[sv.scen].n:'Open race'} · ${sv.over?'ended '+fmtDate(sv.w)+' · the after-action report':fmtDate(sv.w)+' · saved '+agoT}</span></button>`:''}
 ${sv?`       <button class="t3-btn ${sv?'plain':'prime'}" data-a="tscr" data-s="new"><b>New game</b><span>Choose a scenario: the Taiwan Window, the Eastern Flank, the Rare-Earth Cutoff, or your own race.</span></button>`:''}       
 ${sv?'':`       <button class="t3-btn ${sv?'plain':'prime'}" data-a="tscr" data-s="new"><b>New game</b><span>Choose a scenario: the Taiwan Window, the Eastern Flank, the Rare-Earth Cutoff, or your own race.</span></button>`}
        <button class="t3-link" data-a="saveul">Load a save file</button>
@@ -9535,7 +9535,7 @@ function scenJudge(){const sc=SCD[S.scen],ms=sc.mand.map(m=>({n:m.n,...mandVal(m
   S.scenRes={w:S.w,verdict,met,half:ms.filter(x=>x.half).length,guard:guardOf(),dis:disAll(),ms:ms.map(x=>({why:x.ok?'':mandWhy(x.m),n:x.n,v:x.v,ok:x.ok,half:x.half,held:x.held,fl:x.m.kind==='expo'?(S.rec0?.expo||0)*x.fl:x.fl,t:x.t??x.m.tgt,pct:!!x.m.pct,dec:!!x.m.dec,low:x.m.kind==='expo',kind:x.m.kind})),test:{v:t.v,ok:t.ok,rob:t.rob,txt:t.txt,worst:t.worst,d:t.d}};
   {const tn=sc.test.cut?'cut-off test':sc.test.n+' test',pm=sc.test.cut?.8:CRISIS_WIN;
     moment({k:`${fmtDate(S.w)} · ${sc.n}`,t:'The final verdict',v:vT(verdict),tone:/MET|RESTORED/.test(verdict)?'good':/SHORTFALL|OUT-BUILT|MISSED/.test(verdict)?'bad':'',x:`${met} of ${ms.length} targets met. The ${tn} ${t.ok?'passed':'failed'}: ${pct(t.v)}, against ${pct(pm)} needed.`})}
-  log(`🎯 ${sc.n}: ${vT(verdict)} (${met} of ${ms.length} ${sc.open?'targets':'mandates'}; test ${t.ok?'passed':'failed'}).`,t.ok?'good':'bad');S.modal='scenEnd';S.speed=0;S.over=true;S.queue=[];S.verdict=verdict;S.overWhy=''}
+  log(`🎯 ${sc.n}: ${vT(verdict)} (${met} of ${ms.length} ${sc.open?'targets':'mandates'}; test ${t.ok?'passed':'failed'}).`,t.ok?'good':'bad');S.modal='scenEnd';S.speed=0;S.over=true;S.queue=[];S.verdict=verdict;S.overWhy='';if(!S.sim&&!CF_RUN)setTimeout(saveGame,0)}
 const mFmt=(x,v)=>x.kind==='margin'?`${v>=0?'+':'−'}${fmt(Math.abs(v)*100,1)} pt`:x.kind==='lines'?`${Math.round(v)} of ${Object.keys(LINES).length}`:x.pct?pct(v):x.dec?(Math.abs(v-Math.round(v))<1e-6?Math.round(v)+'':fmt(v,1)):fmtN(v);
 // the picker before play starts, then the mandate card
 
@@ -9928,7 +9928,7 @@ function scenEndHTML(){const sc=SCD[S.scen],r=S.scenRes;
     ${ckGrid(sc,r,false)}
     <div class="tra cklesson"><span class="trlab">What it comes down to</span>${sc.lesson}</div>
     <div class="trcol ckdeb"><div class="trh"><b>Debrief</b><span>How the result came about</span></div>${debCards()}</div></div>
-    <div class="ft trft"><button class="pbtn primary" data-a="scenstop">${vic('rec')}See the full record ▸</button></div></div>`}
+    <div class="ft trft"><button class="pbtn" data-a="scenstop">${vic('rec')}See the full record</button><button class="pbtn primary" data-a="endrep">After-action report ▸</button></div></div>`}
 
 // the fix for an orders limit is a request to Congress, not a plant
 function ordFix(c){if(ordReqs().some(x=>x.c===c))return {cls:'ok',t:'🏛 requested',tip:'an order increase in your NDAA request'};if(ordWait('ord',c))return {cls:'ok',t:'🏛 authorized',tip:'an order increase waiting for the appropriations act'};
@@ -11207,15 +11207,16 @@ function renderReceipt(){let el=document.getElementById('receipt');if(!el){el=do
 const nodeVerdict=id=>launchVerdict({t:{node:id}});
 function sbxFill(){if(S&&S.sandbox){if(S.pc<5000)S.pc=9999;if(S.budget<5000)S.budget=9999}}
 function topFit(){const t=document.getElementById('top');if(!t)return;t.classList.remove('tfit1','tfit2');const over=()=>{const b=t.querySelector('.turnbtn');return t.scrollWidth>t.clientWidth+1||(b&&b.getBoundingClientRect().right>document.documentElement.clientWidth-2)};if(!over())return;t.classList.add('tfit1');if(over())t.classList.add('tfit2')}
-function render(){if(!S){renderTitle();return}try{dlKick()}catch(e){}{const tb=document.getElementById('toasts');if(tb)tb.style.visibility=TQ_M.includes(S.modal)?'hidden':''} /* no news pop-ups over a review or verdict */if(TQ.length&&!TQ_M.includes(S.modal)){const q=TQ.slice(-3);TQ=[];setTimeout(()=>q.forEach(a=>toast(...a)),300)}if(S._trnDue&&S.trnRep&&!S.modal&&!S.queue.length&&!decisionsPending()&&!S.sim){S._trnDue=0;S.modal='turn'}if(S.pc<0)S.pc=0;try{mcheck();if(!S.mh?.length)mhist(true)}catch(e){console.error(e)}if(!S.sim&&S.w>=PLAY0&&!(S.base&&S.base.done&&S.base.k===baseKey())&&!BASEQ.busy){BASEQ.busy=true;setTimeout(()=>{BASEQ.busy=false;baseTick()},1500)}sbxFill();CP_SOFT=true;try{try{trkUpdate()}catch(e){console.error(e)}renderGame();renderModal()}finally{CP_SOFT=false}pbMount();renderMoment();try{mnav();guideBody()}catch(e){console.error(e)}try{ttlPass(document.getElementById('app'));ttlPass(document.getElementById('ov'));xpPass(document.getElementById('app'));xpPass(document.getElementById('ov'));tipPass(document.getElementById('app'));tipPass(document.getElementById('ov'))}catch(e){console.error(e)}rehover();renderReceipt();try{topFit()}catch(e){}}
+function render(){if(!S){renderTitle();return}try{dlKick()}catch(e){}{const tb=document.getElementById('toasts');if(tb)tb.style.visibility=TQ_M.includes(S.modal)?'hidden':''} /* no news pop-ups over a review or verdict */if(TQ.length&&!TQ_M.includes(S.modal)){const q=TQ.slice(-3);TQ=[];setTimeout(()=>q.forEach(a=>toast(...a)),300)}if(S._trnDue&&S.trnRep&&!S.modal&&!S.over&&!S.queue.length&&!decisionsPending()&&!S.sim){S._trnDue=0;S.modal='turn'}if(S.pc<0)S.pc=0;try{mcheck();if(!S.mh?.length)mhist(true)}catch(e){console.error(e)}if(!S.sim&&S.w>=PLAY0&&!(S.base&&S.base.done&&S.base.k===baseKey())&&!BASEQ.busy){BASEQ.busy=true;setTimeout(()=>{BASEQ.busy=false;baseTick()},1500)}sbxFill();CP_SOFT=true;try{try{trkUpdate()}catch(e){console.error(e)}renderGame();renderModal()}finally{CP_SOFT=false}pbMount();renderMoment();try{mnav();guideBody()}catch(e){console.error(e)}try{ttlPass(document.getElementById('app'));ttlPass(document.getElementById('ov'));xpPass(document.getElementById('app'));xpPass(document.getElementById('ov'));tipPass(document.getElementById('app'));tipPass(document.getElementById('ov'))}catch(e){console.error(e)}rehover();renderReceipt();try{topFit()}catch(e){}}
 
 /* ---------- saving: autosave in this browser, plus a file to download or load ---------- */
 const SAVE_K='aob.save.v1',SAVE_SKIP=new Set(['_cpjX','_cpjXo','_cpj','_R','_RS','_RSof','_tbA','_prC','_sc','_np','_pvc','_sp','_reel','_flW','_handT0']);
-const saveable=()=>S&&!S.replay&&!S.histMode&&!S.over&&!(S.w===PLAY0&&S.modal==='scenPick');
+const saveable=()=>S&&!S.replay&&!S.histMode&&!(S.w===PLAY0&&S.modal==='scenPick');
+const overNote=()=>toast(`<b>The game is over</b><br><span class="dim">It ended on ${fmtDate(S.w)}, so nothing more can change. ☰ Menu starts a new game.</span>`,'',{a:'endrep'});
 function saveData(){const o={};for(const k in S)if(!SAVE_SKIP.has(k))o[k]=S[k];return JSON.stringify({v:1,at:Date.now(),uidN,S:o})}
 function saveGame(){if(!saveable())return false;try{localStorage.setItem(SAVE_K,saveData());S._svW=S.w;S._svAt=Date.now();return true}catch(e){S._svErr=String(e.message||e);return false}}
 function clearSave(){try{localStorage.removeItem(SAVE_K)}catch(e){}}
-function savedInfo(){try{const t=localStorage.getItem(SAVE_K);if(!t)return null;const d=JSON.parse(t);return {at:d.at,w:d.S.w,fac:d.S.fac,scen:d.S.scen,sandbox:!!d.S.sandbox}}catch(e){return null}}
+function savedInfo(){try{const t=localStorage.getItem(SAVE_K);if(!t)return null;const d=JSON.parse(t);return {at:d.at,w:d.S.w,fac:d.S.fac,scen:d.S.scen,sandbox:!!d.S.sandbox,over:!!d.S.over}}catch(e){return null}}
 function loadData(txt){const d=JSON.parse(txt);if(!d||d.v!==1||!d.S||d.S.w==null)throw new Error('Not an Arsenal of Bureaucracy save file.');
   const cur=d.S;newGame(cur.fac);const tm=S; // fields added to the game since the save was made start from a fresh game’s values
   for(const k in tm)if(!(k in cur)&&!SAVE_SKIP.has(k))cur[k]=tm[k];
@@ -11225,7 +11226,7 @@ function loadData(txt){const d=JSON.parse(txt);if(!d||d.v!==1||!d.S||d.S.w==null
   S=cur;uidN=Math.max(uidN,d.uidN||1);S.speed=0;S.replay=false;S.histMode=false;S.sim=false;S.queue=S.queue||[];if(S.modal==='save')S.modal=null;
   if(!S.lab&&!S.histMode)labInit();PJC.clear();viewKey='';S._vdirty=true;S._svW=S.w;S._svAt=d.at;scenUpdate();S._R=production(false)}
 function resumeSave(){let t=null;try{t=localStorage.getItem(SAVE_K)}catch(e){}if(!t)return false;
-  try{loadData(t);render();toast(`<b>Resumed your game</b><br><span class="dim">${fmtDate(S.w)}${S.scen?' · '+SCD[S.scen].n:''}. ☰ Menu, top right, saves, loads or starts over.</span>`,'good');return true}
+  try{loadData(t);if(S.over){if(S.modal!=='scenEnd')S.modal='end';render();return true}render();toast(`<b>Resumed your game</b><br><span class="dim">${fmtDate(S.w)}${S.scen?' · '+SCD[S.scen].n:''}. ☰ Menu, top right, saves, loads or starts over.</span>`,'good');return true}
   catch(e){console.error(e);S=null;clearSave();return false}}
 function saveDownload(){const t=saveData(),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'application/json'}));
   const d=dateOf(S.w);a.download=`arsenal-${S.fac.toLowerCase()}-${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}.json`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
@@ -11281,6 +11282,8 @@ document.addEventListener('pointerdown',e=>{
   if(b.classList.contains('off')){popWhy(b);return}
   const a=b.dataset.a;
   if(a==='undo'){undoDo();return}
+  if(S&&S.over&&!S.replay&&!S.histMode&&a!=='restart'){if(a==='launch'||a==='ctgo'){overNote();return}const fp0=undoFp(),t0=saveData();
+    setTimeout(()=>{if(!S||!S.over||undoFp()===fp0)return;const v=S.view,m=S.modal;try{loadData(t0)}catch(e){console.error(e)}S.speed=0;S.queue=[];S.view=v;S.modal=/^(contract|cat|pv)$/.test(m||'')?null:m;overNote();render()},0)}
   {const pre=undoTake(a);if(pre)setTimeout(()=>undoAfter(pre),0)}
   if(S&&!b._now&&(a==='view'||a==='rtab')&&b.matches('#views .vbtn,.vsubbar>button,.rtabs .vbtn')&&!b.classList.contains('on')){for(const x of b.parentElement.children)x.classList.remove('on');b.classList.add('on');document.body.style.cursor='progress';requestAnimationFrame(()=>setTimeout(()=>{const d={...b.dataset};if(b.isConnected){b._now=1;b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,button:0}));b._now=0}else act(d.a,d);document.body.style.cursor=''},0));return}
   if(a==='start'){newGame(b.dataset.f);render();return}
@@ -11437,6 +11440,7 @@ if(S.modal==='prog'&&S.progBack){S.modal=S.progBack.m;S.sel=S.progBack.sel||S.se
     case 'fw':framework(b.dataset.l);break;
     case 'evdo':{const it=(S.inbox||[]).find(x=>x.ev===b.dataset.e);S.inbox=(S.inbox||[]).filter(x=>x.ev!==b.dataset.e);S.queue.unshift({ev:b.dataset.e,fxDone:1,due:it?.due});S.speed=0;break}
     case 'recgo':S.view='rec';S.modal=null;S._vdirty=true;break;
+    case 'endrep':if(S.over){S.modal='end';S.navBack=[]}break;
     case 'scen':chooseScen(b.dataset.s);break;
     case 'scenskip':S.scenSkip=true;if(S.modal==='scenPick')S.modal=null;break;
     case 'scenpick':if(!S.scen&&S.w===PLAY0){S.modal='scenPick';S.speed=0}break;
@@ -11500,6 +11504,7 @@ document.addEventListener('keydown',e=>{
   if(e.altKey&&e.key==='ArrowLeft'){e.preventDefault();navBackG();render();return}
   if((e.ctrlKey||e.metaKey)&&e.key==='z'&&undoOK()){e.preventDefault();undoDo();return}
   if(e.code==='Space'&&TURN()){e.preventDefault();if(S.speed)S.speed=0;else turnGo();render();return}
+  if(e.code==='Space'&&S.over){e.preventDefault();return}
   if(e.code==='Space'){e.preventDefault();S.speed=S.speed?0:(S.lastSpeed||1);if(S.speed&&!LIVE_M.has(S.modal))S.modal=S.modal==='end'?S.modal:null;render()}
   else if(e.key==='Tab'&&!S.modal){e.preventDefault();const i=VGROUPS.findIndex(g=>g.includes(S.view||'cmd'));{const g0=VGROUPS[(i+(e.shiftKey?VGROUPS.length-1:1))%VGROUPS.length][0];S.view=VDEF[g0]||g0}render()}
   else if('1234'.includes(e.key)&&TURN()){S.tspd=+e.key;if(S.speed)S.speed=S.tspd;render()}
