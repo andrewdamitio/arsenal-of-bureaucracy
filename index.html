@@ -1136,7 +1136,7 @@ body.logmin #main{height:calc(100vh - 56px - 38px - 34px)}body.logmin.hasdec #ma
 .whyt th{font:var(--ds-lab-f);letter-spacing:.01em;text-transform:none;color:var(--ds-lab);text-align:left;padding:0 8px 4px;border-bottom:1px solid #cdb98a}
 .whyt td{padding:4px 8px;border-bottom:1px dotted #d6c79f;vertical-align:middle}.whyt th:first-child,.whyt td:first-child{padding-left:0}.whyt th:last-child,.whyt td:last-child{padding-right:0}
 .whyt .num{text-align:right;white-space:nowrap}.whyt tr.whyf td{border-top:1px solid #cdb98a;border-bottom:0;font-weight:600;padding-top:6px}
-.whys{display:inline-grid;grid-template-columns:110px 40px;gap:8px;align-items:center}.whys b{text-align:right}.whys .yrvb>i.pt{background:#b08a3e}
+.whys{display:inline-grid;grid-template-columns:110px 40px;gap:8px;align-items:center}.whys b{text-align:right}.whys .yrvb>i.pt,.hbbar .yrvb>i.pt{background:#b08a3e}
 .whyb{font:700 10px "Segoe UI",system-ui,sans-serif;letter-spacing:.01em;text-transform:none;color:#8a2a1c;background:#f5e1da;border:1px solid #e6c2b6;padding:0 5px;border-radius:2px;margin-left:4px}
 .whyn{font-size:11.5px;line-height:1.4;color:#7a6a48;margin:6px 0 0}.whyn b{color:#5a4e38}.whyc .whyn{margin-top:6px}
 @media(max-width:700px){.whys{grid-template-columns:60px 40px}}
@@ -2206,7 +2206,7 @@ html body #supply .csec,html body #right .csec{padding-top:12px!important;paddin
 /* precedents, what held you back, the trades pipeline */
 .ob2 .ob-pre{margin:-2px 0 8px!important;padding:6px 10px;border-left:3px solid #8a6a1f;background:#0000000a;font:12.5px/1.45 var(--f-body)!important}.ob2 .ob-pre b{font:700 11.5px var(--f-body);letter-spacing:.02em;margin-right:4px}
 .paper .ob2 .ob-pre{background:#efe5c9;color:#3a3020}
-.trp .hb-lede{margin-bottom:10px}.trp .hb-l{padding:7px 0;border-bottom:1px dotted #d6c79f}.trp .hb-h{display:flex;justify-content:space-between;gap:10px}.trp .hb-h b{font:700 14.5px var(--f-head);color:#231d14}.trp .hb-h span{font:12.5px var(--f-body);color:#6b5a35}
+.trp .hb-lede{margin-bottom:10px}.trp .hb-l{padding:7px 0;border-bottom:1px dotted #d6c79f}.trp .hb-h{display:flex;justify-content:space-between;gap:10px}.trp .hb-h b{font:700 14.5px var(--f-head);color:#231d14}.trp .hb-h span{font:12.5px var(--f-body);color:#6b5a35}.hb-h .hbbar{display:flex;align-items:center;gap:8px;white-space:nowrap}.hb-h .hbbar .yrvb{width:150px}
 .trp .hb-r{margin-top:3px;font:13px/1.5 var(--f-body);color:#3a3020}.trp .hb-r .okt{font-weight:600}
 #right .capx{padding:4px 10px 9px}#right .capx p{margin:0 0 6px;line-height:1.4}#right .capx .wfrows{display:grid;grid-template-columns:1fr auto;gap:2px 10px;margin:4px 0 6px}#right .capx .wfrows>div{display:contents}#right .capx .wfrows b{text-align:right}#right .capx .wftr{color:#c9b98f}#right .capx .wfbtn{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .bngrid>div:nth-child(3) .bnc.bnp,.bnc.bnp{display:block;margin:4px 0 10px}.bnph{display:flex;align-items:center;justify-content:space-between;gap:8px}
@@ -6567,7 +6567,7 @@ function refWorthHTML(full){const ids=REFORMS.filter(R=>passed(R.id)).map(R=>R.i
   const tw=rows.reduce((a,x)=>a+x.w,0),tm=rows.reduce((a,x)=>a+x.m,0),tp=rows.reduce((a,x)=>a+x.pc,0);
   return `<p class="mini" style="margin:0 0 6px">Counted as you played: weeks your programs did not lose because a reform made a problem rarer or shorter, or a stage faster; money it took off plants. Programs run in parallel, so program-weeks add up faster than calendar time. Estimates from the game’s own rules.</p>
    <table class="ctable"><tr><th>Reform</th><th>Enacted</th><th class="num">PC spent</th><th class="num">Delay avoided</th><th class="num">Money saved</th></tr>
-   ${rows.map(x=>`<tr><td><b>${rname(x.R)}</b><div class="mini">${sent1(x.R.d)}.</div></td><td>${x.at?fmtDate(x.at):'—'}</td><td class="num">${x.pc?Math.round(x.pc):'—'}</td><td class="num">${x.w>=1?`<b>${Math.round(x.w).toLocaleString()}</b> program-weeks`:'<span class="mini">no measured delay</span>'}</td><td class="num">${x.m>=.01?money(x.m):'—'}</td></tr>`).join('')}
+   ${rows.map(x=>`<tr><td><b>${rname(x.R)}</b><div class="mini">${sent1(x.R.d)}.</div></td><td style="white-space:nowrap">${x.at?fmtDate(x.at):'<span class="dim">Before 2027</span>'}</td><td class="num">${x.pc?Math.round(x.pc):'—'}</td><td class="num">${x.w>=1?`<b>${Math.round(x.w).toLocaleString()}</b> program-weeks`:'<span class="mini">no measured delay</span>'}</td><td class="num">${x.m>=.01?money(x.m):'—'}</td></tr>`).join('')}
    <tr class="billsum"><td><b>All reforms</b></td><td></td><td class="num"><b>${Math.round(tp)||'—'}</b></td><td class="num"><b>${Math.round(tw).toLocaleString()}</b> program-weeks (about ${fmt(tw/52,1)} program-years)</td><td class="num"><b>${tm>=.01?money(tm):'—'}</b></td></tr></table>`}
 function yrSnap(){const out=(S._R||production(false)).out,o={};for(const c in LINES)o[c]=out[c].yr;
   return {w:S.w,race:raceIdx(out),out:o,suff:Object.keys(LINES).filter(c=>suffLine(c,out[c].yr,S.w)>=1).length,
@@ -6628,11 +6628,14 @@ function endHTML(L,tot){const out=S.lastOut||production(false).out,idx=raceIdx(o
   const held=(()=>{const top=L.filter(x=>x[1].wk>0).slice(0,3);if(!top.length)return '';
     const refsFor=k=>REF_ANY.filter(x=>x.L.includes(k)&&RD[x.r]).map(x=>x.r).filter((r,i,a)=>a.indexOf(r)===i);
     const [k0,v0]=top[0];
-    const lines=top.map(([k,v])=>{const rs=refsFor(k);return `<div class="hb-l"><div class="hb-h"><b>${LAYERS[k].n}</b><span>${fmt(v.wk,0)} program-weeks · ${Math.round(v.wk/Math.max(1,tot)*100)}%</span></div>${rs.length?`<div class="hb-r">${rs.map(r=>`<span class="${passed(r)?'okt':''}">${passed(r)?'✓ ':''}${rname(RD[r])}${passed(r)?' (passed)':''}</span>`).join(' · ')}</div>`:'<div class="hb-r mini">No reform in the game targets this; it is cut by plants, deals and better luck.</div>'}</div>`}).join('');
-    return card('What held you back','and the reforms that cut it',`<p class="endp hb-lede">Your biggest limit was <b>${lc(LAYERS[k0].n)}</b>: ${Math.round(v0.wk/Math.max(1,tot)*100)}% of the program-weeks your programs lost. Below, the three largest causes and the reforms that make each one rarer or shorter; those you passed are checked. <span class="linkn" data-a="cfopen">What it would have taken →</span></p>${lines}`)})();
+    const lines=top.map(([k,v])=>{const rs=refsFor(k);return `<div class="hb-l"><div class="hb-h"><b>${LAYERS[k].n}</b><span class="hbbar"><span class="yrvb"><i class="pt" style="width:${(v.wk/Math.max(1,tot)*100).toFixed(1)}%"></i></span>${fmt(v.wk,0)} program-weeks · ${Math.round(v.wk/Math.max(1,tot)*100)}%</span></div>${rs.length?`<div class="hb-r">${rs.map(r=>`<span class="${passed(r)?'okt':'dim'}">${passed(r)?'✓ ':''}${rname(RD[r])}</span>`).join(' · ')}</div>`:'<div class="hb-r mini">No reform in the game targets this; it is cut by plants, deals and better luck.</div>'}</div>`}).join('');
+    return card('What held you back','and the reforms that cut it',`<p class="endp hb-lede">Your biggest limit was <b>${lc(LAYERS[k0].n)}</b>: ${Math.round(v0.wk/Math.max(1,tot)*100)}% of all program-weeks lost. Under each cause, the reforms that cut it; ✓ marks those in force. <span class="linkn" data-a="cfopen">What it would have taken →</span></p>${lines}`)})();
+  const vsCh=(()=>{const ser=S.hist.filter(h=>h.prod&&h.w>=PLAY0&&h.w<S.w&&h.w%4===0).map(h=>[h.w,raceIdx(null,h.w,c=>h.prod[c]??0)*100]);ser.push([S.w,idx*100]);
+    const bs=(basePts()||[]).filter(p=>p[0]>=PLAY0&&p[0]<=S.w).map(p=>[p[0],p[1]*100]);if(ser.length<3||bs.length<2)return '';const vs=[...ser,...bs].map(p=>p[1]);
+    return card('You against doing nothing','share of the requirement · solid: you · dashed: doing nothing, same luck',MP.chart(ser,{W:1000,H:170,lo:Math.max(0,Math.floor((Math.min(...vs)-3)/10)*10),hi:Math.ceil((Math.max(...vs)+3)/10)*10,f:x=>fmt(x,0)+'%',alt:bs,altL:'',tipF:(w,v,a)=>`<b>${fmtDate(w)}</b><br>You: ${pct(v/100)}${a!=null?`<br>Doing nothing: ${pct(a/100)}`:''}`})+`<p class="mini">The average gap between the lines, January 2027 to January 2035, is your margin${mg?`: <b>${mgnF(mg.v)}</b>`:''}.</p>`,'vsch')})();
   const bt=billTable();
   return `<div class="paper wide yrp trp"><div class="hd"><span class="ic">${vic('ndaa',22)}</span>After-action report · ${fmtDate(S.w)}</div><div class="bd">
-    ${lead}${tiles}${pbHTML()}${held}${cbEnd(card)}${outT}<div class="trgrid">${rec}${time}</div>
+    ${lead}${tiles}${vsCh}${pbHTML()}${held}${cbEnd(card)}${outT}<div class="trgrid">${rec}${time}</div>
     ${card('Debrief','go deeper',debCards())}
     ${card('What your reforms were worth','',refWorthHTML(true))}
     ${bt?card('The bill','everything the effort has cost, by fiscal year (Oct–Sep)',bt.replace(/^<div class="pdg">[\s\S]*?<\/div>/,'')):''}
@@ -6654,7 +6657,7 @@ function pbHTML(){if(S.fac!=='US')return '';const sites=mapSites(),place=mapPlac
     <div class="pbbar"><button class="pbtn sm primary" data-a="pbplay">▶ Play from 2027</button><input type="range" id="pbr" min="${PLAY0}" max="${w1}" step="1" value="${w1}" aria-label="Date"><b class="pbd">${MY(w1)}</b></div>
     <div class="pbn"></div>
     <div class="tmm pbmap" data-r='${JSON.stringify(ser)}'>${usMapSVG(pins)}</div>
-    <div class="hmleg pbleg">${sw('mpx mpdim','Running in 2027')}${sw('mpbld','Under way')}${sw('mpok','Producing')}${sw('mplost','Lost')}</div></div>`}
+    <div class="hmleg pbleg">${sw('mpx mpdim','Built before 2027')}${sw('mpbld','Under way')}${sw('mpok','Producing')}${sw('mplost','Lost')}</div></div>`}
 const PB={t:null,run:false,last:0};
 function pbSet(w){const m=document.querySelector('.pbmap');if(!m)return;w=Math.round(w);let nu=0,np=0,nl=0;
   for(const c of m.querySelectorAll('circle.pbp')){const s0=+c.dataset.s,f=c.dataset.f?+c.dataset.f:1e9,l=c.dataset.l?+c.dataset.l:1e9,k=w<s0?'pbhide':w>=l?'mplost':w>=f?'mpok':'mpbld';
@@ -8677,7 +8680,7 @@ function mySiteHTML(uid){const r=progRec(uid);if(!r)return '';const {p,live}=r,d
    ${siteSup([k],R0)}
    <div class="dsec"><h4>Your Programs Here</h4><table class="ctable"><tr><th>Program</th><th>Status</th></tr>${pr}</table>${(t=>t?`<p class="pgcb">↺ ${t}</p>`:'')(cbTxt(p,!live&&!gone))}</div>${siteRec(nm)}`;
   return `<div class="paper xl sitep" style="display:flex;flex-direction:column;max-height:94vh"><div class="dmain">${pinTop(h)}</div></div>`}
-// every pin on the US map: the plants running in 2027, and your programs where they are built
+// every pin on the US map: the plants built before 2027, and your programs where they are built
 // pins that land on the same spot are fanned out around it
 // phones draw pins larger to tap them, so pins on one site fan out wider there
 function mapPlacer(){const at=new Map(),k=matchMedia('(max-width:760px)').matches?2.8:1;return (la,lo)=>{const [x,y]=usPrj(la,lo),key=Math.round(x/7)+','+Math.round(y/7),n=at.get(key)||0;at.set(key,n+1);if(!n)return [x,y];const a=n*2.4,r=(7+2*Math.floor(n/6))*k;return [x+r*Math.cos(a),y+r*Math.sin(a)]}}
@@ -8740,7 +8743,7 @@ for(const ev of ['pointerup','pointercancel'])document.addEventListener(ev,e=>{M
 function homeMap(){if(S.histMode||S.fac!=='US')return '';const {pins,nB,nH,nP}=mapPins(),open=!UIP.hmapOff;
   const st=[nB+nH?`<b>${nB+nH}</b> of your programs under way`:'none of your programs under way yet',nH?`<b class="redt">${nH}</b> held up`:'',nP?`<b>${nP}</b> finished`:''].filter(Boolean).join(' · ');
   const sw=(c,t)=>`<span><svg width="16" height="16" viewBox="0 0 16 16"><circle class="${c}" cx="8" cy="8" r="5.6"/></svg>${t}</span>`;
-  return `<div class="csec hmsec"><span>Your Plants</span><span>${st}</span><button class="rc-all" data-a="hmap">${open?'Collapse map':'Show map'}</button></div>${open?(HM.pins=pins.join(''),`<div class="hmap"><div id="hmslot"></div><div class="hmleg">${sw('mpx mpbig','Running in 2027')}${sw('mpbld','Under way')}${sw('mphold','Held up')}${sw('mpcong','Waiting on Congress')}${sw('mpok','Producing')}<span class="linkn" data-a="view" data-v="map">The full map →</span></div></div>`):''}`}
+  return `<div class="csec hmsec"><span>Your Plants</span><span>${st}</span><button class="rc-all" data-a="hmap">${open?'Collapse map':'Show map'}</button></div>${open?(HM.pins=pins.join(''),`<div class="hmap"><div id="hmslot"></div><div class="hmleg">${sw('mpx mpbig','Built before 2027')}${sw('mpbld','Under way')}${sw('mphold','Held up')}${sw('mpcong','Waiting on Congress')}${sw('mpok','Producing')}<span class="linkn" data-a="view" data-v="map">The full map →</span></div></div>`):''}`}
 // the state outlines are drawn once and kept across redraws; only the pins are redrawn
 const HM={el:null,pins:'',drawn:null};
 function mountHomeMap(){const slot=document.getElementById('hmslot');if(!slot)return;
@@ -10794,7 +10797,7 @@ const MP={tile:(lab,v,d='',tip)=>`<div class="trt"${tip?` data-tip="${tipQ(tip)}
   kv:(rows,warn)=>`<div class="mpkv">${rows.map(([l,v,n])=>`<div><span>${l}</span><b>${v}</b>${n?`<em>${n}</em>`:'<em></em>'}</div>`).join('')}</div>`,
   // the history since January 2027, with threshold lines and the one-off changes as dots
   chart:(pts,o={})=>{if(!pts||pts.length<2||pts.at(-1)[0]-pts[0][0]<12)return `<div class="mpempty">The history builds as you play: a point every four weeks from January 2027. It starts to show after about three months.</div>`;
-    const W=PHW()||640,H=150,L=40,R=14,T=10,B=22,x0=PLAY0,x1=Math.max(S.w,PLAY0+52),vs=[...pts.map(p=>p[1]),...(o.alt||[]).map(p=>p[1])],lo=o.lo??Math.min(0,...vs),hi=(o.hi??(Math.max(...vs,...(o.marks||[]).map(m=>m.v))*1.1))||1;
+    const W=PHW()||o.W||640,H=o.H||150,L=40,R=14,T=10,B=22,x0=PLAY0,x1=Math.max(S.w,PLAY0+52),vs=[...pts.map(p=>p[1]),...(o.alt||[]).map(p=>p[1])],lo=o.lo??Math.min(0,...vs),hi=(o.hi??(Math.max(...vs,...(o.marks||[]).map(m=>m.v))*1.1))||1;
     const X=w=>L+(W-L-R)*(w-x0)/Math.max(1,x1-x0),Y=v=>T+(H-T-B)*(1-(v-lo)/Math.max(1e-9,hi-lo));
     let g='';for(let q=0;q<=2;q++){const v=lo+(hi-lo)*q/2;g+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#e0d4b4"/><text x="${L-5}" y="${Y(v)+3}" text-anchor="end">${(o.f||fmtN)(v)}</text>`}
     for(let y=dateOf(x0).getFullYear();y<=dateOf(x1).getFullYear();y++){const w=weekOf(y,0,1);if(w>=x0&&w<=x1)g+=`<text x="${X(w)}" y="${H-6}" text-anchor="middle">${y}</text>`}
