@@ -1109,7 +1109,7 @@ body.logmin #main{height:calc(100vh - 56px - 38px - 34px)}body.logmin.hasdec #ma
 .trft .pbtn{width:auto;flex:none;font:var(--ds-btn);padding:9px 18px;border-radius:3px;text-align:center}.trft .pbtn.primary{padding:9px 22px;font-size:13.5px}
 @media(max-width:900px){.trts{grid-template-columns:repeat(2,minmax(0,1fr))}.trgrid{grid-template-columns:1fr}}
 .yrout{margin:0 0 10px}.yro{display:grid;grid-template-columns:minmax(0,1.4fr) 150px 92px 80px minmax(150px,1fr);gap:10px;align-items:center;padding:3px 0;border-bottom:1px dotted #d6c79f}
-.yro.yrhd{font:var(--ds-lab-f);letter-spacing:.01em;text-transform:none;color:var(--ds-lab);border-bottom:1px solid #cdb98a;padding-bottom:4px}.yro>span:nth-child(n+2){text-align:right}.yro .trov{white-space:nowrap}
+.yro.yrhd{font:var(--ds-lab-f);letter-spacing:.01em;text-transform:none;color:var(--ds-lab);border-bottom:1px solid #cdb98a;padding-bottom:4px}.yro>span:nth-child(n+2){text-align:right}.yrtmp{display:block;font-size:12px;color:#8a6a1f}.yro .trov{white-space:nowrap}
 .yrrv{color:#5a4e38;white-space:nowrap}.yrvs{display:grid!important;grid-template-columns:minmax(0,1fr) 44px;gap:8px;align-items:center}.yrvb{position:relative;height:9px;background:#e6dbbd;border:1px solid #cbbd95}.yrvb>i{position:absolute;left:0;top:0;bottom:0;background:#c9533f}.yrvb>i.ok{background:#76b357}.yrvs b{text-align:right}
 .yrkv{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;padding:2px 0;border-bottom:1px dotted #d6c79f}.yrkv b{font-weight:600;text-align:right}.yrkv b.okt{color:#2f5a24}.yrkv b.redt{color:#a3261c}
 .tra .trlab{margin:0 0 2px}.tra b{font-weight:600}
@@ -6573,7 +6573,8 @@ function refWorthHTML(full){const ids=REFORMS.filter(R=>passed(R.id)).map(R=>R.i
    <tr class="billsum"><td><b>All reforms</b></td><td></td><td class="num"><b>${Math.round(tp)||'—'}</b></td><td><b>${Math.round(tw).toLocaleString()}</b> program-weeks (about ${fmt(tw/52,1)} program-years)</td><td class="num"><b>${tm>=.01?money(tm):'—'}</b></td></tr></table>`}
 function yrSnap(){const out=(S._R||production(false)).out,o={};for(const c in LINES)o[c]=out[c].yr;
   return {w:S.w,race:raceIdx(out),out:o,suff:Object.keys(LINES).filter(c=>suffLine(c,out[c].yr,S.w)>=1).length,
-    spend:sumV(S.spendBy||{}),inc:sumV(S.incBy||{}),laws:(S.lawLog||[]).length,cn:{heat:cnS().heat,rung:cnS().rung},pc:S.pc}}
+    spend:sumV(S.spendBy||{}),inc:sumV(S.incBy||{}),laws:(S.lawLog||[]).length,cn:{heat:cnS().heat,rung:cnS().rung},pc:S.pc,
+    tmp:Object.fromEntries(Object.keys(LINES).map(c=>[c,(S.tmods||[]).filter(x=>x.kind==='line'&&x.id===c&&x.mult<1&&x.left<9999).map(x=>({l:x.label,left:x.left,m:x.mult}))]).filter(e=>e[1].length))}}
 function yrOpen(){if(S.sim||S.histMode||S.replay||S.over)return;S._R=null;const a=S.yr0||yrSnap(),b=yrSnap(),w0=a.w,inW=w=>w>w0&&w<=S.w;
   const cleared=[];for(const c in S.limH||{})for(const x of S.limH[c])if(x.up&&inW(x.w1))cleared.push({c,id:x.id});
   const bill=(S.bills||[])[0],lim={};for(const c of S.order){const id=S.lim?.[c]?.id;if(id&&!id.startsWith('L:')&&S.lastOut?.[c]?.bott)(lim[id]=lim[id]||[]).push(c)}
@@ -6588,7 +6589,8 @@ function yrHTML(){const r=S.yrRev;if(!r)return '';const {a,b}=r;
   const kv=(lab,xs)=>`<div class="trpg"><span class="trlab">${lab}</span>${xs.map(([k,v,c])=>`<div class="yrkv"><span>${k}</span><b class="${c||''}">${v}</b></div>`).join('')}</div>`;
   // output against the rival, every line
   const outH=Object.keys(LINES).map(c=>{const x=a.out[c]||0,y=b.out[c]||0,ch=x>0?y/x-1:0,rv=cnOut(c),vs=rv>0?y/rv:null;
-    return `<div class="yro"><span class="tron">${LINES[c].n}</span><span class="trov">${fmtN(x)} <em>→</em> <b>${fmtN(y)}</b></span><span class="trd ${ch>.005?'up':ch<-.005?'dn':''}">${Math.abs(ch)<.005?'no change':(ch>0?'▲ +':'▼ −')+pct(Math.abs(ch))}</span><span class="yrrv">${fmtN(rv)}</span><span class="yrvs"><span class="yrvb"><i class="${vs!=null&&vs>=1?'ok':''}" style="width:${vs==null?0:Math.min(100,vs*100).toFixed(1)}%"></i></span><b class="${vs!=null&&vs>=1?'okt':'redt'}">${vs==null?'—':pct(vs)}</b></span></div>`}).join('');
+    const tp=b.tmp?.[c]?.[0];
+    return `<div class="yro"><span class="tron">${LINES[c].n}${tp?`<span class="yrtmp">↳ Temporary: ${tp.l?mclean(String(tp.l)):'a passing setback'}, ${Math.round(tp.left)} more week${Math.round(tp.left)===1?'':'s'}</span>`:''}</span><span class="trov">${fmtN(x)} <em>→</em> <b>${fmtN(y)}</b></span><span class="trd ${ch>.005?'up':ch<-.005?'dn':''}">${Math.abs(ch)<.005?'no change':(ch>0?'▲ +':'▼ −')+pct(Math.abs(ch))}</span><span class="yrrv">${fmtN(rv)}</span><span class="yrvs"><span class="yrvb"><i class="${vs!=null&&vs>=1?'ok':''}" style="width:${vs==null?0:Math.min(100,vs*100).toFixed(1)}%"></i></span><b class="${vs!=null&&vs>=1?'okt':'redt'}">${vs==null?'—':pct(vs)}</b></span></div>`}).join('');
   // what changed
   const bl=r.bill,cong=bl?chips(`FY${bl.fy} ${billN()}: funded`,'ok',bl.got.length?bl.got:[])+(bl.got.length?'':`<div class="trpg"><span class="trlab">FY${bl.fy} ${billN()}</span><p class="trnone">Nothing you requested was funded.</p></div>`)+chips('Added by Congress','',bl.added)+chips('Not funded','no',bl.lost):`<div class="trpg"><span class="trlab">Congress</span><p class="trnone">No requests were in this year’s bill.</p></div>`;
   const sp=b.spend-a.spend,inc=b.inc-a.inc;
