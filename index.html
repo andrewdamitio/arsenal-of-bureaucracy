@@ -9529,7 +9529,7 @@ function scenMidJudge(){const sc=SCD[S.scen],ms=sc.mand.map(m=>({n:m.n,...mandVa
   log(`🎯 ${sc.n}, ${fmtDate(S.w)}: ${vT(verdict)} (${NF(sc)?`test ${t.ok?'passed':'failed'}`:`${fl} of ${ms.length} floors; test ${t.ok?'passed':'failed'}`}). Real targets are judged ${fmtDate(sc.dl)}.`,(NF(sc)?t.ok:fl===ms.length)?'good':'bad');if(!S.sim){S.modal='scenMid';S.speed=0}}
 function scenMidHTML(){const sc=SCD[S.scen],r=S.scenMid;
   return `<div class="paper wide ckp trp"><div class="hd"><span class="ic">${sc.ic}</span>${sc.n}: January ${dateOf(sc.mid).getFullYear()}, ${sc.midN||'the halfway check'}</div><div class="bd">
-    ${ckTiles(sc,r,true)}<p class="ckintro">${sc.midIntro||`The first checkpoint asks whether you are halfway from where you started in January 2027 to each ${sc.open?'target. The targets are':'real target. The real targets are'} judged in January 2035.`}</p>
+    ${ckTiles(sc,r,true)}${ckLuck(sc,r,true)}<p class="ckintro">${sc.midIntro||`The first checkpoint asks whether you are halfway from where you started in January 2027 to each ${sc.open?'target. The targets are':'real target. The real targets are'} judged in January 2035.`}</p>
     ${ckGrid(sc,r,true)}</div>
     <div class="ft trft"><button class="pbtn" data-a="yrrec">${vic('rec')}The full record</button><button class="pbtn primary" data-a="close">Keep building ▸ January 2035</button></div></div>`}
 function scenJudge(){const sc=SCD[S.scen],ms=sc.mand.map(m=>({n:m.n,...mandVal(m),m})),t=scenTest(sc),met=ms.filter(x=>x.ok).length;
@@ -9924,9 +9924,14 @@ function scenPickHTML(){return `<div class="paper wide sc-modal"><div class="hd"
   <div class="ft"><button class="pbtn" data-a="scenskip">No mandate: play the open race to 2035</button></div></div>`}
 const DEBC=[['cfopen','replay','What it would have taken','Your plan replayed from 2027 with reforms passed early.'],['timeopen','turn','Where the time went','The weeks your programs lost, step by step.'],['briefopen','print','One-page brief','Your result on a single printable page.']];
 function debCards(){return `<div class="debc">${DEBC.map(([a,ic,t,d])=>`<button class="pbtn debcard" data-a="${a}"><span class="debic">${vic(ic,17)}</span><span class="debtx"><b>${t}</b><span>${d}</span></span></button>`).join('')}</div>`}
+// luck, made legible: the do-nothing game had the same luck, so its result shows what the world decided and what your moves changed
+function ckLuck(sc,r,mid){const b=baseDone()?S.base.res?.[mid?'mid':'end']:null;if(!b)return '';const T=r.test,v=T.v??T.d?.score??0,d=(v-b.v)*100,tn=sc.test.cut?'cut-off test':'test';
+  const line=T.ok&&!b.ok?`You passed where doing nothing would have failed.`:!T.ok&&!b.ok?`It would have failed too: the world decided this test.`:!T.ok&&b.ok?`It would have passed: your moves cost the test ${fmt(Math.abs(d),0)} pt.`:`It would have passed too.`;
+  const n=r.ms?.length||b.of||0,mine=mid&&!NF(sc)?r.floors:r.met??r.ms?.filter(x=>x.ok).length,base=mid&&!NF(sc)?b.floors:b.met;
+  return `<div class="tra ckluck"><span class="trlab">Same luck, no decisions</span>Doing nothing: the ${tn} at <b>${pct(b.v)}</b> (you <b>${pct(v)}</b>)${base!=null&&n?`, ${base} of ${n} ${mid&&!NF(sc)?'halfway floors':'targets'} (you ${mine})`:''}. ${line}</div>`}
 function scenEndHTML(){const sc=SCD[S.scen],r=S.scenRes;
   return `<div class="paper wide ckp trp"><div class="hd"><span class="ic">${sc.ic}</span>${sc.n}: January 2035, ${sc.open?'the verdict':'the real targets'}</div><div class="bd">
-    ${ckTiles(sc,r,false)}<p class="ckintro">${sc.recap||sc.threat.replace(/You have until.*$/,'')}</p>
+    ${ckTiles(sc,r,false)}${ckLuck(sc,r,false)}<p class="ckintro">${sc.recap||sc.threat.replace(/You have until.*$/,'')}</p>
     ${ckGrid(sc,r,false)}
     <div class="tra cklesson"><span class="trlab">What it comes down to</span>${sc.lesson}</div>
     <div class="trcol ckdeb"><div class="trh"><b>Debrief</b><span>How the result came about</span></div>${debCards()}</div></div>
@@ -10721,13 +10726,13 @@ function briefHTML(){const R=S._R||production(false),sc=S.scen&&SCD[S.scen],d=ti
    <div class="ft trft noprint"><button class="pbtn" data-a="timeopen">⏱ Where the time went</button><button class="pbtn primary" data-a="briefprint">Print or save as PDF</button></div></div>`}
 // ---- the do-nothing twin: your game started again from January 2027 with the same luck and no decisions, run to 2035 a few months
 // at a time in the background (so the page stays live), kept with the save
-const BASEQ={k:null,sim:null,u:0,rec:[],rs:0};
+const BASEQ={k:null,sim:null,u:0,rec:[],rs:0,res:{}};
 // the first number this game gave out (older saves: the lowest among the programs begun before 2027)
 function uid0Of(G){if(G.uid0!=null)return G.uid0;const xs=[...(G.projects||[]),...(G.done||[]),...(G.gone||[])].filter(x=>x.inh&&x.uid!=null).map(x=>+x.uid).filter(isFinite);return xs.length?Math.min(...xs):uidN}
-function baseKey(){return S?(S.seed+'|'+(S.scen||'open')+'|'+S.fac+(S.scen==='open'?'|'+(S.rival||'pac'):'')+'|v4'):null}
+function baseKey(){return S?(S.seed+'|'+(S.scen||'open')+'|'+S.fac+(S.scen==='open'?'|'+(S.rival||'pac'):'')+'|v5'):null}
 function baseTick(){if(!S||S.sim||S.histMode||S.replay||CFQ||S.w<PLAY0||(!S.scen&&!S.scenSkip)||S.modal==='scenPick')return;
   const k=baseKey();if(S.base&&S.base.k===k&&S.base.done)return;
-  if(BASEQ.k!==k){BASEQ.k=k;BASEQ.sim=null;BASEQ.rec=[]}
+  if(BASEQ.k!==k){BASEQ.k=k;BASEQ.sim=null;BASEQ.rec=[];BASEQ.res={}}
   const save=S,u0=uidN,R0=RNG;CF_RUN=true;
   try{if(!BASEQ.sim){NEXT_SEED=save.seed;uidN=uid0Of(save);newGame('US');NEXT_SEED=null;S.modal=null;if(save.scen)chooseScen(save.scen);else S.scenSkip=true;if(save.scen==='open'&&save.rival&&save.rival!==S.rival){S.rival=save.rival;setTheater(S.rival)}S.modal=null;S.queue=[];S.sim=1;S.sandbox=save.sandbox;BASEQ.sim=S;BASEQ.u=uidN}
     else{S=BASEQ.sim;uidN=BASEQ.u}
@@ -10736,9 +10741,10 @@ function baseTick(){if(!S||S.sim||S.histMode||S.replay||CFQ||S.w<PLAY0||(!S.scen
     if(!BASEQ.rec.length)rec(true);
     // one projection per pass, so the page stays responsive
     for(let i=0;i<26&&S.w<END_W&&!S.over;i++){tick();pjResolve();S.queue=[];S.modal=null;if(S.w%4===0||S.w>=END_W){rec(true);if(S.w>=PLAY0)break}}
+    {const tk=x=>x&&{verdict:x.verdict,v:x.test?.v??0,ok:!!x.test?.ok,met:x.met,floors:x.floors,of:x.of??x.ms?.length};if(S.scenMid)BASEQ.res.mid=tk(S.scenMid);if(S.scenRes)BASEQ.res.end=tk(S.scenRes)}
     BASEQ.sim=S;BASEQ.u=uidN;var fin=S.w>=END_W||S.over}
   catch(e){console.error(e);var fin=true}finally{S=save;uidN=u0;RNG=R0;PJC.clear();CF_RUN=false;S._R=null}
-  if(fin){S.base={k,done:true,pts:BASEQ.rec};BASEQ.sim=null;S._vdirty=true;render()}else setTimeout(baseTick,40)}
+  if(fin){S.base={k,done:true,pts:BASEQ.rec,res:BASEQ.res};BASEQ.sim=null;S._vdirty=true;render()}else setTimeout(baseTick,40)}
 // doing nothing at a week (the nearest record at or before it)
 function baseAt(w=S.w){const b=S.base;if(!b||!b.done)return null;let r=b.pts[0];for(const p of b.pts){if(p[0]<=w)r=p;else break}return r}
 // the score over the years: the share of the requirement averaged over every week from January 2027 to January 2035,
