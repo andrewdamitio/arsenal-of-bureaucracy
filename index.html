@@ -6616,7 +6616,7 @@ function yrHTML(){const r=S.yrRev;if(!r)return '';const {a,b}=r;
 function endHTML(L,tot){const out=S.lastOut||production(false).out,idx=raceIdx(out),cs=Object.keys(LINES),n=cs.length;
   const tile=(lab,v,d,tip)=>`<div class="trt"${tip?` data-tip="${tipQ(tip)}"`:''}><span>${lab}</span><b>${v}</b>${d}</div>`,sub=x=>`<i class="trd">${x}</i>`;
   const card=(h,sb,x,cls='')=>`<div class="trcol ${cls}"><div class="trh"><b>${h}</b><span>${sb||''}</span></div>${x}</div>`;
-  const cleared=Object.values(S.limH||{}).flat().filter(x=>x.up&&x.w1>=PLAY0).length,suff=cs.filter(c=>suffLine(c,out[c]?.yr||0,S.w)>=1).length,r0=S.rec0?raceIdx(null,PLAY0,c=>S.rec0.out[c]??0):(S.race0??0);
+  const cleared=new Set(Object.values(S.limH||{}).flat().filter(x=>x.up&&x.w1>=PLAY0).map(x=>x.id)).size,suff=cs.filter(c=>suffLine(c,out[c]?.yr||0,S.w)>=1).length,r0=S.rec0?raceIdx(null,PLAY0,c=>S.rec0.out[c]??0):(S.race0??0);
   const mg=margin();const tiles=`<div class="trts n4">${tile('Margin over doing nothing',mgnF(mg?.v),sub(mg?`you ${pct(mg.o)}, doing nothing ${pct(mg.bp)}`:'still being worked out'),MGN_TIP)}${tile('Share of the requirement',pct(idx),idx-r0>=.005?`<i class="trd up">▲ ${fmt((idx-r0)*100,0)} pt from January 2027</i>`:idx-r0<=-.005?`<i class="trd dn">▼ ${fmt((r0-idx)*100,0)} pt from January 2027</i>`:sub('same as January 2027'),`You and ${AL().n}, against what the plan requires across the end-item lines.`)}
     ${tile('Lines at their requirement',`${suff}/${n}`,sub('100% or more'))}${tile('Plants built',S.plants.filter(p=>!p.inh).length||S.plants.length,sub(`${S.plants.filter(p=>p.full).length} at full rate · ${cleared} bottleneck${cleared===1?'':'s'} cleared`))}</div>`;
   const lead=`${S.gameNo?`<p class="endp endno">Game number <b>${S.gameNo}</b>: type it on the new-game screen to play the same world again.</p>`:''}${S.verdict?`<div class="stamp endst">${vT(S.verdict)}</div>`:''}${S.overWhy?`<p class="endp">${S.overWhy}</p>`:''}${S.scenRes?`<p class="endp"><b>${SCD[S.scen].n}:</b> ${vT(S.scenRes.verdict)} in January 2035 (${S.scenRes.met} of ${S.scenRes.ms.length} targets met; the test ${S.scenRes.test.ok?'passed':'failed'}).</p>`:''}`;
@@ -6648,6 +6648,7 @@ function pbHTML(){if(S.fac!=='US')return '';const sites=mapSites(),place=mapPlac
   for(const p of S.projects)if(!PD[p.def]?.ally)prog(p,null,null);
   for(const p of S.gone)if(!PD[p.def]?.ally)prog(p,null,p.w);
   const ser=S.hist.filter(h=>h.prod&&h.w>=PLAY0&&h.w<=w1&&h.w%4===0).map(h=>[h.w,Math.round(raceIdx(null,h.w,c=>h.prod[c])*1000)/10]);
+  if(w1===S.w){const v=Math.round(raceIdx(S.lastOut||production(false).out)*1000)/10;if(ser.at(-1)?.[0]===w1)ser.at(-1)[1]=v;else ser.push([w1,v])}
   const sw=(c,t)=>`<span><svg width="16" height="16" viewBox="0 0 16 16"><circle class="mpp ${c}" cx="8" cy="8" r="5.6"/></svg>${t}</span>`;
   return `<div class="trcol pbcard"><div class="trh"><b>${dateOf(w1).getFullYear()-dateOf(PLAY0).getFullYear()>=8?'Eight Years, Plant by Plant':'Your Years, Plant by Plant'}</b><span>January 2027 to ${dateOf(w1).toLocaleString('en-US',{month:'long'})} ${dateOf(w1).getFullYear()}</span></div>
     <div class="pbbar"><button class="pbtn sm primary" data-a="pbplay">▶ Play from 2027</button><input type="range" id="pbr" min="${PLAY0}" max="${w1}" step="1" value="${w1}" aria-label="Date"><b class="pbd">${MY(w1)}</b></div>
@@ -9298,7 +9299,7 @@ function recLost(){const L=Object.entries(S.ledger||{}).filter(x=>x[1].wk>0).sor
 function recBody(){const R=S._R||production(false),r0=S.rec0,cs=Object.keys(LINES),yr=w=>dateOf(w).getFullYear();
   if(!r0)return '<p class="mini">The record starts when you take over in January 2027.</p>';
   const idx=raceIdx(R.out),idx0=raceIdx(null,PLAY0,c=>r0.out[c]??0),spent=sumV(S.spendBy),inc=sumV(S.incBy),J=jobsNow();
-  const laws=S.lawLog||[],dec=S.decN||{you:0,auto:0},plants=S.plants.filter(p=>p.start>=PLAY0),cleared=cs.reduce((a,c)=>a+(S.limH?.[c]||[]).filter(x=>x.up&&x.w1>=PLAY0).length,0);
+  const laws=S.lawLog||[],dec=S.decN||{you:0,auto:0},plants=S.plants.filter(p=>p.start>=PLAY0),cleared=new Set(cs.flatMap(c=>(S.limH?.[c]||[]).filter(x=>x.up&&x.w1>=PLAY0).map(x=>x.id))).size;
   const d=(a,b,f,good=1)=>{const x=b-a;return Math.abs(x)<1e-9||/^[^1-9]*$/.test(f(Math.abs(x)))?'<span class="dim">no change</span>':`<span class="${(x>0)===(good>0)?'okt':'redt'}">${x>0?'▲':'▼'} ${f(Math.abs(x))}</span>`};
   const tile=(ic,v,l,sub)=>`<div class="rec-t"><span class="rec-ic">${ic}</span><b>${v}</b><span class="rec-l">${l}</span><span class="rec-s">${sub}</span></div>`;
   let h=(S.scen?`<div class="sc-rec"></div>`:'')+`<div class="debb recdeb"><span class="mini">Debrief, to today:</span><button class="pbtn sm" data-a="cfopen">🔁 What it would have taken</button><button class="pbtn sm" data-a="timeopen">⏱ Where the time went</button><button class="pbtn sm" data-a="briefopen">🖨 One-page brief</button></div><div class="rec-tiles">
@@ -10252,12 +10253,12 @@ function raceHTML(R){const out=R.out,cs=Object.keys(LINES),idx=raceIdx(out),yr=w
   const ago=S.hist.filter(h=>h.prod&&h.w<=S.w-52).at(-1),d=ago?(idx-raceIdx(null,ago.w,c=>ago.prod[c]))*100:null;
   const enough=cs.filter(c=>suffLine(c,out[c].yr)>=.999).length;
   const cg=Math.exp(cs.reduce((a,c)=>a+Math.log(cnOut(c)/Math.max(cnOut(c,S.w-52),1e-9)),0)/cs.length)-1;
-  const cleared=cs.reduce((a,c)=>a+(S.limH?.[c]||[]).filter(x=>x.up&&x.w1>=PLAY0).length,0);
+  const cleared=new Set(cs.flatMap(c=>(S.limH?.[c]||[]).filter(x=>x.up&&x.w1>=PLAY0).map(x=>x.id))).size;
   const ws=`<div class="csec phf${phShut('stand')}" data-a="phf" data-k="stand"><span>Where you stand</span><span>since January 2027, all nine lines</span></div><div class="rc-rhead rc-rhead5">${S.w>=PLAY0&&!S.histMode?(()=>{const b=baseAt(),dn=b?(raceIdx(S._R?S._R.out:production(false).out)-b[1])*100:null;return `<div class="rc-dec" data-a="why" data-k="base" data-tip="${tipQ('<b>Your decisions</b><br>Your game against the same game played with the same luck and no decisions. Click for how.')}"><b class="${dn==null?'':dn>=0?'green':'red'}">${dn==null?'—':(dn>=0?'+':'−')+fmt(Math.abs(dn),1)+' pt'}</b><span>your decisions, against doing nothing</span></div>`})():''}
    <div data-fk="race"><b class="${d==null?'':d>=.5?'green':d<=-.5?'red':''}">${d==null?'—':(d>=0?'+':'')+fmt(d,0)+' pt'}</b><span>vs. a year ago</span></div>
    <div ><b>${enough}/${cs.length}</b><span>lines at their requirement</span></div>
    <div data-tip="Average growth in ${RV().n}’s output over the last year. As it grows, so does what the plan requires."><b class="red">+${pct(cg)}</b><span>${RV().n}’s growth · raises the bar</span></div>
-   <div data-tip="Each time a line’s limit stopped binding, output rose, and the next limit took over."><b>${cleared}</b><span>bottleneck${cleared===1?'':'s'} cleared</span></div></div>`;
+   <div data-tip="Parts that stopped limiting a line: output rose and the next limit took over. Each part counts once."><b>${cleared}</b><span>bottleneck${cleared===1?'':'s'} cleared</span></div></div>`;
   let h=mvPanel()+tbHTML()+scenCard();
   h+=`<div class="csec rcsort"><span>Your weapon lines</span><button class="rc-all" data-a="rcall">${S.rcAll?'Fold all':'Open all'}</button><div class="rcseg" role="group" aria-label="Order the lines">${RC_SORT.filter(([k])=>k!=='mand'||(S.scen&&!S.scenRes&&S.rec0)).map(([k,n,t])=>`<button class="${(S.rcSort&&(S.rcSort!=='mand'||(S.scen&&!S.scenRes&&S.rec0))?S.rcSort:S.scen&&!S.scenRes&&S.rec0?'mand':'prio')===k?'on':''}" data-a="rcsort" data-k="${k}" data-tip="${t}">${n}</button>`).join('')}</div></div>`;
   h+=`<div class="rc-leg"><span><i style="background:#5f8fc4"></i>You</span><span><i class="rc-up"></i>Yours on order</span><span><i style="background:#44cbb9"></i>${A.short||'Allies'}</span><span><i class="sc-starve"></i>Capacity, lacking parts</span><span><i class="sc-unord"></i>Capacity, not ordered</span><span><i style="background:#b0453a"></i>${RV().n}</span><span><i style="background:#e8c14a;width:3px"></i>Requirement</span></div>`;
