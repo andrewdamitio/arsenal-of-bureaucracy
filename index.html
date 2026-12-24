@@ -5811,7 +5811,7 @@ function complete(p){credDone(p);pcResult(p);cbDone(p);
   } else {
     const kind=def.t.node?'node':'line',target=def.t.node||def.t.line,kn=S.know[target];
     const tm=ctTerms(def,p.ct),y0=Math.min(.55,.05+kn*.003+tm.y0);
-    labCrew(kind==='line'?'L:'+target:target,g);S.plants.push({uid:p.uid,def:p.def,nm:projName(p),b:p.ct?.b||null,kind,target,gain:g,yield:y0,adv:p.adv,issue:null,full:false,start:S.w,rampM:tm.rampM,ops:permitsFor(def,'o').map((x,i)=>({id:x.id,next:S.w+Math.round(x.yrs*52*(.5+((p.uid*7+i*13)%10)/20)),last:null}))});
+    labCrew(kind==='line'?'L:'+target:target,g);S.plants.push({uid:p.uid,def:p.def,nm:projName(p),inh:p.inh?1:0,b:p.ct?.b||null,kind,target,gain:g,yield:y0,adv:p.adv,issue:null,full:false,start:S.w,rampM:tm.rampM,ops:permitsFor(def,'o').map((x,i)=>({id:x.id,next:S.w+Math.round(x.yrs*52*(.5+((p.uid*7+i*13)%10)/20)),last:null}))});
     log(`🎗 Ribbon cutting: ${projName(p)}${p.inh?'':' after '+yrs(S.w-p.started)}. Output starts at ${pct(y0)} of nameplate.`,'good');
     toast(`🎗 <b>${projName(p)}</b> built<br><span class="dim">Ramping from ${pct(y0)} of nameplate</span>`,'good',{a:'prog',u:p.uid});
   }
@@ -7836,7 +7836,7 @@ function opRows(P,R){const base=baseRows(P,R).map(r=>({...r,inh:1,ops:S.sites?.[
   const mine=S.plants.map(pl=>{const isL=pl.kind==='line',k=(isL?'L:':'')+pl.target,L=isL?LINES[pl.target]:null,out=pl.gain*pl.yield*plantMult(pl),iss=pl.issue?OPSD[pl.issue.id]:null;
     let st,cls,sev;if(iss){st=`${iss.n} · ${pl.issue.wait?pl.issue.wait+' wk left':'needs your decision'}`;cls='redt';sev=3}else if(!pl.full){st=`Ramping · ${pct(pl.yield)} of nameplate`;cls='amber';sev=1}else{st='Running';cls='okt';sev=0}
     if(pl.adv>0){st+=` · ${pct(pl.adv)} on a PRC precursor`;sev=Math.max(sev,1)}
-    return {k,line:isL,n:pl.nm,uid:pl.uid,mine:1,full:pl.full,who:`Yours · ${facKind(PD[pl.def]).toLowerCase()}, finished ${dateOf(pl.start).getFullYear()}`,out:isL?`${fmtN(out*L.k)} ${L.u}/yr`:`${pct(out/Math.max(P[pl.target]?.need||1,1e-9))} of need`,st,cls,sev,ops:pl.ops||[]}});
+    return {k,line:isL,n:pl.nm,uid:pl.uid,mine:1,inh:pl.inh?1:0,full:pl.full,who:`${pl.inh?'Begun before 2027':'Yours'} · ${facKind(PD[pl.def]).toLowerCase()}, finished ${dateOf(pl.start).getFullYear()}`,out:isL?`${fmtN(out*L.k)} ${L.u}/yr`:`${pct(out/Math.max(P[pl.target]?.need||1,1e-9))} of need`,st,cls,sev,ops:pl.ops||[]}});
   return [...base,...mine]}
 const opItemN=k=>k.startsWith('L:')?LINES[k.slice(2)].n:ND[k]?.n||k;
 function opGroups(rows){const g=[];
@@ -7845,7 +7845,7 @@ function opGroups(rows){const g=[];
   // trouble first, by item; under each item the plant you inherited, then yours
   for(const [,xs] of g){const w={};for(const r of xs)w[r.k]=Math.max(w[r.k]??0,r.sev);xs.sort((a,b)=>w[b.k]-w[a.k]||opItemN(a.k).localeCompare(opItemN(b.k))||(b.inh||0)-(a.inh||0)||b.sev-a.sev)}
   return g}
-const opKeep=(r,f)=>f==='trouble'?r.sev>=2:f==='ramp'?r.mine&&!r.full:f==='mine'?!!r.mine:true;
+const opKeep=(r,f)=>f==='trouble'?r.sev>=2:f==='ramp'?r.mine&&!r.full:f==='mine'?!!r.mine&&!r.inh:true;
 const opPermits=r=>{const o=(r.ops||[]).slice().sort((a,b)=>a.next-b.next)[0];return o?`${r.ops.length} · next renewal ${fmtDate(o.next)}`:'—'};
 // the plants on the map that make an item, each opening its plant page as its pin does; the description moves to the hover
 const opWho=r=>{if(r.mine)return r.who;const t=whoShort(r.who),xs=S.fac==='US'?MAP_EX.map((x,j)=>[x,j]).filter(([x])=>x[4].includes(r.k)):[];if(!xs.length)return t;
@@ -7861,7 +7861,7 @@ function opHTML(P,R){const rows=opRows(P,R),bad=rows.filter(r=>r.sev>=2).length,
 // the Factories page
 function facBody(){const R=S._R||production(false),rows=opRows(R.P,R),f=S.facF||'all',G=opGroups(rows);
   const cnt=k=>rows.filter(r=>opKeep(r,k)).length;
-  const tiles=[['all','Plants producing'],['trouble','In trouble'],['ramp','Ramping up'],['mine','Built by you']];
+  const tiles=[['all','Items made'],['trouble','In trouble'],['ramp','Ramping up'],['mine','Built by you']];
   let h=`<div class="pmtiles fctiles fct4">${tiles.map(([k,l])=>`<button class="pmtile ${f===k?'on':''}" data-a="facf" data-v="${f===k&&k!=='all'?'all':k}"><b class="${k==='trouble'&&cnt(k)?'redt':''}">${cnt(k)}</b><span>${l}</span></button>`).join('')}</div>`;
   const tr=r=>`<tr class="${r.mine?'mine':''}"><td>${opName(r)}</td><td class="mini">${opWho(r)||'—'}</td><td>${r.out||'—'}</td><td class="${r.cls}">${r.st}</td><td class="mini">${opPermits(r)}</td></tr>`;
   // the supplier tiers fold to the plants with a problem; the weapon lines stay open
@@ -9340,7 +9340,7 @@ function recBody(){const R=S._R||production(false),r0=S.rec0,cs=Object.keys(LINE
   h+=billTable();if(REFORMS.some(R=>passed(R.id)))h+=`<div class="pdg">What your reforms were worth so far</div>${refWorthHTML(false)}`;
   // line by line
   h+=`<div class="pdg">Line by line</div><table class="ctable rec-lines"><tr><th>Line</th><th colspan="3">⟳ Output per year (flow)</th><th colspan="2">📦 In service (stock)</th></tr><tr class="sub"><th></th><th>Jan 2027</th><th>Now</th><th>${RV().n} now</th><th>Jan 2027</th><th>Now</th></tr>`+
-    S.order.map(c=>{const o0=r0.out[c]??0,o1=R.out[c].yr,i0=r0.inv[c]??0,i1=S.inv[c];return `<tr><td>${lineIcon(c,18,'lic sm')}<span class="linkn" data-a="node" data-n="L:${c}">${LINES[c].n}</span></td><td>${fmtN(o0)}</td><td><b>${fmtN(o1)}</b> ${d(o0,o1,v=>fmtN(v))}</td><td>~${fmtN(cnOut(c))}</td><td>${fmtN(i0)}</td><td><b>${fmtN(i1)}</b> ${d(i0,i1,v=>fmtN(v))}</td></tr>`}).join('')+`</table>`;
+    S.order.map(c=>{const o0=r0.out[c]??0,o1=R.out[c].yr,i0=Math.round(r0.inv[c]??0),i1=Math.round(S.inv[c]);/* stocks are whole ships, aircraft and rounds */return `<tr><td>${lineIcon(c,18,'lic sm')}<span class="linkn" data-a="node" data-n="L:${c}">${LINES[c].n}</span></td><td>${fmtN(o0)}</td><td><b>${fmtN(o1)}</b> ${d(o0,o1,v=>fmtN(v))}</td><td>~${fmtN(cnOut(c))}</td><td>${fmtN(i0)}</td><td><b>${fmtN(i1)}</b> ${d(i0,i1,v=>fmtN(v))}</td></tr>`}).join('')+`</table>`;
   // where the money went, where the time went, what changed in law
   const bars=(o,f,c)=>{const e=Object.entries(o||{}).sort((a,b)=>b[1]-a[1]),m=Math.max(1e-9,...e.map(x=>x[1]));return e.length?e.map(([k,v])=>`<div class="rec-bar"><span>${k}</span><div class="nb"><i style="width:${v/m*100}%;background:${typeof c==='function'?c(k):c}"></i></div><b>${f(v)}</b></div>`).join(''):'<p class="mini">Nothing yet.</p>'};
   const led=Object.fromEntries(Object.entries(S.ledger).filter(x=>x[1].wk>0).map(([k,v])=>[LAYERS[k].n,v.wk])),lc=Object.fromEntries(Object.keys(S.ledger).map(k=>[LAYERS[k].n,LAYERS[k].c]));
@@ -11018,7 +11018,7 @@ function statsBody(){const R=S._R||production(false),cs=Object.keys(LINES),sc=S.
    card('cred','','Standing with the committees',`${Math.round(credOf())} / 100`,chg('cred',credOf(),true,x=>fmt(x,0)+MP.yl()),MP.series('cred',credOf()),(S.credLog||[])[0]?`Last moved by: ${S.credLog[0].why}`:'Delivering what Congress funded raises it.',`Cut risk on requests ${fmt(credF(),2)}×.`),
    card('know','','Know-how',`${fmt(avgK,0)} average`,'',null,`Lowest: <b>${ND[lowK].n}</b> at ${Math.round(S.know[lowK])}.`,'New plants start higher and ramp faster where it is high.'),
    ...(S.w>=PLAY0?[card('outlook','','2035 outlook',pct(trkAll().end),'',null,'Programs under way and the orders new capacity adds.','A forecast: usually optimistic, because programs run late.')]:[]),
-   ...(()=>{const b=baseAt();if(!b)return [];const d=(raceIdx(R.out)-b[1])*100;return [card('base','','Today, against doing nothing',`${d>=0?'+':'−'}${fmt(Math.abs(d),1)} pt`,'',null,`Doing nothing would stand at ${pct(b[1])} today, with the same luck.`,'The gap today. Margin, the score, averages this gap over 2027–2035.')]})()];
+   ...(()=>{const b=baseAt();if(!b)return [];const d=raceIdx(R.out)-b[1];return [card('base','','Today, against doing nothing',mgnF(d),'',null,`Doing nothing would stand at ${pct(b[1])} today, with the same luck.`,'The gap today. Margin, the score, averages this gap over 2027–2035.')]})()];
   return `<p class="mini" style="margin:0 0 10px">Every number the game keeps, live. Open one for its history, what feeds it and what it changes.</p>
    <h4 class="bh">On the top bar</h4><div class="stgrid">${top.join('')}</div><h4 class="bh">Behind the scenes</h4><div class="stgrid">${back.join('')}</div>`}
 // a measure page opens like a document: a kicker, a headline that states the finding, the definition, then the figures
