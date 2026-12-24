@@ -5187,7 +5187,7 @@ function mkSenateWeigh(M){const sa=M.s.adds,keys=new Set(sa.map(mkKey));M.s.from
     const p=a.t==='repeal'?.35:a.good?.55:.4;if(rand('mkW'+k)<p){sa.push({...a,fromH:1});keys.add(k);M.s.fromH[i]='took'}else M.s.fromH[i]='left'}}
 const mkFence=()=>MK_FENCE[0]+Math.floor(rand('mkFw')*(MK_FENCE[1]-MK_FENCE[0]));
 function mkFight(k){const fy=pkgFY(),it=mkItems(pkgW()).find(x=>x.k===k),M=mkOf(fy);if(!it||M.fight[k]||M.c)return;const c=mkFightPC(it);if(S.pc<c)return;S.pc-=c;spent('pc',c);M.fight[k]=1;actRec('mkf',{k});log(`🏛 You work the conferees to restore ${it.n} (${c} PC).`)}
-function mkOppose(i){const fy=pkgFY(),M=mkOf(fy),a=M[i[0]]?.adds?.[+i.slice(1)],c=mkOppPC(a);if(M.opp[i]||M.c||S.pc<c)return;S.pc-=c;spent('pc',c);M.opp[i]=1;actRec('mko',{i});log(`🏛 You ${a?.t==='repeal'?'defend '+rname(RD[a.id])+' against repeal':'oppose a committee provision'} in conference (${c} PC).`)}
+function mkOppose(i){const fy=pkgFY(),M=mkOf(fy),a=M[i[0]]?.adds?.[+i.slice(1)],c=mkOppPC(a);if(M.opp[i]||M.c||S.pc<c)return;S.pc-=c;spent('pc',c);if(a?.t==='repeal'&&a.id)(S.refPC=S.refPC||{})[a.id]=(S.refPC[a.id]||0)+c;M.opp[i]=1;actRec('mko',{i});log(`🏛 You ${a?.t==='repeal'?'defend '+rname(RD[a.id])+' against repeal':'oppose a committee provision'} in conference (${c} PC).`)}
 function cprioMake(fy,store='cprio'){S[store]=S[store]||{};if(S[store][fy])return S[store][fy];const ks=Object.keys(CP_W),pick=ex=>{const c=ks.filter(k=>!ex.includes(k)),w=c.map(k=>CP_W[k]*(.6+rand('r31'))),t=w.reduce((a,b)=>a+b,0);let r=rand('r32')*t;for(let i=0;i<c.length;i++){r-=w[i];if(r<0)return c[i]}return c.at(-1)};
   const a=pick([]),b=pick([a]),lo=pick([a,b]);return S[store][fy]={hi:[a,b],lo}}
 const cprioOf=fy=>S.cprio?.[fy]||null,cpF=(def,fy)=>{const c=cprioOf(fy);if(!c)return 1;const k=officeOf(def);return c.hi.includes(k)?.5:c.lo===k?1.5:1};
@@ -6246,7 +6246,7 @@ function introduce(id){
   const R=RD[id];if(S.bill||!reformAvail(R)||inReq(id)||vehOf(R)==='ndaa')return;const c=reformCost(R);if(S.pc<c||(R.$>0&&R.$>S.budget))return;
   S.pc-=c;(S.refPC=S.refPC||{})[id]=(S.refPC[id]||0)+c;spendB(R.$||0,'Reforms');S.bill={id,left:R.wk,total:R.wk,boost:0,whips:0};log(`📜 Introduced: ${rname(R)}.`,'ev');R.onStart?.();blitzMaybe(id);
 }
-function whip(){if(!S.bill||S.pc<10||S.bill.whips>=3||S.bill.left<=1)return;S.pc-=10;S.bill.whips++;S.bill.left=Math.max(1,S.bill.left-4)}
+function whip(){if(!S.bill||S.pc<10||S.bill.whips>=3||S.bill.left<=1)return;S.pc-=10;spent('pc',10);(S.refPC=S.refPC||{})[S.bill.id]=(S.refPC[S.bill.id]||0)+10;S.bill.whips++;S.bill.left=Math.max(1,S.bill.left-4)}
 // Reforms the Armed Services and defense appropriations committees write ride the annual bill: they go into the request for
 // Political Capital and are decided on 18 December. The rest (permitting, courts, Jones Act, visas, trade, broad labor law) are
 // stand-alone bills; one can be attached to the NDAA as a rider, at a premium and with a high chance it is stripped in
