@@ -4366,7 +4366,7 @@ function ceilSec(k){if(S.fac!=='US')return '';if(!S.lab)return '<div class="dsec
   const H0=(S.ceil?.[k]||[]),P0=ceilProj().out[k]||[],ix=CEIL_K.reduce((a,x,i)=>(a[x]=i+1,a),{});
   const val=(r,x)=>{const v=r[ix[x]];return v==null?null:v/nrm};
   const ph=PHW(),W=ph||1000,H=ph?240:290,Lm=ph?44:62,Rm=ph?10:150,T=24,B=30,x0=PLAY0,x1=END_W,X=w=>Lm+(W-Lm-Rm)*(w-x0)/(x1-x0);
-  const all=[...H0,...P0];const refO=Math.max(1e-9,...all.flatMap(r=>['F','O','T','D'].map(x=>val(r,x)??0))),refN=Math.max(0,...all.map(r=>val(r,'N')??0)),offN=refN>refO*3,ref=offN?refO:Math.max(refO,refN);/* a far-off requirement would flatten every limit line, so it leaves the chart and is named below */const top=ref*1.25,Y=v=>T+(H-T-B)*(1-Math.min(v,top)/top);
+  const all=[...H0,...P0];const refO=Math.max(1e-9,...all.flatMap(r=>['F','O','T','D'].map(x=>val(r,x)??0))),refN=Math.max(0,...all.map(r=>val(r,'N')??0)),offN=refN>refO*3,ref=offN?refO:Math.max(refO,refN);/* a far-off requirement would flatten every limit line, so it leaves the chart and is named below */const top=(t=>{if(!(t>0))return 1;const e=10**Math.floor(Math.log10(t));return [1,1.2,1.6,2,2.4,4,6,8,10].find(m=>m*e>=t*.999)*e})(ref*1.25)/* rounded up so the quarter ticks read as round numbers */,Y=v=>T+(H-T-B)*(1-Math.min(v,top)/top);
   let g='';for(let q=0;q<=4;q++){const v=top*q/4;g+=`<line x1="${Lm}" x2="${W-Rm}" y1="${Y(v)}" y2="${Y(v)}" stroke="${CHC.grid}" stroke-width=".6"/><text x="${Lm-5}" y="${Y(v)+3}" text-anchor="end">${fmtN(v)}</text>`}
   for(let y=2027;y<=END_Y;y+=2){const w=weekOf(y,0,1);g+=`<line x1="${X(w)}" x2="${X(w)}" y1="${H-B}" y2="${H-B+4}" stroke="#9c8a5c"/><text x="${X(w)}" y="${H-B+15}" text-anchor="middle">${y}</text>`}
   g+=`<line x1="${Lm}" x2="${W-Rm}" y1="${H-B}" y2="${H-B}" stroke="#9c8a5c"/><line x1="${X(S.w)}" x2="${X(S.w)}" y1="${T-6}" y2="${H-B}" stroke="#5a4a28" stroke-dasharray="2 3"/><text class="ax" x="${X(S.w)+4}" y="${T+6}" style="paint-order:stroke;stroke:#f7f0de;stroke-width:3px;stroke-linejoin:round">Today</text>`;
@@ -6194,7 +6194,7 @@ function chooseOps(uid,k){
 function projectsTick(){
   const PS=S.histMode?null:poolState(),OL=S.histMode?null:officeLoad();
   for(const p of [...S.projects]){
-    if(p.pkg||p.apw){S.ledger.FISCAL.wk++;plose(p,'FISCAL',1);continue}
+    if(p.pkg||p.apw){/* waiting on Congress replaces the planned funding stage (funding completes it at once), so only the weeks past that plan are delay */p.wq=(p.wq||0)+1;if(p.wq>(p.dur?.[0]||0)){S.ledger.FISCAL.wk++;plose(p,'FISCAL',1)}continue}
     if(p.obs.length){const inst=p.obs[0],od=OD[inst.id];S.ledger[od.layer].wk++;plose(p,od.layer,1);
       if(inst.wait>0&&--inst.wait<=0){if(inst.after==='cancel'){cancelProject(p,'mothballed');continue}p.obs.shift();pmark(p,{clr:inst.id,how:inst.label});log(`✔ Cleared: ${V(od.n)} (${projName(p)})`)}continue}
     const due=p.sched.length&&p.sched[0].at<=p.prog?p.sched.shift():null;
@@ -7107,6 +7107,8 @@ function bnCovLine(c,yr){const g=Math.max(1,Math.round(c.gapP)),pend=c.pend?` ($
   if(c.remP<.5)return c.inLim?.length?`<div class="bncov part">Adds enough capacity for the whole ${g}-point gap by ~${yr(c.byW)}${pend}, but its materials cannot feed that much output: <b>through 2035 they hold it short of need.</b> <span class="linkn" data-a="node" data-n="${c.inLim[0]}">What it is made from →</span></div>`:`<div class="bncov ok">✓ Covers the whole ${g}-point gap by ~${yr(c.byW)}${pend}. Until then it still costs output.</div>`;
   if(c.closedP<.5)return `<div class="bncov none">What is under way adds know-how, not capacity: the whole ${g}-point gap is open.</div>`;
   return `<div class="bncov part">Closes ${Math.round(c.closedP)} of the ${g}-point gap by ~${yr(c.lastW)}${pend}; <b>${Math.max(1,Math.round(c.remP))} points have no fix yet.</b></div>`}
+// the order the Bottlenecks tab shows, under whichever ranking is chosen there
+function bnRanked(){const {rows,R0}=bnScan();if(S.bnSort==='now')return rows;const cov={};for(const r of rows)cov[r.id]=bnCover(r,R0.P);return rows.slice().sort((a,b)=>b.score*cov[b.id].share-a.score*cov[a.id].share||cov[b.id].remP-cov[a.id].remP||b.score-a.score)}
 function bnBody(){
   const {rows:rows0,R0}=bnScan(),P=R0.P,sl=slipF().f,yr=w=>dateOf(w).getFullYear(),open=S.bnSort!=='now';
   const cov={};for(const r of rows0)cov[r.id]=bnCover(r,P);const nowRank={};rows0.forEach((r,i)=>nowRank[r.id]=i+1);
@@ -7154,7 +7156,7 @@ function navBackG(){const s=S.navH?.pop();if(!s)return;if(S.queue.length||S.moda
 function act(a,d={}){const b=document.createElement('span');b.dataset.a=a;for(const k in d)b.dataset[k]=d[k];document.body.appendChild(b);b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,button:0}));b.remove()}
 // what squeezes a node: its bottleneck rank and the rules acting on it
 function nodeLinks(id){if(!S||!S.nodes[id])return '';const out=[],L=(t,d)=>`<span class="npill" data-a="rbgo" data-d="${d}">⚖ ${t} →</span>`;
-  const ix=bnScan().rows.findIndex(r=>r.id===id);if(ix>=0)out.push(`<span class="npill np-short" data-a="bngo" data-n="${id}">⛓ Bottleneck #${ix+1} →</span>`);
+  const ix=bnRanked().findIndex(r=>r.id===id);if(ix>=0)out.push(`<span class="npill np-short" data-a="bngo" data-n="${id}">⛓ Bottleneck #${ix+1} →</span>`);
   if(S.fac==='US'){if(icBars(id))out.push(L('Covered-parts rule bars PRC-tainted allied supply','source'));
     if(S.dfars&&DFARS_NODES.includes(id)&&!carveOn('cvDfars'))out.push(L('DFARS 2027 sourcing rule in force','source'));
     if(BAN_NODES.includes(id))out.push(L(S.truce?'Beijing’s controls suspended (truce)':'Beijing’s controls in force','export'));
@@ -8916,7 +8918,7 @@ document.addEventListener('mouseover',e=>{if(!S)return;const el=e.target.closest
 // reforms and carve-outs that make this obstacle rarer or shorter, linked to the agenda
 // the score page: weeks lost on the programs you started, and what they cost, by area of the rules
 function dlCard(){const T=dlTot();if(T.wk<1)return '';const rs=Object.entries(T.by).sort((a,b)=>b[1].wk-a[1].wk),mx=Math.max(...rs.map(r=>r[1].wk),1e-9);
-  return `<h5 class="mph5">What delays have cost you</h5><p class="mini">Programs you started lost <b>${wkN(T.wk)}</b> to delays beyond plan: <b>${scTxt(-T.t)}</b>. A delay costs score only when the program adds output by 2035. Each row opens that area’s reforms.</p>`
+  return `<h5 class="mph5">What delays have cost you</h5><p class="mini">Programs you started lost <b>${wkN(T.wk)}</b> to delays beyond plan: <b>${Math.abs(T.t)<.005?'no score lost':scTxt(-T.t)}</b>. A delay costs score only when the program adds output by 2035. Each row opens that area’s reforms.</p>`
     +rs.map(([d,o])=>`<div class="dlrow" ${d!=='other'?`data-a="rbgo" data-d="${d}" data-tip="See the reforms for ${lc(dlDN(d))} on Rules &amp; Policy"`:''}><span>${dlDN(d)}</span><i><b style="width:${Math.max(1.5,o.wk/mx*100).toFixed(1)}%"></b></i><em><b>${fmt(o.wk,0)} wk</b> · ${o.pt>=.005?scTxt(-o.pt):'No score lost'}</em></div>`).join('')}
 function remedies(od){
   const ks=[...new Set([...Object.keys(od.mods||{}),...Object.keys(od.wm||{}),...(od.layer==='QUAL'?['cvQual']:[])])];
