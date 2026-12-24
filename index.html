@@ -5069,7 +5069,9 @@ const PKG_CUT=.1,NSR_WK=6,FYOF=w=>{const d=dateOf(w);return d.getFullYear()+(d.g
 // Industrial Base Fund permanent.
 const IB_BASE=5.2,IB_RECON=3.8,IB_RECON_END=2026;
 const fyBud=w=>{if(S.fac!=='US')return F().fyBudget;const fy=FYOF(w);return IB_BASE+(fy<=IB_RECON_END||S.reforms?.ibfPerm==='passed'?IB_RECON:0)};
-const pkgItems=()=>S.projects.filter(p=>p.pkg),pkgSum=()=>pkgItems().reduce((a,p)=>a+p.req,0);
+const pkgItems=()=>S.projects.filter(p=>p.pkg),
+  // PC committed to this year's request, every kind of item
+  reqPC=()=>[pkgItems(),refReqs(),ndsReqs(),ivReqs(),alReqs(),ordReqs(),myReqs(),typeof codReqs==='function'?codReqs():[]].reduce((a,l)=>a+l.reduce((b,x)=>b+(x.pc||0),0),0),pkgSum=()=>pkgItems().reduce((a,p)=>a+p.req,0);
 // The NDAA has been signed in mid-to-late December for years (FY2026's on 18 December 2025); the game passes it, with
 // the new-start money, on that date every year.
 const BILL_M=11,BILL_D=18;
@@ -5496,7 +5498,7 @@ function reqAll(){const r=[],ld=id=>ALLY_DEALS.find(D=>D.id===id);
   for(const x of codReqs()){const R=RULES.find(q=>q.id===x.id);r.push({k:'Write into law',n:R?R.n:x.id,m:0,pc:x.pc||0,tab:'ref'})}
   for(const x of ordReqs())r.push({k:'Order increase',n:`${LINES[x.c].n}: +${fmtN(x.add)} a year`,m:x.add*UC[x.c],pc:x.pc||0,tab:'ord',risk:ordCut(FYOF(x.pkg))});
   for(const x of myReqs())r.push({k:'Multiyear order',n:LINES[x.c].n,m:myCost(x.c),pc:x.pc||0,tab:'ord',risk:ordCut(FYOF(x.pkg))});
-  for(const x of ndsReqs())r.push({k:'Stockpile buy',n:ND[x.id]?.n||x.id,m:x.req||0,pc:0,tab:'ord'});
+  for(const x of ndsReqs())r.push({k:'Stockpile buy',n:ND[x.id]?.n||x.id,m:x.req||0,pc:x.pc||0,tab:'ord'});
   return r}
 const NDT_N={plant:'Plants & Allied Deals',ref:'Reforms',ord:'Orders & Stockpiles'};
 function reqAllHTML(){const r=reqAll(),fy=pkgFY(),m=r.reduce((a,x)=>a+x.m,0),pc=r.reduce((a,x)=>a+x.pc,0);
@@ -5531,7 +5533,7 @@ function agendaHTML(mode){const nd=mode!=='bills'&&S.fac==='US';
   const pas=REFORMS.filter(R=>(passed(R.id)||enacted(R.id))&&(S.fac!=='US'||(vehOf(R)==='ndaa')===nd));if(pas.length)ag+=`<div class="sect"><span>Enacted</span><span></span></div>`+pas.map(R=>`<div class="ref pass" id="ag-${R.id}" data-fk="ag:${R.id}"><span class="nm">✓ ${rname(R)}</span>${enacted(R.id)?`<span class="sub gold">In force about ${fmtDate(S.impl[R.id].due)}</span>`:''}</div>`).join('');
   return ag}
 function billBody(asParts){const fy=pkgFY(),cp=cprioOf(fy),pl=pkgPlan(),room=pkgRoom(),inS=pl.filter(x=>x.st==='in').reduce((a,x)=>a+x.p.req,0),P=S._R?.P||production(false).P;
-  const when=fmtDate(pkgWhen()),pcIn=pl.reduce((a,x)=>a+(x.p.pc||0),0)+ndsReqs().reduce((a,x)=>a+(x.pc||0),0)+refReqs().reduce((a,x)=>a+(x.pc||0),0)+ivReqs().reduce((a,x)=>a+(x.pc||0),0);
+  const when=fmtDate(pkgWhen()),pcIn=reqPC();
   const gainOf=p=>{const d=PD[p.def];return d.t.line?`+${fmtN(projGain(d,p.gm)*lineMultOf(d.t.line)*LINES[d.t.line].k)} ${LINES[d.t.line].u}/yr`:`+${pct(projGain(d,p.gm)/Math.max(P[d.t.node].need,S.nodes[d.t.node].scale*.5))} of need`};
   const tgt=p=>{const d=PD[p.def];return d.t.node?pill(d.t.node,P):`<span class="linkn" data-a="node" data-n="L:${d.t.line}">${LINES[d.t.line].n}</span>`};
   const odds=x=>x.st==='out'?'<span class="redt">Not funded: below the money line</span>':(()=>{const q=cutP(x.p),b=billSev(PD[x.p.def]),mt=mkTag('p:'+x.p.uid);if(mt)return mt+`<div class="mini">${b.why}</div>`;return `<span class="${q>.25?'amb':'okt'}">~${Math.round(q*100)}% markup risk</span>${x.p.champ?' <span class="mini">(championed)</span>':''}<div class="mini">${b.why}</div>`})();
@@ -7139,7 +7141,7 @@ function bnBody(){
       <div><h5>What you could do${levAll.length>1?` <span class="bnrk" data-tip="${tipQ(levK?'<b>Best value first</b><br>Points added to your score per $1B: the share of the requirement averaged over 2027–2035, if it lands on schedule and Congress orders what new capacity adds. Options that add nothing by 2035 come last; ties go to the one ready soonest.':'<b>Soonest first, for now</b><br>The value of each option is still being worked out; the list then reorders, best value first.')}">${levK?'best value first':'soonest first · values coming'}</span>`:''}</h5>${levs.map(d=>needsContract(d)?`<div class="bnc bnp"><div class="bnph"><span class="linkn bncn" data-a="pvopen" data-p="${d.id}" data-tip="See what it would do, when, and what stands in the way.">${d.n}</span>${vfmChip(d)}</div><div class="bnpay"><button class="pbtn sm" data-a="launch" data-p="${d.id}" ${canStart(d)?'':'disabled'} data-tip="${tipQ('Opens the award screen: choose the contract, then pay now or request it in the NDAA.')}">Start · ${money(projCost(d))}</button><span class="mini bnrdy">${readyTxt(d)}</span></div></div>`:S.projects.some(p=>p.def===d.id)?`<div class="bnc bnp"><div class="bnph"><span class="linkn bncn" data-a="pvopen" data-p="${d.id}">${d.n}</span><span class="mini okt">under way</span></div></div>`:`<div class="bnc bnp"><div class="bnph"><span class="linkn bncn" data-a="pvopen" data-p="${d.id}" data-tip="See what it would do, when, and what stands in the way.">${d.n}</span>${vfmChip(d)}</div><div class="bnpay">${payPair(d)}<span class="mini bnrdy">${readyTxt(d)}</span></div></div>`).join('')}${levAll.length>3?`<div class="bnc bnmore"><span class="linkn" data-a="bnmore" data-n="${id}">${levMore?'Show fewer options ▴':`Show ${levAll.length-3} more option${levAll.length-3>1?'s':''} ▾`}</span></div>`:''}
        ${S.nodes[id].base>0?nshiftRow(id,p):''}
        ${spotKind(id)?`<div class="bnc"><button class="pbtn sm" data-a="spot" data-n="${id}" ${spotKind(id)==='ally'?`data-tip="${tipQ(allyDivTxt(id))}"`:''} ${S.budget>=spotCost(id)?'':'disabled'}>${SPOT_L[spotKind(id)][0]} ${spotAct(id).length?'Buy more':SPOT_L[spotKind(id)][1]}</button> <span class="mini">${money(spotCost(id))} · 26 wk</span>${spotLine(id)}</div>`:`<div class="bnc mini">${spotNone(id)}</div>`}
-       ${p.div>1e-9?`<div class="bnc mini">🏭 Defense orders already take ${pct(p.div/Math.max(p.need,1e-9))} of need from civilian buyers</div>`:prioOff(id)?`<div class="bnc"><button class="pbtn sm" data-a="prio" data-n="${id}">🏭 Restore defense priority</button></div>`:''}</div></div></div>`}).join('');
+       ${p.div>1e-9?`<div class="bnc mini" style="display:block">🏭 Defense orders already take ${pct(p.div/Math.max(p.need,1e-9))} of need from civilian buyers</div>`:prioOff(id)?`<div class="bnc"><button class="pbtn sm" data-a="prio" data-n="${id}">🏭 Restore defense priority</button></div>`:''}</div></div></div>`}).join('');
   return h+prS}
 /* ---------- getting around: one back stack for every jump, and a finder for everything ---------- */
 const NAV_ACTS=new Set(['site','why','blgo','brgo','prjump','pmgo','home','view','node','prog','bngo','rbgo','flow','cite','arsenal','map','cat','yrrec','recgo']);
@@ -10441,7 +10443,7 @@ function renderGame(){
   const pY=S.pcY||{inc:0,sp:0,ev:0},ew=nextElec(),eo=elecOdds(),nPr=S.divIds||[];
   const sParts=[...nPr.length?[[`Defense orders taking civilian supply (${nPr.length} item${nPr.length>1?'s':''})`,nPr.reduce((a,k)=>a+divStrain(k,P),0)/52]]:[],...(icOn('icRevoke')&&S.w-(S.icSince?.icRevokeW||0)<26?[['Grounded drone fleets',.6]]:[]),divOn()?['Recovery: paused while defense orders take civilian supply',0]:['Recovery as supply returns to normal',-STRAIN_REC]];
   const soon=[...(S.ne?[[`National emergency renewal (${NE_RENEW} PC)`,S.ne.since+52*Math.ceil((S.w-S.ne.since+1)/52)]]:[]),...CARVES.filter(C=>carveOn(C.id)&&S.carve[C.id].left<=13).map(C=>[`Carve-out expires: ${cname(C)}`,S.w+S.carve[C.id].left])].sort((x,y)=>x[1]-y[1]);
-  const hNd=S.fac!=='US'?'':(()=>{const w=billW(),wk=Math.max(0,Math.round(w-S.w)),np=pkgItems().length,nr=refReqs().length,ns=ndsReqs().length,nc=(typeof codReqs==='function'?codReqs().length:0),pcIn=pkgItems().reduce((a,p)=>a+(p.pc||0),0)+refReqs().reduce((a,x)=>a+(x.pc||0),0)+ndsReqs().reduce((a,x)=>a+(x.pc||0),0);
+  const hNd=S.fac!=='US'?'':(()=>{const w=billW(),wk=Math.max(0,Math.round(w-S.w)),np=pkgItems().length,nr=refReqs().length,ns=ndsReqs().length,nc=(typeof codReqs==='function'?codReqs().length:0),pcIn=reqPC();
     const its=[np&&`${np} new plant${np>1?'s':''}`,nr&&`${nr} reform${nr>1?'s':''}`,nc&&`${nc} executive action${nc>1?'s':''} into law`,ns&&`${ns} stockpile buy${ns>1?'s':''}`].filter(Boolean);
     return `<div class="hmnd"><div class="hmndh"><span>🏛 Next NDAA</span><b>${fmtDate(w+1)}</b></div><div class="hmndt">Congress votes on the FY${pkgFY()} ${billN()} ${wk<=1?'this week':`in ${wk} weeks`}. It passes every year with both parties; what is at stake is what you put in it.</div><div class="hmndr">${its.length?`Your request: <b>${its.join(', ')}</b>${pcIn?` · ${Math.round(pcIn)} PC committed`:''}${(()=>{const v=S.speed>0?null:reqWorth();return v&&v.tot>=.05?` · <span class="okt">+${fmt(v.tot,1)} pt by 2035</span>`:''})()}`:'<span class="amber">Nothing in your request yet.</span>'}${(()=>{const L=reqLock();return L&&!L.locked&&L.wk<=13?` <span class="${its.length?'':'amber'}">It locks at committee markup in ${L.wk} week${L.wk===1?'':'s'}.</span>`:''})()}</div><div class="hmndl"><span class="linkn" data-a="bill">Work the bill →</span></div></div>`})();
   let home=`<h2><span class="rth">Home Front</span> <span class="r dim" style="margin-left:auto">PC ${rate>=0?'+':''}${fmt(rate*52,0)}/yr</span></h2>${hNd}
