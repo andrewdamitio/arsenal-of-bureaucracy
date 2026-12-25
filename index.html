@@ -41,7 +41,7 @@ button{font:inherit}
 .spacer{flex:1}
 .date{font:700 14px Georgia;color:var(--brass2);padding:2px 10px;border:1px solid var(--brass);background:#0f110d;min-width:116px;text-align:center}
 .lockbadge{align-self:center;background:#c99a3a;color:#1d1608;font-weight:700;padding:3px 8px;font-size:11px;letter-spacing:.06em;cursor:pointer;white-space:nowrap}.lockbadge.lkempty{background:var(--red);color:#fff;animation:pulse 1.6s infinite}.crbadge[data-a]{cursor:pointer}
-.ndworth{margin:8px 0 0;padding:8px 12px;background:#f3ead2;border-left:3px solid #b08a3a;font-size:13px;line-height:1.45;color:#3a3020}.ndworth .okt{color:#2f6a24}.mkworth{margin:10px 0 6px}
+.ndworth{margin:8px 0 0;padding:7px 12px;background:#f3ead2;border-left:3px solid #b08a3a;font-size:13px;line-height:1.45;color:#3a3020;display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 16px}.ndworth .ndlock{color:#6b5a3a;white-space:nowrap}.ndworth .okt{color:#2f6a24}.mkworth{margin:10px 0 6px}
 .crbadge{background:var(--red);color:#fff;font-weight:700;padding:3px 8px;font-size:11px;letter-spacing:.06em;animation:pulse 1.6s infinite;white-space:nowrap}
 @keyframes pulse{50%{opacity:.55}}
 #main{display:grid;grid-template-columns:350px minmax(420px,1fr) 410px;gap:8px;padding:8px;height:calc(100vh - 56px - 128px - 34px)}
@@ -5692,12 +5692,12 @@ function mkTag(k){const V=billW(),fy=FYOF(V),M=S.mk?.[fy];if(!M||!(M.h||M.s))ret
 function crTip(){const fz=S.projects.filter(p=>STAGES[Math.min(p.stage,5)]==='approp'&&!p.priv&&!p.pkg),q=apQ(),qs=q.reduce((a,x)=>a+(x.req??0),0);
   return tipQ(`<b>${S.crFull?'A full-year continuing resolution':'Continuing resolution'}: ${S.cr} more week${S.cr===1?'':'s'}</b><br>Last year’s funding levels. Section 102 bars new starts, production-rate increases and new multiyear contracts until full-year appropriations pass.<br>${fz.length?`${fz.length} program${fz.length===1?'':'s'} ${passed('crAnomaly')?'at half pace':'frozen'} waiting on appropriations.`:'No program of yours is waiting on appropriations.'}${q.length?` ${q.length} authorized item${q.length===1?'':'s'}${qs>0?` (${money(qs)})`:''} wait${q.length===1?'s':''} to be paid for.`:''}<br>Click for the NDAA tab.`)}
 function ndWorthH(){const L=reqLock();if(!L)return '';const v=L.n?reqWorth():null,room=pkgRoom(),fb=fyBud(S.w);
-  const lock=L.locked?'The request locked at committee markup: new items go to conference, with poor odds.':`The request locks at committee markup, about ${fmtDate(L.w)} (${L.wk?`in ${L.wk} week${L.wk===1?'':'s'}`:'this week'}).`;
+  const lock=L.locked?'<span class="ndlock amber" data-tip="New items now go to conference, with poor odds.">Locked at committee markup</span>':`<span class="ndlock" data-tip="After committee markup, new items go to conference, with poor odds.">Locks at markup ${fmtDate(L.w)} · ${L.wk?`${L.wk} wk`:'this week'}</span>`;
   const how=tipQ('<b>What the request adds</b><br>Its plants inside Congress’s money line: the 2035 projection run with and without them, every new line assumed ordered. Allied deals and order increases: what they add at full rate against today’s output. Reforms and stockpile buys are not counted.');
-  const val=!L.n?`<b class="amber">Your request is empty.</b> Congress has about ${money(room)} for requests this year${room>fb?`, more than your ${money(fb)} yearly budget`:''}, and what it funds costs you Political Capital, not budget.`
-    :!v||v.tot<.05?`<span data-tip="${how}">What is in your request adds nothing measurable to the 2035 outlook.</span>`
-    :`<span data-tip="${how}">Your request adds about <b class="okt">+${fmt(v.tot,1)} pt</b> to the 2035 outlook${v.pl>=.05&&v.st>=.05?` (plants +${fmt(v.pl,1)}, deals and orders +${fmt(v.st,1)})`:''}.</span>`;
-  return `<div class="ndworth">${val} ${lock}</div>`}
+  const val=!L.n?`<span data-tip="${tipQ(`Congress has about ${money(room)} for requests this year${room>fb?`, more than your ${money(fb)} yearly budget`:''}. What it funds costs you Political Capital, not budget.`)}"><b class="amber">Nothing requested yet.</b> Congress pays; you spend Political Capital.</span>`
+    :!v||v.tot<.05?`<span data-tip="${how}">Your request adds nothing measurable to the 2035 outlook.</span>`
+    :`<span data-tip="${how}">Your request adds <b class="okt">+${fmt(v.tot,1)} pt</b> to the 2035 outlook${v.pl>=.05&&v.st>=.05?`: plants +${fmt(v.pl,1)}, deals and orders +${fmt(v.st,1)}`:''}.</span>`;
+  return `<div class="ndworth">${val}${lock}</div>`}
 function ndaaBody(){if(S.fac!=='US')return `<div class="ndaav"><div class="billv">${billBody()}</div><div class="ndaaref">${agendaHTML('ndaa')}</div></div>`;
   {const k=ndTabFor();if(k)S.ndTab=k}const B=billBody(true),wk=Math.max(0,Math.round(pkgWhen()-S.w));if(S.ndTab==='cod')S.ndTab='ref';const t=S.ndTab||'cong';
   const nRef=REFORMS.filter(R=>vehOf(R)==='ndaa'&&reformAvail(R)&&!inReq(R.id)).length,inRef=refReqs().filter(x=>!x.rider).length+refReqs().filter(x=>x.rider).length;
@@ -10777,6 +10777,9 @@ const SCW=()=>END_W-PLAY0;
 function projInt(pj){const cs=Object.keys(LINES),rows=cs.map(c=>pj.out['L:'+c]||[]),n=rows[0].length;let F=0,pt=null,pv=0;
   for(let i=0;i<n;i++){const t=rows[0][i][0];const v=cs.reduce((a,c,j)=>{const r=rows[j][i];return a+(r&&r[4]!=null?shareAt(c,r[4],Math.min(t,END_W)):0)},0)/cs.length;if(pt!=null&&t>pt)F+=(Math.min(t,END_W)-pt)*(pv+v)/2;pt=Math.min(t,END_W);pv=v}
   return F}
+// the outlook as a series: the share of the requirement at each projected week, as projInt adds it up
+function projSer(pj){const cs=Object.keys(LINES),rows=cs.map(c=>pj.out['L:'+c]||[]),n=rows[0]?.length||0,r=[];
+  for(let i=0;i<n;i++){const t=rows[0][i][0];if(t<S.w)continue;if(t>END_W)break;r.push([t,cs.reduce((a,c,j)=>{const x=rows[j][i];return a+(x&&x[4]!=null?shareAt(c,x[4],t):0)},0)/cs.length])}return r}
 // the weeks behind you: each four-weekly sample counts until the next one
 function realSum(smp,w){let s=0;for(let i=0;i<smp.length;i++){const t=smp[i][0];if(t>=w)break;const t1=Math.min(w,i+1<smp.length?smp[i+1][0]:w);if(t1>t)s+=smp[i][1]*(t1-t)}return s}
 function youSmp(){let a=(S.sufH||[]).filter(p=>p[0]>=PLAY0);const b0=basePts()?.[0];
@@ -10813,20 +10816,24 @@ const MP={tile:(lab,v,d='',tip)=>`<div class="trt"${tip?` data-tip="${tipQ(tip)}
   // two-column rows: a label, a value, and a short note
   kv:(rows,warn)=>`<div class="mpkv">${rows.map(([l,v,n])=>`<div><span>${l}</span><b>${v}</b>${n?`<em>${n}</em>`:'<em></em>'}</div>`).join('')}</div>`,
   // the history since January 2027, with threshold lines and the one-off changes as dots
-  chart:(pts,o={})=>{if(!pts||pts.length<2||pts.at(-1)[0]-pts[0][0]<12)return `<div class="mpempty">The history builds as you play: a point every four weeks from January 2027. It starts to show after about three months.</div>`;
-    const W=PHW()||o.W||640,H=o.H||150,L=40,R=14,T=10,B=22,x0=PLAY0,x1=Math.max(S.w,PLAY0+52),vs=[...pts.map(p=>p[1]),...(o.alt||[]).map(p=>p[1])],lo=o.lo??Math.min(0,...vs),hi=(o.hi??(Math.max(...vs,...(o.marks||[]).map(m=>m.v))*1.1))||1;
+  chart:(pts,o={})=>{if(!pts||!pts.length||!o.proj?.length&&(pts.length<2||pts.at(-1)[0]-pts[0][0]<12))return `<div class="mpempty">The history builds as you play: a point every four weeks from January 2027. It starts to show after about three months.</div>`;
+    const W=PHW()||o.W||640,H=o.H||150,L=40,R=14,T=10,B=22,x0=PLAY0,x1=o.x1??Math.max(S.w,PLAY0+52),vs=[...pts.map(p=>p[1]),...(o.alt||[]).map(p=>p[1]),...(o.proj||[]).map(p=>p[1])],lo=o.lo??Math.min(0,...vs),hi=(o.hi??(Math.max(...vs,...(o.marks||[]).map(m=>m.v))*1.1))||1;
     const X=w=>L+(W-L-R)*(w-x0)/Math.max(1,x1-x0),Y=v=>T+(H-T-B)*(1-(v-lo)/Math.max(1e-9,hi-lo));
     let g='';for(let q=0;q<=2;q++){const v=lo+(hi-lo)*q/2;g+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#e0d4b4"/><text x="${L-5}" y="${Y(v)+3}" text-anchor="end">${(o.f||fmtN)(v)}</text>`}
     for(let y=dateOf(x0).getFullYear();y<=dateOf(x1).getFullYear();y++){const w=weekOf(y,0,1);if(w>=x0&&w<=x1)g+=`<text x="${X(w)}" y="${H-6}" text-anchor="middle">${y}</text>`}
     {let last=-99;for(const m of (o.marks||[]).filter(m=>m.v>lo&&m.v<hi).sort((a,b)=>Y(b.v)-Y(a.v))){const y=Y(m.v);g+=`<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" stroke="${m.col||'#b8860b'}" stroke-dasharray="4 3"/>`;if(m.l&&Math.abs(y-last)>=12){g+=`<text x="${W-R}" y="${y-3}" text-anchor="end" fill="${m.col||'#8a6a1f'}">${m.l}</text>`;last=y}}}
     if(o.alt&&o.alt.length>1)g+=`<path d="${o.alt.map((p,i)=>(i?'L':'M')+X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)).join('')}" fill="none" stroke="#9a968a" stroke-width="1.6" stroke-dasharray="5 4"/><text x="${X(o.alt.at(-1)[0])-4}" y="${Y(o.alt.at(-1)[1])+12}" text-anchor="end" fill="#7a7466">${o.altL||''}</text>`;
+    // the years still to play: shaded, with the outlook dotted on from today
+    if(o.proj?.length){const t0=pts.at(-1)[0];g=`<rect x="${X(t0).toFixed(1)}" y="${T}" width="${Math.max(0,X(x1)-X(t0)).toFixed(1)}" height="${H-T-B}" fill="#efe6cf" opacity=".55"/>`+g+`<line x1="${X(t0)}" x2="${X(t0)}" y1="${T}" y2="${H-B}" stroke="#5a4a28" stroke-dasharray="2 3"/><text x="${X(t0)+4}" y="${T+9}" fill="#6b5a35">Today</text>`;
+      const pr=[pts.at(-1),...o.proj.filter(p=>p[0]>t0)];if(pr.length>1)g+=`<path d="${pr.map((p,i)=>(i?'L':'M')+X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)).join('')}" fill="none" stroke="#2f62a0" stroke-width="2" stroke-dasharray="1.5 3.5" stroke-linecap="round"/>`+(o.projL?`<text x="${X(pr.at(-1)[0])-2}" y="${Y(pr.at(-1)[1])+(pr.at(-1)[1]<pr[Math.floor(pr.length*.75)][1]?16:-8)}" text-anchor="end" fill="#2f62a0">${o.projL}</text>`:'')}
     g+=`<path d="${pts.map((p,i)=>(i?'L':'M')+X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)).join('')}" fill="none" stroke="#2f62a0" stroke-width="2.2"/>`;
     const at=w=>{let r=pts[0];for(const p of pts){if(p[0]<=w)r=p;else break}return r[1]};
     // today's value, labeled at the end of the line
     if(o.endL){const p=pts.at(-1);g+=`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="3.5" fill="#2f62a0" stroke="#f7f1e1" stroke-width="2"/><text x="${X(p[0])-6}" y="${Y(p[1])-7}" text-anchor="end" class="mpend">${o.endL(p[1])}</text>`}
     // hover: one band per point, reading the value (and the comparison line) for that date
     if(o.tipF){const altAt=w=>{if(!o.alt?.length)return null;let r=null;for(const p of o.alt){if(p[0]<=w)r=p[1];else break}return r};
-      g+=pts.map((p,i)=>{const xa=i?(X(pts[i-1][0])+X(p[0]))/2:L,xb=i<pts.length-1?(X(p[0])+X(pts[i+1][0]))/2:W-R;return `<rect x="${xa.toFixed(1)}" y="${T}" width="${Math.max(1,xb-xa).toFixed(1)}" height="${H-T-B}" fill="transparent" class="mphit" data-tip="${tipQ(o.tipF(p[0],p[1],altAt(p[0])))}"/>`}).join('')}
+      const hp=[...pts,...(o.proj||[]).filter(p=>p[0]>pts.at(-1)[0]).map(p=>[p[0],p[1],1])];
+      g+=hp.map((p,i)=>{const xa=i?(X(hp[i-1][0])+X(p[0]))/2:L,xb=i<hp.length-1?(X(p[0])+X(hp[i+1][0]))/2:W-R;return `<rect x="${xa.toFixed(1)}" y="${T}" width="${Math.max(1,xb-xa).toFixed(1)}" height="${H-T-B}" fill="transparent" class="mphit" data-tip="${tipQ(o.tipF(p[0],p[1],p[2]?null:altAt(p[0]),!!p[2]))}"/>`}).join('')}
     for(const d of (o.dots||[]).slice(0,40))g+=`<circle cx="${X(d.w)}" cy="${Y(at(d.w))}" r="3.5" fill="${d.good?'#4f8a3e':'#a3261c'}" stroke="#f7f1e1"><title>${fmtDate(d.w)}: ${d.t}</title></circle>`;
     return `<svg class="mpch" viewBox="0 0 ${W} ${H}">${g}</svg>`},
   // a measure’s series from the four-weekly history, with today’s value at the end
@@ -11100,8 +11107,10 @@ function whyHTML(){const k=S.whyK,c=S.whyC,R=S._R||production(false),A=AL(),cs=O
       +card('Every line in January 2035','a year',tbl(['Line','You in 2035','<span class="linkn" data-a="view" data-v="allies">Allies</span>','Requirement','Share'],rows,['Average','','','',`<b>${pct(all.end)}</b>`]))
       +note('Not counted:','programs you have not started, reforms you have not passed, events, and any further slips. Programs have run late on average, so the outlook is usually optimistic.')}
   else if(k==='base'){t='Your margin over doing nothing';const b=baseNow(),now=raceIdx(R.out),m=margin();
-    const mch=(()=>{const h=(S.mgnH||[]).filter(p=>p[0]<=S.w),bp=(basePts()||[]).filter(p=>p[3]!=null&&p[0]<=S.w).map(p=>[p[0],p[3]*100]);if(m&&!m.fin)h.push([S.w,m.o,m.bp]);const pts=h.map(p=>[p[0],p[1]*100]);if(pts.length<2||!bp.length)return '';
-      const vs=[...pts.map(p=>p[1]),...bp.map(p=>p[1])];return `<h5 class="mph5">Your score as you played</h5>${MP.chart(pts,{lo:Math.max(0,Math.floor((Math.min(...vs)-6)/5)*5),hi:Math.min(100,Math.ceil((Math.max(...vs)+6)/5)*5),f:x=>fmt(x,0)+'%',alt:bp,altL:'Doing nothing',endL:x=>pct(x/100),tipF:(w,v,a)=>`<b>${fmtDate(w)}</b><br>You, averaged 2027–2035: ${pct(v/100)}${a!=null?`<br>Doing nothing: ${pct(a/100)}<br>Margin: ${mgnF(v/100-a/100)}`:''}`})}<p class="mini">Solid: your share of the requirement averaged over 2027–2035, so far plus projected, week by week. Dashed: the do-nothing game, measured the same way. The gap is your margin.</p>`})();
+    const mch=(()=>{const pts=youSmp().filter(p=>p[0]<S.w).map(p=>[p[0],p[1]*100]);pts.push([S.w,now*100]);
+      const bp=(basePts()||[]).filter(p=>p[0]>=PLAY0&&p[0]<=S.w).map(p=>[p[0],p[1]*100]);if(!bp.length)return '';
+      const pj=m&&!m.fin?projSer(cpSoft({ordFull:1})).map(p=>[p[0],p[1]*100]):[];const vs=[...pts,...bp,...pj].map(p=>p[1]);
+      return `<h5 class="mph5">You against doing nothing</h5>${MP.chart(pts,{x1:END_W,proj:pj,projL:pj.length?'Your outlook':'',lo:Math.max(0,Math.floor((Math.min(...vs)-3)/10)*10),hi:Math.min(100,Math.ceil((Math.max(...vs)+3)/10)*10),f:x=>fmt(x,0)+'%',alt:bp,altL:'Doing nothing',endL:x=>pct(x/100),tipF:(w,v,a,pr)=>pr?`<b>${fmtDate(w)}</b><br>Your outlook: ${pct(v/100)}<br>With everything under way on schedule`:`<b>${fmtDate(w)}</b><br>You: ${pct(v/100)}${a!=null?`<br>Doing nothing: ${pct(a/100)}<br>Gap: ${mgnF(v/100-a/100)}`:''}`})}<p class="mini">Your share of the requirement each week (solid) against doing nothing with the same luck (dashed)${pj.length?'; dotted, your outlook to 2035 with everything under way on schedule':''}. The margin averages the gap over 2027–2035${pj.length?', the years left projected for both games from what is under way today':''}.</p>`})();
     body=m?tiles([tile('Margin, projected',mgnF(m.v),`<i class="trd ${m.v>=.0005?'up':m.v<=-.0005?'dn':''}">the score</i>`),tile('You, averaged 2027–2035',pct(m.o),'<i class="trd">so far, then your outlook</i>'),tile('Doing nothing',pct(m.bp),'<i class="trd">measured the same way</i>')])
       +(b?`<p class="mini">Today: you make <b>${pct(now)}</b> of the requirement; doing nothing, <b>${pct(b[1])}</b> (${mgnF(now-b[1])}).</p>`:'')+mch+dlCard()
       +fx(`Your game is played again from January 2027 <b>with the same luck and no decisions at all</b>: no programs, orders, deals, reforms or rules beyond what was already under way, and the default for every event and problem. Both are scored the same way: the share of the requirement averaged over every week from January 2027 to January 2035, what has happened so far plus the projection for the years left. The do-nothing game is projected at the same week, so your margin never uses luck that has not happened yet. Something that lands early counts for more years than something that lands late.`)
