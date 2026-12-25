@@ -7961,7 +7961,7 @@ function facCard(x){const sl=slipF().f,yr=w=>dateOf(w).getFullYear();
   if(x.p){const p=x.p,def=x.def,tgt=def.t.node?ND[def.t.node].n:LINES[def.t.line].n,tn=def.t.node||'L:'+def.t.line,D=p.dur[3],[stT,stC]=progStatus(p,true);
     const steps=FSTEP.map((n,i)=>{const skip=i<6&&p.dur[i]===0,cls=skip?'skip':i<p.stage?'done':i===p.stage?'cur':'';const f=i===p.stage&&p.dur[i]?Math.min(1,p.prog/p.dur[i]):0;return `<div class="fsg ${cls}"><i style="width:${cls==='cur'?f*100:0}%"></i><span>${n}</span></div>`}).join('');
     const pre=p.dur.slice(p.stage,3).reduce((a,b)=>a+b,0)-(p.stage<3?p.prog:0);
-    const bar=p.stage<3?`<div class="fbig"><span>Groundbreaking</span><b>~${yr(Math.round(S.w+pre*sl))}</b><span class="mini">at your track record</span></div>`
+    const bar=p.stage<3?`<div class="fbig"><span>Groundbreaking</span><b class="xph" data-tip="At your track record so far; on schedule ${yr(S.w+pre)}.">~${yr(Math.round(S.w+pre*sl))}</b></div>`
       :p.stage===3?`<div class="fbig"><span>Construction</span><div class="nb"><i style="width:${Math.min(100,p.prog/D*100)}%;background:#d9a441"></i></div><b>${pct(Math.min(1,p.prog/D))}</b><span class="mini">${fmt(p.prog,0)} of ${D} wk</span></div>`
       :`<div class="fbig"><span>Construction</span><b class="okt">Complete</b><span class="mini">now ${STAGE_L[STAGES[p.stage]].toLowerCase()}</span></div>`;
     const its=permitItems(p,true,null).filter(i=>i.ph==='b'&&i.st!=='covered'),cnt=k=>its.filter(i=>i.st===k).length;
