@@ -4,11 +4,11 @@ A strategy game about rebuilding the US defense industrial base, 2027 to 2035.
 
 China and Russia out-produce the United States in munitions, ships and missiles. You take charge of an industrial base that has withered, with slow-moving suppliers and minerals that come from the rivals you are racing. You have until January 2035. There are no battles to fight: the game is about what it takes to build more, and what gets in the way.
 
-**[Play it in your browser](https://andrewdamitio.github.io/arsenal-of-bureaucracy/)**, on a computer or a phone. There is nothing to install. A tutorial plays your first two months with you, then introduces each part of the game when it first matters.
+**[Play it in your browser](https://andrewdamitio.github.io/arsenal-of-bureaucracy/)**, on a computer or a phone. There is nothing to install. A tutorial plays your first quarter with you, then introduces each part of the game when it first matters.
 
 ## How a Game Works
 
-You take office in January 2027 and play two months at a time. The clock stops for every decision and pop-up, and waits for you to continue. A report after each turn shows what changed and what your moves set in motion.
+You take office in January 2027 and play a quarter (three months) at a time. The clock stops for every decision and pop-up, and waits for you to continue. A report after each turn shows what changed and what your moves set in motion.
 
 1. **Find what holds output back.** Nine weapon lines draw on 66 materials, components and subsystems. Each line is held back by one limit at a time. Clear it and the next one binds.
 2. **Fix it.** Build a plant, sign an allied deal, buy a stockpile, order more weapons, or change which lines get scarce parts first. Each new plant is funded, contracted, permitted, built, qualified and brought to market, and can get stuck along the way.
@@ -74,7 +74,7 @@ Reform effects follow cited sources, or are labeled as game estimates. They are 
 
 | Key | What it does |
 |---|---|
-| Space | Play the next two months, or pause |
+| Space | Play the next three months, or pause |
 | 1–4 | Set how fast the turn plays |
 | Tab | Go to the next tab |
 | Ctrl+Z | Undo your last move, before time moves on |

@@ -5817,7 +5817,7 @@ function complete(p){credDone(p);pcResult(p);cbDone(p);
   }
 }
 function cancelProject(p,why){credGone(p);S.projects=S.projects.filter(x=>x!==p);pmark(p,{gone:1});S.gone.push({def:p.def,nm:projName(p),w:S.w,site:p.site,uid:p.uid,h:p.h,lost:p.lost,dur:p.dur,started:p.started,ct:p.ct,spent:p.spent,inh:p.inh,cancelled:why});log(`✖ ${projName(p)} ${why}. ${money(p.spent)} written off.`,'bad');toast(`✖ <b>${projName(p)}</b> ${why}`)}
-// every choice that rode on odds, and how it came out: shown in the bimonthly report and the year in review
+// every choice that rode on odds, and how it came out: shown in the quarterly report and the year in review
 function rollRec(nm,what,p,ok,then){if(S.sim||S.histMode||S.replay)return;(S.rolls=S.rolls||[]).push({w:S.w,nm,what,p:+(+p).toFixed(2),ok:!!ok,then:ok?'':then||'',auto:!!S._auto});if(S.rolls.length>300)S.rolls.shift()}
 function failWhat(f,od,def){if(!f)return '';const w=f.wait?Math.round(od?f.wait*waitMult(od,def):f.wait):0,x=[];
   if(w)x.push(`${w} more week${w===1?'':'s'}`);if(f.spawn)x.push('a new problem: '+(OD[V(f.spawn)]?V(OD[V(f.spawn)].n):'another obstacle'));if(f.gain)x.push(`output cut to ${pct(f.gain)} of plan`);
@@ -5849,7 +5849,7 @@ function decFirst(){const x=decList()[0];if(!x)return;S.speed=0;
   if(x.a==='evdo'){const e=x.d.match(/data-e="([^"]+)"/)[1],it=(S.inbox||[]).find(y=>y.ev===e);S.inbox=(S.inbox||[]).filter(y=>y.ev!==e);S.queue.unshift({ev:e,fxDone:1,due:it?.due});return}
   const u=x.d.match(/data-u="([^"]+)"/)[1];if(S.modal&&S.modal!=='prog')S.progBack={m:S.modal,sel:S.sel};else if(!S.modal)S.progBack=null;S.modal='prog';S.selP=u;
   setTimeout(()=>document.getElementById('stuck')?.scrollIntoView({block:'start',behavior:'smooth'}),80)}
-// ---- the tutorial: parts, one per tab. The full tutorial runs them in order and plays the first two months; each tab’s Tour button
+// ---- the tutorial: parts, one per tab. The full tutorial runs them in order and plays the first quarter; each tab’s Tour button
 // runs its own part alone. After the full tutorial, first-year tips explain each new thing the first time it appears.
 // a tour step on the NDAA page opens the tab it points into
 const ndTo=(k,f)=>()=>{if(S.view==='ndaa'&&S.ndTab!==k){S.ndTab=k;S._vdirty=true;render()}return f()};
@@ -5927,8 +5927,8 @@ const gPick=()=>{if(gCut()){const ids=CN_MIN().filter(id=>document.querySelector
 const gComp=()=>S.gComp||(S.gComp=gPick()),gHB=()=>gComp()?document.querySelector(`#supply .hb[data-n="${gComp()}"]`):null;
 const gAct=()=>(S.acts||[]).length>(S.gActs0||0);
 const GUIDE={
- open:{n:'Your first two months',steps:[
-  {t:'The job',x:()=>{const sc=SCD[S.scen],th=(sc.threat||'').replace(/\[c:[^\]]*\]/g,'').split(/(?<=\.)\s/)[0];return `<p>January 2027. You run the effort to rebuild America’s defense industrial base, and you have until <b>January 2035</b>.</p><div class="tut-q">${sc.open?`Your own race against ${RV().n}.`:th}</div><p>You do not fight the war; you build for it. America’s weapon lines make too little, for two reasons:</p><ul class="tut-l"><li><b>Parts in short supply</b>, many of them from China</li><li><b>The years it takes</b> to fund, contract, permit, staff and qualify a new plant</li></ul><p>You start plants, deals, stockpiles and orders, and change the rules that slow them. Each turn is two months.</p>`},next:1},
+ open:{n:'Your first quarter',steps:[
+  {t:'The job',x:()=>{const sc=SCD[S.scen],th=(sc.threat||'').replace(/\[c:[^\]]*\]/g,'').split(/(?<=\.)\s/)[0];return `<p>January 2027. You run the effort to rebuild America’s defense industrial base, and you have until <b>January 2035</b>.</p><div class="tut-q">${sc.open?`Your own race against ${RV().n}.`:th}</div><p>You do not fight the war; you build for it. America’s weapon lines make too little, for two reasons:</p><ul class="tut-l"><li><b>Parts in short supply</b>, many of them from China</li><li><b>The years it takes</b> to fund, contract, permit, staff and qualify a new plant</li></ul><p>You start plants, deals, stockpiles and orders, and change the rules that slow them. Each turn is a quarter: three months.</p>`},next:1},
   {sel:'.sc-card',t:()=>SCD[S.scen].open?'How your race is judged':'How you win',x:()=>{const sc=SCD[S.scen],n=sc.mand.length;return `<p>In January 2035 you are judged on the ${n} targets in this table, drawn from public goals. To win:</p><ul class="tut-l"><li><b>Meet every target.</b></li><li><b>Pass the ${sc.test.n} test</b>: ${sc.test.cut?'would your lines keep running if China stopped selling you parts and materials?':'would your stocks and forces cover the fight?'} Fail it and the verdict is Shortfall, however many targets you meet.</li><li><b>Leave no line behind</b>: a target counts only while every weapon line makes at least 75% of its January 2027 output.</li></ul><p>${NF(sc)?'<b>January 2029</b>: Russia tests the flank. It is a warning, not the verdict.':'<b>January 2030</b>: a halfway check on each target.'}</p><p>The targets are hard to meet. <b>Your score</b> is your margin over doing nothing: the points of the requirement your decisions add, averaged over every week to 2035, against the same game, with the same luck, played with no decisions. New plants show what they add before you commit. Delays on the programs you start cost points; reforms make them rarer and shorter.</p>`},next:1},
   {sel:'#top',t:'The top bar',x:'<p>What you have to work with:</p><ul class="tut-l"><li><b>Margin</b>: your score, the points your decisions add over doing nothing, averaged over 2027–2035</li><li><b>Capital</b>: Political Capital, for requests to Congress, reforms and fights</li><li><b>Budget</b>: money to build now</li><li><b>Decisions</b>: anything waiting on you</li><li><b>Sufficiency</b>: you and your allies against the requirement. It shows how far there is to go.</li></ul><p>More join as they start to matter. Click any number for its page.</p>',next:1},
   {sel:()=>document.getElementById('rc-'+gLine()),t:()=>`Why output is short: ${lc(LINES[gLine()].n)}`,x:'<p>A weapon line makes only as much as its scarcest input allows.</p><ul class="tut-l"><li><b>Limits, lowest first</b>: the first one stops output. Fixing it lifts output only as far as the next.</li><li><b>Line capacity</b>: the line itself is full and needs a bigger plant.</li></ul>',next:1},
@@ -5952,11 +5952,11 @@ const GUIDE={
   {skip:()=>!S.modal,t:'Close the window to go on',x:'Finish what you started in the window first.',do:'Close it with <b>✕</b> or <b>Esc</b>.',wait:()=>!S.modal},
   {sel:'.mvp',skip:()=>!document.querySelector('.mvp'),t:'Set in motion',x:'Every move you make while the clock is stopped is listed here, with what it does by 2035. Changed your mind? <b>↶ Undo</b> takes it back until time moves on.',next:1},
   {sel:'.brf',skip:()=>!gAct()||!document.querySelector('.brf'),t:'The brief',x:'Each turn, up to three moves worth making now, ranked by what they add. A good place to look first.',next:1},
-  {sel:'.turnbtn',t:'Play your first two months',x:'It plays two months and stops for anything that needs you.',do:'Press <b>Next</b>, top right.',wait:()=>S.turnEnd!=null||S.trnRep},
+  {sel:'.turnbtn',t:'Play your first quarter',x:'It plays three months and stops for anything that needs you.',do:'Press <b>Next</b>, top right.',wait:()=>S.turnEnd!=null||S.trnRep},
   {dyn:1,wait:()=>S.modal==='turn'},
-  {sel:'#ov .mvlead',t:'What your moves did',x:'The bimonthly report opens with your moves: what each did, and what it does by 2035.',next:1},
-  {sel:'#ov .yrp',t:'The bimonthly report',x:'Below: what finished and what broke, and what comes next. <b>More</b> holds the map, the news and the rest. Then play on.',next:1},
-  {t:'You have the controls',x:'<p>That is the loop: find what holds your lines back, fix it, play two months, look again. Keep in mind:</p><ul class="tut-l"><li><b>Shared parts first</b>: one scarce part can hold back several lines</li><li><b>Secure what China can cut</b> before Beijing cuts it</li><li><b>Start plants early</b>: they take years. The rules that slow them are on Rules & Policy.</li></ul><p>The tutorial comes back when something new matters, and every other tab has a <b>Tour this tab</b> button.</p>',next:1}]},
+  {sel:'#ov .mvlead',t:'What your moves did',x:'The quarterly report opens with your moves: what each did, and what it does by 2035.',next:1},
+  {sel:'#ov .yrp',t:'The quarterly report',x:'Below: what finished and what broke, and what comes next. <b>More</b> holds the map, the news and the rest. Then play on.',next:1},
+  {t:'You have the controls',x:'<p>That is the loop: find what holds your lines back, fix it, play a quarter, look again. Keep in mind:</p><ul class="tut-l"><li><b>Shared parts first</b>: one scarce part can hold back several lines</li><li><b>Secure what China can cut</b> before Beijing cuts it</li><li><b>Start plants early</b>: they take years. The rules that slow them are on Rules & Policy.</li></ul><p>The tutorial comes back when something new matters, and every other tab has a <b>Tour this tab</b> button.</p>',next:1}]},
  stuck:{n:'A stuck program',when:()=>(decisionsPending()&&document.getElementById('decbar')&&S.projects.some(p=>p.obs.length&&!p.obs[0].wait))||S.w>=PLAY0+18,
   start:()=>{const p=S.projects.find(p=>p.obs.length&&!p.obs[0].wait),L=p&&OD[p.obs[0].id]?.layer,D=L&&DOMAINS.find(d=>d.layers.includes(L));S.domOpen={[D?D.id:'permit']:1}},
   steps:[
@@ -6026,12 +6026,12 @@ const tutOn=()=>S&&S.tut&&!S.over;
 function tutStep(){if(!tutOn())return null;let i=S.tut.i;
   while(TUT[i]&&((TUT[i].skip&&TUT[i].skip())||(S.tut.solo&&TUT[i].solo===0)))i=++S.tut.i;
   if(S.tut.end!=null&&i>S.tut.end)return null;const st0=TUT[i];if(!st0)return null;const st={...st0,t:V(st0.t),x:V(st0.x),do:st0.do};if(st.dyn)return {...st,...tutDyn()};
-  // news or a stuck program can land on top of the bimonthly report: explain that first
+  // news or a stuck program can land on top of the quarterly report: explain that first
   if((st.p==='turn'||st.p==='g_open')&&i>TUT.findIndex(x=>x.dyn&&x.p===st.p)&&(S.queue.length&&document.querySelector('#ov .evp')||S.modal==='prog'))return {...tutDyn(),p:st.p};return st}
 function tutDyn(){const once=(k,id)=>{const g=S.gSeen=S.gSeen||{},f='dyn_'+k;id=String(id??1);if(g[f]&&g[f]!==id)return false;g[f]=id;if(k==='news')g.event=1;return true},HIDE={hide:1};
   if(S.modal==='prog')return once('prog',S.selP)?{sel:'#ov .obs',t:'Getting past a problem',x:'Each way trades time against Political Capital, money and risk, and says what it does.',do:'Choose one.'}:HIDE;if(S.queue.length&&document.querySelector('#ov .evp'))return !once('news',S.queue[0].ev)?HIDE:{sel:'#ov .evp',t:'News that needs you',x:'Events stop the clock. The chart plays each choice a year ahead on a copy of your game; the table shows each choice’s average, what it costs most, and the Political Capital and strain it leaves.',do:'Choose one, then <b>Continue</b>.'};
   if(decisionsPending()&&document.getElementById('decbar'))return !once('dec',decList()[0]?.t)?HIDE:{sel:'#decbar',t:'A decision is waiting',x:'A program is stuck. Time stops until you decide; nothing is decided for you.',do:'Open it, and choose how to get past it.'};
-  return {sel:'.turnbtn',t:'Time is running',x:'Wait for the bimonthly report.',do:'If time has paused, press the button to continue.'}}
+  return {sel:'.turnbtn',t:'Time is running',x:'Wait for the quarterly report.',do:'If time has paused, press the button to continue.'}}
 // ---- first-year tips: after the full tutorial, each explains a new thing the first time it appears
 const TIPS=[
  {id:'decision',when:()=>decisionsPending()&&!S.modal&&document.getElementById('decbar'),sel:'#decbar',t:'A decision is waiting',x:'<p>Time stopped: a program is stuck, or news needs you. Nothing is decided for you.</p>',do:'Open it and choose.'},
@@ -6079,7 +6079,7 @@ setInterval(tutTick,250);addEventListener('resize',tutTick);addEventListener('sc
 function decOpenFirst(){if(S.modal||S.queue.length)return;const x=decList()[0];if(!x)return;const v=(x.d.match(/="([^"]*)"/)||[])[1];
   if(x.a==='prog'){S.modal='prog';S.selP=v;S.progBack=null}else if(x.a==='evdo'){const it=(S.inbox||[]).find(y=>y.ev===v);S.inbox=(S.inbox||[]).filter(y=>y.ev!==v);S.queue.unshift({ev:v,fxDone:1,due:it?.due})}}
 function decBar(){const L=decList();if(!L.length)return '';
-  if(TURN())return `<div id="decbar" class="dbturn"><div class="dbhead"><b>${L.length===1?'A decision is waiting':L.length+' decisions are waiting'}</b><span>${S._trnDue&&S.trnRep?`Decide, and the ${turnLabel(S.trnRep.a?.w??S.w-8)} report opens. <span class="linkn" data-a="trnnow">See the report now</span>`:'Time is paused until you decide. Nothing is decided for you.'}</span></div><div class="dbs">${L.map((x,i)=>`<button class="dbc dbbig ${i===0?'first':''}" data-a="${x.a}" ${x.d}><span class="dbi">${x.ic}</span><span class="dbt"><b>${x.t}</b><span>${x.sub}</span></span><span class="dbgo">Decide ›</span></button>`).join('')}</div></div>`;
+  if(TURN())return `<div id="decbar" class="dbturn"><div class="dbhead"><b>${L.length===1?'A decision is waiting':L.length+' decisions are waiting'}</b><span>${S._trnDue&&S.trnRep?`Decide, and the ${turnLabel(S.trnRep.a?.w??S.w-13)} report opens. <span class="linkn" data-a="trnnow">See the report now</span>`:'Time is paused until you decide. Nothing is decided for you.'}</span></div><div class="dbs">${L.map((x,i)=>`<button class="dbc dbbig ${i===0?'first':''}" data-a="${x.a}" ${x.d}><span class="dbi">${x.ic}</span><span class="dbt"><b>${x.t}</b><span>${x.sub}</span></span><span class="dbgo">Decide ›</span></button>`).join('')}</div></div>`;
   return `<div id="decbar"><span class="dbl">📬 <b>${L.length}</b> decision${L.length>1?'s':''}</span><div class="dbs">${L.map(x=>{const l=dLeft(x.due);return `<button class="dbc ${l<=2?'hot':''} ${l>=DECIDE_WK-1?'fresh':''}" data-a="${x.a}" ${x.d} data-tip="<b>${tipQ(x.t)}</b><br>${tipQ(x.sub)}<br>${l} wk left; then the default is taken"><span class="dbi">${x.ic}</span><span class="dbt"><b>${x.t}</b><span>${x.sub}</span></span><span class="dbk"><span class="dtb"><i style="width:${l/DECIDE_WK*100}%"></i></span><b>${l} wk</b></span></button>`}).join('')}</div></div>`}
 function autoDecide(){
   S.inbox=(S.inbox||[]).filter(x=>{if(S.w<x.due)return true;const e=ED[x.ev],os=V(e.o)||[],k=defOpt({o:os});if(k>=0){evApply(os[k]);log(`⏱ No decision in time. ${V(e.t)}${os.length>1?' → '+V(os[k].l):''}`,'ev')}return false});
@@ -6170,7 +6170,7 @@ function cbTxt(p,done){const mine=x=>x.uid!=null?x.uid===p.uid:x.t.startsWith(`<
   return xs.join(' ')}
 function cbRep(a,b){const xs=cbs().filter(x=>x.w>a&&x.w<=b);if(!xs.length)return '';
   const g=xs.filter(x=>x.v>=0).sort((p,q)=>q.v-p.v).slice(0,3),n=xs.filter(x=>x.v<0).sort((p,q)=>p.v-q.v).slice(0,1);
-  return `<div class="trcol cbrep"><div class="trh"><b>Your earlier choices</b><span>what they did in these two months</span></div>${[...g,...n].map(cbRow).join('')}</div>`}
+  return `<div class="trcol cbrep"><div class="trh"><b>Your earlier choices</b><span>what they did this quarter</span></div>${[...g,...n].map(cbRow).join('')}</div>`}
 // what held you back: the biggest causes of lost program-weeks, as bars. o.n rows; o.refs: the reforms that cut each; o.lede replaces the opening line
 function heldCard(card,L,tot,o={}){const top=L.filter(x=>x[1].wk>0).slice(0,o.n||3);if(!top.length)return o.none?card(o.h||'What held you back',o.sub||'',`<p class="trnone">${o.none}</p>`):'';
   const refsFor=k=>REF_ANY.filter(x=>x.L.includes(k)&&RD[x.r]).map(x=>x.r).filter((r,i,a)=>a.indexOf(r)===i);
@@ -6499,20 +6499,20 @@ function tick0(){
   {const R0=S._R||production(false);(S.resH=S.resH||[]).push({race:raceIdx(R0.out)*100,budget:S.budget,short:S.order.filter(c=>R0.out[c].bott).length,expo:(S.exposure||0)*100,lev:S.lev,strain:S.strain});if(S.resH.length>4)S.resH.shift()}
   pcPost();
   if(!S.histMode&&dateOf(S.w+1).getFullYear()>dateOf(S.w).getFullYear())S._yrDue=1; // the year in review closes the calendar year
-  if(S._yrDue){S._yrDue=0;if(TURN()&&S.turnEnd!=null&&S.turnEnd-S.w<=4)S._yrPend=1;else yrOpen()} // in a turn ending within days, it opens at the turn's end in place of the bimonthly report
+  if(S._yrDue){S._yrDue=0;if(TURN()&&S.turnEnd!=null&&S.turnEnd-S.w<=4)S._yrPend=1;else yrOpen()} // in a turn ending within days, it opens at the turn's end in place of the quarterly report
   if(S.queue.length&&!S.sim)S.speed=0;
   if(S.scen&&!S.scenMid&&!S.scenRes&&S.w>=SCD[S.scen].mid)scenMidJudge();
   if(S.scen&&!S.scenRes&&S.w>=SCD[S.scen].dl)scenJudge();
   if(S.w>=END_W&&!S.scen)gameOver(null);
 }
 /* ---------- the year in review: the turn of each year, right after the annual bill ---------- */
-// ---- two-month turns. A turn ends at the start of January, March, May, July, September or November, so December’s NDAA vote
-// falls in the November-December turn. Time runs only inside a turn, and stops whenever a decision is waiting: no decision is
+// ---- quarterly turns. A turn ends at the start of January, April, July or October, so December’s NDAA vote
+// falls in the October-December turn. Time runs only inside a turn, and stops whenever a decision is waiting: no decision is
 // ever taken by default. (Continuous play, with timed defaults, was retired: turns are the only pace.)
-const TURN_M=[0,2,4,6,8,10],TURN=()=>S&&!S.histMode&&!S.replay;
+const TURN_M=[0,3,6,9],TURN=()=>S&&!S.histMode&&!S.replay;
 function turnEndW(w=S.w){const d=dateOf(w+2);let y=d.getFullYear(),m=TURN_M.find(x=>x>d.getMonth());if(m==null){y++;m=0}let t=weekOf(y,m,1);if(t<=w)t=w+1;return Math.min(t,END_W)}
 // the label of the turn that starts at week w: taken at its middle, since a turn can start a few days before the 1st
-function turnLabel(w=S.w){w=Math.round((w+turnEndW(w))/2);const d=dateOf(w),m=d.getMonth()-d.getMonth()%2;return `${MON[m]}–${MON[m+1]} ${d.getFullYear()}`}
+function turnLabel(w=S.w){w=Math.round((w+turnEndW(w))/2);const d=dateOf(w),m=d.getMonth()-d.getMonth()%3;return `${MON[m]}–${MON[m+2]} ${d.getFullYear()}`}
 function trnSnap(){const R=S._R||production(false),out={};for(const c in LINES)out[c]=R.out[c].yr;
   return {w:S.w,race:raceIdx(R.out),out,short:S.order.filter(c=>R.out[c].bott).length,pc:S.pc,budget:S.budget,cred:credOf(),mgn:margin()?.v??null}}
 function turnGo(){if(!TURN()||S.over)return;if(S.tut&&!S.tut.solo&&S.tut.i<TUT.findIndex(x=>x.sel==='.turnbtn')){toast('<b>Follow the tutorial</b><br><span class="dim">It will ask you to play on soon, or end the tutorial.</span>');return}if(decisionsPending()){decFirst();return}
@@ -6520,16 +6520,16 @@ function turnGo(){if(!TURN()||S.over)return;if(S.tut&&!S.tut.solo&&S.tut.i<TUT.f
 function turnDone(){S.speed=0;S._blHi=null;const a=S.trn0||trnSnap();S.turnEnd=null;S.trnRep={a,b:trnSnap(),rolls:(S.rolls||[]).filter(x=>!x.shown),moves:S.moves||[]};S.moves=[];S.mvAll=false;for(const x of S.rolls||[])x.shown=1;
   if(S._yrPend){S._yrPend=0;yrOpen();if(S.yrRev&&S.modal==='year'){S.yrRev.trn=1;return}}
   S.trnRep.quiet=trnQuiet(S.trnRep);if((S.modal&&S.modal!=='turn')||S.queue.length||decisionsPending())S._trnDue=1;else trnShow()}
-// a quiet two months (nothing finished, broke, moved the score or falls due next turn, and no moves of yours) gets a toast, not the report
+// a quiet quarter (nothing finished, broke, moved the score or falls due next turn, and no moves of yours) gets a toast, not the report
 function trnQuiet(r){const {a,b}=r,inW=w=>w>a.w&&w<=b.w,n1=turnEndW(b.w),soon=w=>w>=b.w&&w<n1;if(S.tut||a.w<=PLAY0+1||r.moves?.length||r.rolls?.length)return false;
   if(S.done.some(x=>inW(x.w)&&!x.inh)||S.gone.some(x=>inW(x.w))||S.log.some(l=>inW(l.w)&&String(l.m).startsWith('⛔')))return false;
   if(a.mgn!=null&&b.mgn!=null&&Math.abs(b.mgn-a.mgn)>=.001||Math.abs(b.race-a.race)>=.005)return false;
   const L=reqLock(),x=budExpiring(),sc=S.scen&&SCD[S.scen];if(L&&!L.locked&&!L.n&&soon(L.w)||x.amt>=.05&&soon(x.w)||S.fac==='US'&&soon(pkgWhen())||sc&&(soon(sc.mid)||soon(sc.dl))||S.bill)return false;
   return true}
-function trnShow(){if(S.trnRep?.quiet){toast(`<b>${turnLabel(S.trnRep.a.w)}: a quiet two months</b><br><span class="dim">Nothing finished, broke or falls due. Click for the report.</span>`,'',{a:'trnopen'},6500);return}S.modal='turn'}
+function trnShow(){if(S.trnRep?.quiet){toast(`<b>${turnLabel(S.trnRep.a.w)}: a quiet quarter</b><br><span class="dim">Nothing finished, broke or falls due. Click for the report.</span>`,'',{a:'trnopen'},6500);return}S.modal='turn'}
 function turnCtl(){const pend=decisionsPending(),run=S.turnEnd!=null&&S.speed>0,mid=S.turnEnd!=null&&!S.speed;
   if(S.over)return S.replay||S.histMode?'':`<button class="turnbtn endbtn" data-a="endrep" data-tip="${tipQ('The game ended on '+fmtDate(S.w)+'. Browse the record as you like; nothing more can change.')}">${vic('ndaa')} After-action report</button>`;
-  return `<button class="turnbtn ${pend&&!run?'blocked':''} ${waitingToStart()?'go-pulse':''}" data-a="${run?'tpause':'turn'}" data-tip="${tipQ(run?'Pause.':pend?`${pend} decision${pend>1?'s':''} waiting. Click to open ${pend>1?'the most urgent':'it'}; once decided, continue. Nothing is decided for you.`:mid?`Continue to the end of the two months, ${fmtDate(S.turnEnd)}.`:`Play the next two months, to ${fmtDate(turnEndW())}. Time stops for anything that needs you. Space works too.`)}">${run?'❚❚ Pause':pend?`Decide ${pend} first`:mid?`Continue ▸ <span class="tnl">to ${fmtDate(S.turnEnd).replace(/ \d{4}$/,'')}</span>`:`Next ▸ <span class="tnl">${turnLabel(S.w)}</span>`}</button>`}
+  return `<button class="turnbtn ${pend&&!run?'blocked':''} ${waitingToStart()?'go-pulse':''}" data-a="${run?'tpause':'turn'}" data-tip="${tipQ(run?'Pause.':pend?`${pend} decision${pend>1?'s':''} waiting. Click to open ${pend>1?'the most urgent':'it'}; once decided, continue. Nothing is decided for you.`:mid?`Continue to the end of the quarter, ${fmtDate(S.turnEnd)}.`:`Play the next three months, to ${fmtDate(turnEndW())}. Time stops for anything that needs you. Space works too.`)}">${run?'❚❚ Pause':pend?`Decide ${pend} first`:mid?`Continue ▸ <span class="tnl">to ${fmtDate(S.turnEnd).replace(/ \d{4}$/,'')}</span>`:`Next ▸ <span class="tnl">${turnLabel(S.w)}</span>`}</button>`}
 const ACK_RE=/^(understood|noted|onward|ok|okay|continue|close)[.!]?$/i;
 function turnHTML(){const r=S.trnRep;if(!r)return '';const {a,b}=r,w0=a.w,inW=w=>w>w0&&w<=b.w,yr=w=>dateOf(w).getFullYear();
   const dl=(x,y,f,good=1)=>{const v=y-x;return Math.abs(v)<.05?'<i class="trd">no change</i>':`<i class="trd ${(v>0)===(good>0)?'up':'dn'}">${v>0?'▲':'▼'} ${f(Math.abs(v))}</i>`};
@@ -6537,7 +6537,7 @@ function turnHTML(){const r=S.trnRep;if(!r)return '';const {a,b}=r,w0=a.w,inW=w=
   const sd=w=>fmtDate(w).replace(/ \d{4}$/,'');
   // output that moved
   const outs=Object.keys(LINES).map(c=>{const x=a.out[c]||0,y=b.out[c]||0;return Math.abs(y-x)<=Math.max(1e-9,x*.005)?null:{c,x,y}}).filter(Boolean).sort((p,q)=>Math.abs(q.y-q.x)/Math.max(q.x,1e-9)-Math.abs(p.y-p.x)/Math.max(p.x,1e-9));
-  const outH=outs.length?outs.map(({c,x,y})=>{const up=y>x,f=x>1e-9?(y-x)/x:null;return `<div class="tro"><span class="tron">${LINES[c].n}</span><span class="trov">${fmtN(x)} <em>→</em> <b>${fmtN(y)}</b></span><span class="trd ${up?'up':'dn'}">${up?'▲':'▼'} ${fmtN(Math.abs(y-x))}${f!=null&&Math.abs(f)>=.005?` · ${up?'+':'−'}${pct(Math.abs(f))}`:''}</span></div>`}).join(''):'<p class="trnone">No end item changed its output in these two months.</p>';
+  const outH=outs.length?outs.map(({c,x,y})=>{const up=y>x,f=x>1e-9?(y-x)/x:null;return `<div class="tro"><span class="tron">${LINES[c].n}</span><span class="trov">${fmtN(x)} <em>→</em> <b>${fmtN(y)}</b></span><span class="trd ${up?'up':'dn'}">${up?'▲':'▼'} ${fmtN(Math.abs(y-x))}${f!=null&&Math.abs(f)>=.005?` · ${up?'+':'−'}${pct(Math.abs(f))}`:''}</span></div>`}).join(''):'<p class="trnone">No end item changed its output this quarter.</p>';
   // programs: finished, lost, moved to a new stage
   const done=S.done.filter(x=>inW(x.w)&&!x.inh),gone=S.gone.filter(x=>inW(x.w)),stages=[];
   for(const p of S.projects)for(const e of p.h||[])if(e.st!=null&&inW(e.w)&&e.st>0)stages.push([projName(p),STEP_N[STAGES[e.st]]]);
@@ -6548,8 +6548,8 @@ function turnHTML(){const r=S.trnRep;if(!r)return '';const {a,b}=r,w0=a.w,inW=w=
   const L=S.log.filter(l=>inW(l.w)&&(l.cls==='good'||l.cls==='bad'||l.cls==='ev')&&!/ ✘ failed$/.test(l.m)&&!(/^\s*→ /.test(l.m)&&ACK_RE.test(l.m.replace(/^\s*→ /,'')))),probs=L.filter(l=>l.m.startsWith('⛔')),news=L.filter(l=>!l.m.startsWith('⛔'));
   const row=(l,cls)=>`<div class="trn ${cls}"><span class="trdt">${sd(l.w)}</span><span>${linkify(l.m.replace(/^⛔ /,''))}</span></div>`;
   const more=(n,k)=>n>k?`<div class="trmore">+ ${n-k} more in the Timeline</div>`:'';
-  const probH=probs.length?probs.slice(0,5).map(l=>row(l,'prob')).join('')+more(probs.length,5):'<p class="trnone">No new problems in these two months.</p>';
-  const newsH=news.length?news.slice(0,8).map(l=>row(l,l.cls)).join('')+more(news.length,8):'<p class="trnone">A quiet two months.</p>';
+  const probH=probs.length?probs.slice(0,5).map(l=>row(l,'prob')).join('')+more(probs.length,5):'<p class="trnone">No new problems this quarter.</p>';
+  const newsH=news.length?news.slice(0,8).map(l=>row(l,l.cls)).join('')+more(news.length,8):'<p class="trnone">A quiet quarter.</p>';
   const n0=b.w,n1=turnEndW(n0),inN=w=>w>=n0&&w<n1,sc=S.scen&&SCD[S.scen],ahead=[];
   {const L=reqLock();if(L&&!L.locked&&inN(L.w))ahead.push(`🏛 The committees mark up the FY${L.fy} ${billN()} around ${fmtDate(L.w)}, and your request locks then. ${L.n?`It holds ${L.n} item${L.n===1?'':'s'}.`:'<span class="redt">It is empty.</span>'}`)}
   {const x=budExpiring();if(x.amt>=.05&&inN(x.w))ahead.push(`💵 ${money(x.amt)} of your budget lapses unspent on 1 October: money Congress appropriates must be committed within three fiscal years.`)}
@@ -6562,15 +6562,15 @@ function turnHTML(){const r=S.trnRep;if(!r)return '';const {a,b}=r,w0=a.w,inW=w=
   if(FYOF(n1)===IB_RECON_END+1&&FYOF(n0)<=IB_RECON_END)ahead.push('💵 Reconciliation money ends with this fiscal year.');
   {const cn=cnNext();if(cn&&cn.yrsTo>=0&&cn.yrsTo<=1)ahead.push(`${FLAGS.cn} Beijing could reach its next step, ${cn.nx.s.toLowerCase()}, within ${cn.yrsTo<.25?'a few months':Math.round(cn.yrsTo*12)+' months'}${cn.mine?`; your plants replacing Chinese supply add ${cn.mine} pressure a year`:''}. Hedges: stockpile buys (a year of supply for these minerals), the minerals partnership, talks.`)}
   const aheadH=ahead.length?ahead.slice(0,8).map(x=>`<div class="tra">${x}</div>`).join(''):'<p class="trnone">Nothing scheduled. A good time to start programs or push a reform.</p>';
-  return `<div class="paper wide yrp trp"><div class="hd"><span class="ic">${vic('turn',22)}</span>Bimonthly Report · ${turnLabel(w0)}</div><div class="bd">
+  return `<div class="paper wide yrp trp"><div class="hd"><span class="ic">${vic('turn',22)}</span>Quarterly Report · ${turnLabel(w0)}</div><div class="bd">
    <div class="trts">${tile('Margin over doing nothing',mgnF(b.mgn??(b.w===S.w?margin()?.v:null)),a.mgn!=null&&b.mgn!=null?dl(a.mgn*100,b.mgn*100,v=>fmt(v,1)+' pt'):'<i class="trd">averaged 2027–2035</i>',MGN_TIP)}${tile('Share of the requirement',pct(b.race),dl(a.race*100,b.race*100,v=>fmt(v,1)+' pt'),'You and your allies, against what the plan requires.')}${tile('Budget',money(S.budget),dl(a.budget,b.budget,v=>money(v)))}${tile('Political Capital',Math.floor(S.pc),dl(a.pc,b.pc,v=>fmt(v,0)))}</div>
-   ${r.moves?.length?`<div class="trcol mvrep mvlead"><div class="trh"><b>What your moves set in motion</b><span>what each did, and what it does by 2035</span></div>${mvRows(r.moves,0,r)}</div>`:`<div class="trcol mvrep mvlead mvnone"><div class="trh"><b>You made no moves in the last two months</b><span>the brief on Command has three worth making</span></div></div>`}
+   ${r.moves?.length?`<div class="trcol mvrep mvlead"><div class="trh"><b>What your moves set in motion</b><span>what each did, and what it does by 2035</span></div>${mvRows(r.moves,0,r)}</div>`:`<div class="trcol mvrep mvlead mvnone"><div class="trh"><b>You made no moves this quarter</b><span>the brief on Command has three worth making</span></div></div>`}
    <div class="trgrid">
     <div class="trcol"><div class="trh"><b>What finished and what broke</b><span>${done.length+gone.length+probs.length?turnLabel(w0):'nothing'}</span></div>${fbH}${probH}</div>
     <div class="trcol"><div class="trh"><b>Coming next</b><span>${turnLabel(n0)}</span></div>${aheadH}</div>
    </div>
    ${apRep(w0,b.w)}
-   <button class="trmorebtn" data-a="trmore" aria-expanded="${!!UIP.trnMore}">${UIP.trnMore?'▾ Less':'▸ More from these two months'}<span>${UIP.trnMore?'':'the map, the news, output, the assessment, the brief and your odds'}</span></button>
+   <button class="trmorebtn" data-a="trmore" aria-expanded="${!!UIP.trnMore}">${UIP.trnMore?'▾ Less':'▸ More from this quarter'}<span>${UIP.trnMore?'':'the map, the news, output, the assessment, the brief and your odds'}</span></button>
    ${UIP.trnMore?`${trnMap(w0,b.w)}
    <div class="trgrid">
     <div class="trcol"><div class="trh"><b>Output per year</b><span>${turnLabel(w0)}</span></div>${outH}${progH}</div>
@@ -6579,7 +6579,7 @@ function turnHTML(){const r=S.trnRep;if(!r)return '';const {a,b}=r,w0=a.w,inW=w=
    ${cbRep(w0,b.w)}
    <div class="trcol trass"><div class="trh"><b>Assessment</b><span>where things stand</span></div>${sitFindings()}</div>
    ${tbHTML(1)}
-   ${rollsHTML(r.rolls||[],'Your odds in these two months')}`:''}
+   ${rollsHTML(r.rolls||[],'Your odds this quarter')}`:''}
    </div><div class="ft trft"><button class="pbtn primary" data-a="turn">Next ▸ ${turnLabel(n0)}</button></div></div>`}
 
 // ---- what each reform was worth, built up during play: delay avoided, schedule cut, money saved, Political Capital spent
@@ -6657,7 +6657,7 @@ function yrHTML(){const r=S.yrRev;if(!r)return '';const {a,b}=r;
    </div>
    ${rollsHTML((S.rolls||[]).filter(x=>x.w>a.w&&x.w<=b.w),'Your odds this year')}
    </div><div class="ft trft">${r.trn&&S.trnRep?`<button class="pbtn" data-a="trnopen">${vic('turn')}The ${turnLabel(S.trnRep.a.w)} report</button>`:''}<button class="pbtn" data-a="yrrec">${vic('rec')}The full record</button><button class="pbtn primary" data-a="close">Begin ${r.y+1} →</button></div></div>`}
-// the after-action report: verdict, tiles, then cards, like the bimonthly report and the year in review
+// the after-action report: verdict, tiles, then cards, like the quarterly report and the year in review
 function endHTML(L,tot){const out=S.lastOut||production(false).out,idx=raceIdx(out),cs=Object.keys(LINES),n=cs.length;
   const tile=(lab,v,d,tip)=>`<div class="trt"${tip?` data-tip="${tipQ(tip)}"`:''}><span>${lab}</span><b>${v}</b>${d}</div>`,sub=x=>`<i class="trd">${x}</i>`;
   const card=(h,sb,x,cls='')=>`<div class="trcol ${cls}"><div class="trh"><b>${h}</b><span>${sb||''}</span></div>${x}</div>`;
@@ -6801,7 +6801,7 @@ function sankeySVG(R,focus,mode,attr){
     let tip=nameOf(id)+` — ${pct(val(id)/total)} of this view`;
     if(isL){const o=R.out[id.slice(2)];tip+=` · output ${pct(o.n/Math.max(o.cap,1e-9))} of capacity${o.cap>o.n*1.001?`<br><span style="color:#e8a090">Hatched: ${pct(1-o.n/Math.max(o.cap,1e-9))} of capacity idle${o.bott?`, short of ${lc(ND[o.bott].n)}`:''}</span>`:''}`}else if(!id.startsWith('S:'))tip+=` · cover ${pct(Math.min(P[id].cover,9.99))} · PRC exposure ${pct(P[id].expo)}`;
     const uw=S.projects.filter(q=>{const d=PD[q.def];return d&&(isL?d.t.line===id.slice(2):d.t.node===id)}),fresh=(S.moves||[]).some(m=>m.acts.some(a=>a.t==='prj'&&PD[a.id]&&(isL?PD[a.id].t.line===id.slice(2):PD[a.id].t.node===id)));
-    if(uw.length)tip+=`<br><span style='color:#9fd08a'>▲ ${uw.length} program${uw.length>1?'s':''} under way${fresh?', one started in these two months':''}: ${uw.slice(0,3).map(q=>projName(q)).join(', ')}${uw.length>3?'…':''}</span>`;
+    if(uw.length)tip+=`<br><span style='color:#9fd08a'>▲ ${uw.length} program${uw.length>1?'s':''} under way${fresh?', one started this quarter':''}: ${uw.slice(0,3).map(q=>projName(q)).join(', ')}${uw.length>3?'…':''}</span>`;
     svg+=`<g class="nd" data-id="${id}" ${act} data-tip="${tipQ(tip.replace(' — ','<br>'))}"><rect x="${p.x}" y="${p.y}" width="${nodeW}" height="${p.h}" fill="${nodeCol(id)}" stroke="#2b241a" stroke-width=".5"/>`;
     if(p.g>0.5){const o=R.out[id.slice(2)],cut=ghostFull[id]>ghost[id]*1.001,yb=p.y+p.h+p.g;
       svg+=`<rect x="${p.x}" y="${p.y+p.h}" width="${nodeW}" height="${p.g}" fill="url(#skh)" stroke="#d0503f" stroke-width=".5"></rect>`;
@@ -7181,11 +7181,11 @@ function bnBody(){
 const NAV_ACTS=new Set(['site','why','blgo','brgo','prjump','pmgo','home','view','node','prog','bngo','rbgo','flow','cite','arsenal','map','cat','yrrec','recgo']);
 // where Back goes, in words
 function backLbl(){const t=S.navH?.at(-1);if(!t)return '';if(t.modal==='node'&&t.sel)return t.sel.startsWith('L:')?LINES[t.sel.slice(2)]?.n:ND[t.sel]?.n;
-  if(t.modal==='prog'){const r=progRec(t.selP);return r?(r.p.nm||PD[r.p.def].n):'the program'}if(t.modal==='site'){const i=String(t.siteSel);if(i[0]==='u'){const r=progRec(+i.slice(1));return r?mapNm(r.p):'the plant'}return MAP_EX[+i]?.[0]||'the plant'}if(t.modal)return ({turn:'the bimonthly report',year:'the year in review',end:'the after-action report',brief:'the one-page brief',time:'Where the time went',cf:'What it would have taken',why:'the explanation',bill:'the request',cat:'New order',contract:'the award',pv:'the preview',suppc:'the supplemental'})[t.modal]||'the previous page';return SUBN[t.view]||(VIEWS.find(v=>v[0]===t.view)?.[1]||'the map')}
+  if(t.modal==='prog'){const r=progRec(t.selP);return r?(r.p.nm||PD[r.p.def].n):'the program'}if(t.modal==='site'){const i=String(t.siteSel);if(i[0]==='u'){const r=progRec(+i.slice(1));return r?mapNm(r.p):'the plant'}return MAP_EX[+i]?.[0]||'the plant'}if(t.modal)return ({turn:'the quarterly report',year:'the year in review',end:'the after-action report',brief:'the one-page brief',time:'Where the time went',cf:'What it would have taken',why:'the explanation',bill:'the request',cat:'New order',contract:'the award',pv:'the preview',suppc:'the supplemental'})[t.modal]||'the previous page';return SUBN[t.view]||(VIEWS.find(v=>v[0]===t.view)?.[1]||'the map')}
 const crumb=()=>S.navH?.length?`<div class="crumb"><span data-a="goback" data-tip="Alt+←">← ${backLbl()||'Back'}</span></div>`:'';
 const navSnap=()=>({view:S.view,modal:S.modal,sel:S.sel,selP:S.selP,siteSel:S.siteSel,rtab:S.rtab,whyK:S.whyK,whyC:S.whyC});
 function navPush(){const s=navSnap(),t=S.navH?.at(-1);if(t&&JSON.stringify(t)===JSON.stringify(s))return;(S.navH=S.navH||[]).push(s);if(S.navH.length>40)S.navH.shift()}
-// a page opened from a report (bimonthly report, year in review, an explanation…): closing it goes back to that report
+// a page opened from a report (quarterly report, year in review, an explanation…): closing it goes back to that report
 function closeToReport(){if(['why','cat'].includes(S.modal)){const H=S.navH||[],t=H.at(-1);if(t&&t.modal&&t.modal!==S.modal&&!S.queue.length){S.navH=H.slice(0,-1);Object.assign(S,t);S._vdirty=true;return true}return false}
   if(!['node','prog','pv'].includes(S.modal))return false;const H=S.navH||[];for(let i=H.length-1;i>=0;i--){const m=H[i].modal;if(!m)return false;if(!['node','prog','pv'].includes(m)){if(S.queue.length)return false;const t=H[i];S.navH=H.slice(0,i);Object.assign(S,t);S.navBack=[];S._vdirty=true;return true}}return false}
 function navBackG(){const s=S.navH?.pop();if(!s)return;if(S.queue.length||S.modal==='end')return;Object.assign(S,s);S._vdirty=true}
@@ -8742,17 +8742,17 @@ function mapPins(o={}){const sites=mapSites(),pins=[],R=S._R||production(false),
     const where=st.real?`${st.n?st.n+', ':''}${st.pl}${st.up?' (expanding the existing plant)':''}${st.tr?`: ${st.tr}`:''}`:`Illustrative site: ${st.pl}. ${st.cor}.`;
     if(o.mini){const h=p.h||[],mv=h.filter(e=>e.st>0&&inW(e.w)).at(-1),what=done?(inW(p.w)?'Finished':null):p.started>=o.w0&&p.started<=o.w1?(cong?'Requested from Congress':'Started'):h.some(e=>e.ob&&inW(e.w))?'Held up'+(ob?`: ${lc(V(OD[ob.id].n))}`:', now moving again'):mv?`Moved to ${STEP_N[STAGES[mv.st]].toLowerCase()}`:null;
       if(what)chg.push({cls,nm,what,uid:p.uid,pl:st.real?st.pl:st.pl+' (illustrative)'});
-      pins.push(`<circle class="mpp ${cls}${what?' mpchg':''}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${what?9.1:5.98}" data-a="prog" data-u="${p.uid}" data-tip="${tipQ(`<b>${nm}</b><br>${where}<br>${what?what+' in these two months. ':''}${stat}.${cbPin(p,done)}<br><span class="dim">Click to open it.</span>`)}"/>`);return}
+      pins.push(`<circle class="mpp ${cls}${what?' mpchg':''}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${what?9.1:5.98}" data-a="prog" data-u="${p.uid}" data-tip="${tipQ(`<b>${nm}</b><br>${where}<br>${what?what+' this quarter. ':''}${stat}.${cbPin(p,done)}<br><span class="dim">Click to open it.</span>`)}"/>`);return}
     pins.push(`<circle class="mpp ${cls}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="7.28" data-a="prog" data-u="${p.uid}" data-tip="${tipQ(`<b>${nm}</b><br>${where}<br>${stat}.${cbPin(p,done)}${!st.real?'<br><span class="dim">Placed by type on a real industrial corridor; the game does not pick the actual site.</span>':''}<br><span class="dim">Click to open it.</span>`)}"/>`)};
   for(const p of S.done)if(PD[p.def]&&!PD[p.def].ally)prog(p,true);
   for(const p of S.projects){if(PD[p.def]?.ally){nA++;continue}prog(p,false)}
   if(o.mini)for(const p of S.gone){if(!inW(p.w)||PD[p.def]?.ally)continue;const st=sites.get(p.uid);if(!st)continue;const [x,y]=place(st.la,st.lo);chg.push({cls:'mplost',nm:mapNm(p),what:`Lost: ${p.cancelled||'canceled'}`,uid:p.uid,pl:st.real?st.pl:st.pl+' (illustrative)'});pins.push(`<circle class="mpp mplost mpchg" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="9.1" data-a="prog" data-u="${p.uid}" data-tip="${tipQ(`<b>${p.nm}</b><br>Lost ${fmtDate(p.w)}: ${p.cancelled||'canceled'}.<br><span class="dim">Click to open it.</span>`)}"/>`)}
   return {pins,nB,nH,nP,nA,chg}}
-// the two-month report: your plants on a small map, the ones that changed in these two months ringed and listed
+// the quarterly report: your plants on a small map, the ones that changed this quarter ringed and listed
 function trnMap(w0,w1){if(S.fac!=='US')return '';const {pins,chg}=mapPins({mini:1,w0,w1});
   const sw=c=>`<svg width="16" height="16" viewBox="0 0 16 16"><circle class="mpp ${c}" cx="8" cy="8" r="7.28"/></svg>`;
-  const ls=chg.length?chg.slice(0,9).map(c=>`<div class="tmr" data-a="prog" data-u="${c.uid}" data-tip="Open its page: stage, what holds it up and when it lands">${sw(c.cls)}<span><b>${c.nm}</b> · ${c.what}<em>${c.pl}</em></span></div>`).join('')+(chg.length>9?`<div class="trmore linkn" data-a="view" data-v="map">+ ${chg.length-9} more on the Map tab →</div>`:''):'<p class="trnone">None of your programs changed in these two months.</p>';
-  return `<div class="trcol trmap"><div class="trh"><b>Your Plants</b><span>ringed: changed in these two months · click a plant to open it</span></div><div class="tmg"><div class="tmm">${usMapSVG(pins)}</div><div class="tml">${ls}</div></div></div>`}
+  const ls=chg.length?chg.slice(0,9).map(c=>`<div class="tmr" data-a="prog" data-u="${c.uid}" data-tip="Open its page: stage, what holds it up and when it lands">${sw(c.cls)}<span><b>${c.nm}</b> · ${c.what}<em>${c.pl}</em></span></div>`).join('')+(chg.length>9?`<div class="trmore linkn" data-a="view" data-v="map">+ ${chg.length-9} more on the Map tab →</div>`:''):'<p class="trnone">None of your programs changed this quarter.</p>';
+  return `<div class="trcol trmap"><div class="trh"><b>Your Plants</b><span>ringed: changed this quarter · click a plant to open it</span></div><div class="tmg"><div class="tmm">${usMapSVG(pins)}</div><div class="tml">${ls}</div></div></div>`}
 const usMapSVG=pins=>`<svg class="usmap" viewBox="0 0 975 610" role="img" aria-label="Map of US defense plants"><path class="mpland" d="${USMAP.o}"/><path class="mpst" d="${USMAP.i}"/>${pins.join('')}</svg>`;
 function mapBody(){const {pins,nB,nH,nP,nA}=mapPins();
   const sw=(c,r=5.6)=>`<svg width="21" height="21" viewBox="0 0 16 16"><circle class="${c}" cx="8" cy="8" r="${r}"/></svg>`,row=(c,t,r)=>`<div class="mplr">${sw(c,r)}<span>${t}</span></div>`;
@@ -8913,7 +8913,7 @@ function mountView(st0){
    UI
    ===================================================================== */
 const app=document.getElementById('app'),ov=document.getElementById('ov');
-// notices wait while a report is open (the year in review, the bimonthly report, a checkpoint or the verdict), then show when it closes
+// notices wait while a report is open (the year in review, the quarterly report, a checkpoint or the verdict), then show when it closes
 let TQ=[];const TQ_M=['year','turn','scenMid','scenEnd','end'];
 // one notice at a time; up to two wait their turn, older ones are dropped (the timeline keeps the record)
 const TQW=[];
@@ -8997,7 +8997,7 @@ ${sv?`       <button class="t3-btn ${sv?'plain':'prime'}" data-a="tscr" data-s="
 ${sv?'':`       <button class="t3-btn ${sv?'plain':'prime'}" data-a="tscr" data-s="new"><b>New game</b><span>Choose a scenario: the Taiwan Window, the Eastern Flank, the Rare-Earth Cutoff, or your own race.</span></button>`}
        <button class="t3-link" data-a="saveul">Load a save file</button>
       </div>
-      <div class="t3-how"><span><b>Find</b> what holds output back</span><span><b>Build</b> plants, deals and stockpiles</span><span><b>Reform</b> the rules that slow them</span><span><b>Play</b> two months at a time</span></div>
+      <div class="t3-how"><span><b>Find</b> what holds output back</span><span><b>Build</b> plants, deals and stockpiles</span><span><b>Reform</b> the rules that slow them</span><span><b>Play</b> a quarter at a time</span></div>
       <p class="t3-note">The game saves itself in this browser as you play.</p></div></div>`);return}
   // the new-game screen
   const det=cur.sc?`<p class="t3-threat">${cur.sc.threat.replace(/You have until.*$/,'').replace(/\[c:[^\]]*\]/g,'')}</p>
@@ -9016,7 +9016,7 @@ ${sv?'':`       <button class="t3-btn ${sv?'plain':'prime'}" data-a="tscr" data-
     <div class="t3-opts2">
      <div class="t3-o"><div class="t3-ol">Rules</div><div class="t3-seg"><button class="${TMODE==='std'?'on':''}" data-a="tmode" data-m="std">Standard</button><button class="${TMODE==='sbx'?'on':''}" data-a="tmode" data-m="sbx">Sandbox</button></div><p>${TMODE==='sbx'?'No budget or Political Capital limits: see what time, permits and suppliers still hold back.':'A real budget and Political Capital: every plant, order and reform competes for them.'}</p></div>
      <div class="t3-o"><div class="t3-ol">Game number</div><div class="t3-gno"><input id="t3gno" inputmode="numeric" maxlength="6" autocomplete="off" value="${TGNO}" aria-label="Game number"><button class="t3-gbtn" data-a="tgno">New number</button></div><p>Sets this game’s luck: the enemy’s true strength, when events strike and how each chance falls. Type in a number from another game to play the same world again.</p></div>
-     <label class="t3-o t3-chk" data-a="tguide" data-m="${gOn?'off':'on'}"><span class="t3-box ${gOn?'on':''}" role="checkbox" aria-checked="${gOn}">${gOn?'✓':''}</span><span><b>Activate Tutorial</b><p>Plays your first two months with you, then introduces each part of the game when it first matters, and tours each tab the first time you open it. Without it, everything is open from the start; every tab still has a Tour button.</p></span></label>
+     <label class="t3-o t3-chk" data-a="tguide" data-m="${gOn?'off':'on'}"><span class="t3-box ${gOn?'on':''}" role="checkbox" aria-checked="${gOn}">${gOn?'✓':''}</span><span><b>Activate Tutorial</b><p>Plays your first quarter with you, then introduces each part of the game when it first matters, and tours each tab the first time you open it. Without it, everything is open from the start; every tab still has a Tour button.</p></span></label>
     </div>
     <div class="t3-bar"><div><b>${cur.n}</b><span>${optsTxt}${sv?' · replaces your saved game in this browser':''}</span></div><button class="t3-begin" data-a="tnew">Begin ›</button></div></div>`)}
 document.addEventListener('input',e=>{if(e.target&&e.target.id==='t3gno'){const v=e.target.value.replace(/\D/g,'').slice(0,6);if(v!==e.target.value)e.target.value=v;if(gnoOk(v)){TGNO=+v;const sp=document.querySelector('.t3-bar span');if(sp)sp.textContent=sp.textContent.replace(/game \d+/,'game '+v)}}});
@@ -9669,7 +9669,7 @@ function mvTitle(m){const a=m.acts.find(x=>x.t==='prj')||m.acts[0];if(!a)return 
 function mvRows(moves,big,r){return moves.map(m=>{const T=mvTitle(m),ls=Object.entries(m.d).filter(([,x])=>Math.abs(x)>=.05).sort((a,b)=>b[1]-a[1]);
   const qa=m.acts.find(a=>(a.t==='nshift'||a.t==='spot')&&ND[a.id]),qc=qa?endItemsOf(qa.id):[],qup=r&&qa?qc.filter(c=>r.b.out?.[c]>(r.a.out?.[c]||0)*1.005):[];
   const lst=a=>a.length>1?a.slice(0,-1).join(', ')+' and '+a.at(-1):a.join('');
-  const now=qa?(qup.length?qup.map(c=>`<span class="mvc up" data-a="node" data-n="L:${c}">▲ ${LINES[c].n} ${fmtN(r.a.out[c])} → ${fmtN(r.b.out[c])} a year</span>`).join(''):`${T.now}${qc.length?`, for ${lst(qc.slice(0,3).map(c=>lc(LINES[c].n)))}`:''}. The next bimonthly report shows the gain.`):T.now;
+  const now=qa?(qup.length?qup.map(c=>`<span class="mvc up" data-a="node" data-n="L:${c}">▲ ${LINES[c].n} ${fmtN(r.a.out[c])} → ${fmtN(r.b.out[c])} a year</span>`).join(''):`${T.now}${qc.length?`, for ${lst(qc.slice(0,3).map(c=>lc(LINES[c].n)))}`:''}. The next quarterly report shows the gain.`):T.now;
   const it=T.n&&!T.n.startsWith('L:')?lc(ND[T.n].n):'',why=T.kind==='quick'?'It is a stopgap: it acts now, and the 2035 outlook does not count it'
     :T.kind==='ord'||T.kind==='nds'||T.kind==='ref'?'It counts once Congress passes it'
     :T.n&&!T.n.startsWith('L:')?`By 2035, other limits decide what the lines using ${it} make; <span class="linkn" data-a="node" data-n="${T.n}">see why on its page</span>`
@@ -9733,7 +9733,7 @@ function tbPick(ds){const ok=ds.filter(d=>!S.projects.some(p=>p.def===d.id)&&can
 function tbMoves(all){if(!S||S.histMode||S.replay||S.over||S.w<PLAY0||S.fac!=='US')return [];
   // the card on Command: the best of each kind from the full list, hidden ones left out, top three
   if(!all){const seen=new Set();return tbAll().filter(x=>{const kd=/^(quick|line|deal):/.test(x.k)?x.k.split(':')[0]:null;if(kd){if(seen.has(kd))return false;seen.add(kd)}return !x.hid}).slice(0,3)}
-  const R=S._R||production(false),cs=Object.keys(LINES),no=S.briefNo||{},hid=k=>no[k]!=null&&S.w<no[k]+8,mv=[];
+  const R=S._R||production(false),cs=Object.keys(LINES),no=S.briefNo||{},hid=k=>no[k]!=null&&S.w<no[k]+13,mv=[];
   // Beijing’s next step, when it is close
   {const n=cnNext();if(n&&n.yrsTo>=0&&n.yrsTo<=1){const ids=CN_MIN().filter(id=>ndsOk(id)&&!ndsReqs().some(x=>x.id===id));
     if(ids.length)mv.push({k:'hedge',urgent:1,lab:'Hedge',t:`Beijing’s next step: ${n.nx.s.toLowerCase()}`,why:`${n.yrsTo<.25?'A few months':'About '+Math.round(n.yrsTo*12)+' months'} away. A stockpile buy holds a year of supply of ${ids.slice(0,3).map(id=>lc(ND[id].n)).join(', ')}${ids.length>3?' and more':''}.`,act:`<button class="pbtn sm" data-a="brgo" data-v="ndaa" data-s="#nds">Stockpile buys →</button>`})}}
@@ -9745,7 +9745,7 @@ function tbMoves(all){if(!S||S.histMode||S.replay||S.over||S.w<PLAY0||S.fac!=='U
     mv.push({k:'fix:'+id,ls:g.ls.map(x=>x.c),pt:g.pt,ptl:'up to',lab:'Fix a bottleneck',t:ND[id].n,why:`Built ${g.ls.length>1?'lines':'line'} for ${g.ls.map(x=>lc(LINES[x.c].n)).join(', ')} ${g.ls.length>1?'stand':'stands'} idle for want of it.${cov.n?` What is under way closes ${pct(1-cov.share)} of the gap${cov.lastW?` by about ${dateOf(cov.lastW).getFullYear()}`:''}.`:''} Best value: <b>${d.n}</b>${crowdLine(d)} ${vfmChip(d)}`,act:launchBtn(d)});break}
   // a quick win: extra shifts at the suppliers of the part costing most output, felt within about three months
   for(const g of starveGroups(R).filter(g=>ND[g.id]&&S.nodes[g.id]?.base>0&&!nshiftOn(g.id)&&g.pt>=.1).slice(0,all?99:1)){{const P=R.P[g.id],add=nshiftAdd(g.id,P),gap=Math.max(1e-9,1-Math.min(1,P.cover)),pt=g.pt*Math.min(1,add/gap);
-    if(add>.005)mv.push({k:'quick:'+g.id,ls:g.ls.map(x=>x.c),quick:1,pt,ptl:'up to',lab:'Quick win',t:`Extra shifts: ${ND[g.id].n}`,why:`Overtime and another shift at the US plants that already make it: +${pct(add)} of demand within about three months, ${add>=gap?'enough to close the gap':'about '+pct(Math.min(1,add/gap))+' of the gap'}, for ${money(NSHIFT_C)} a year. A new plant takes years; this shows in the next bimonthly reports. Crews wear: breakdowns grow likelier.`,act:`<button class="pbtn sm primary" data-a="nshift" data-n="${g.id}" ${S.budget>=NSHIFT_C?'':'disabled'}>Start shifts · ${money(NSHIFT_C)}/yr</button>`})}}
+    if(add>.005)mv.push({k:'quick:'+g.id,ls:g.ls.map(x=>x.c),quick:1,pt,ptl:'up to',lab:'Quick win',t:`Extra shifts: ${ND[g.id].n}`,why:`Overtime and another shift at the US plants that already make it: +${pct(add)} of demand within about three months, ${add>=gap?'enough to close the gap':'about '+pct(Math.min(1,add/gap))+' of the gap'}, for ${money(NSHIFT_C)} a year. A new plant takes years; this shows in the next quarterly reports. Crews wear: breakdowns grow likelier.`,act:`<button class="pbtn sm primary" data-a="nshift" data-n="${g.id}" ${S.budget>=NSHIFT_C?'':'disabled'}>Start shifts · ${money(NSHIFT_C)}/yr</button>`})}}
   // the weapon line held back by its own capacity that a new plant would lift most, with the best-value plant you can start
   {let best=null;const lb=[];
     for(const c of cs){const o=R.out[c];if(o.bott||o.ordLim||suffLine(c,o.yr)>=.999)continue;
@@ -9785,7 +9785,7 @@ function brHelps(ls){if(!ls?.length||!S.scen||S.scenRes||!S.rec0)return '';const
   return out.length?`<div class="brtgs"><span>Helps</span>${out.join('')}</div>`:''}
 // on Command a card gives its reason in one sentence; the brief pop-up and the hover give all of it
 const brFirst=h=>{const m=String(h||'').match(/^[\s\S]*?[.!?](?=\s+[A-Z(<]|$)/);return m?m[0]:h};
-function tbCard(x,inPop){return `<div class="brc${x.hid?' brhid':''}"><div class="brk"><span data-tip="${tipQ(x.lab)}">${x.lab}</span>${x.pt!=null?`<b>${x.ptl?x.ptl+' ':''}+${fmt(x.pt,1)} pt</b>`:''}</div><div class="brt">${x.t}</div>${brHelps(x.ls)}<div class="brw" data-tip="${tipQ(x.why)}">${inPop?x.why:brFirst(x.why)}</div><div class="bra">${x.act}${x.hid?`<button class="brnot" data-a="brun" data-k="${x.k}" data-tip="Show it on Command again">Show again</button>`:(inPop?'':`<button class="brnot" data-a="brno" data-k="${x.k}" data-tip="Hide this for two months">Not now</button>`)}</div></div>`}
+function tbCard(x,inPop){return `<div class="brc${x.hid?' brhid':''}"><div class="brk"><span data-tip="${tipQ(x.lab)}">${x.lab}</span>${x.pt!=null?`<b>${x.ptl?x.ptl+' ':''}+${fmt(x.pt,1)} pt</b>`:''}</div><div class="brt">${x.t}</div>${brHelps(x.ls)}<div class="brw" data-tip="${tipQ(x.why)}">${inPop?x.why:brFirst(x.why)}</div><div class="bra">${x.act}${x.hid?`<button class="brnot" data-a="brun" data-k="${x.k}" data-tip="Show it on Command again">Show again</button>`:(inPop?'':`<button class="brnot" data-a="brno" data-k="${x.k}" data-tip="Hide this for a quarter">Not now</button>`)}</div></div>`}
 function tbHTML(paper){if(!S||UIP.nobrief||(S.tut&&!S.tut.g)||S.w<PLAY0||S.histMode||S.replay||S.over||S.fac!=='US')return '';const mv=tbMoves(),n=tbAll().filter(x=>!x.hid).length;
   return `<div class="brf${paper?' brp':''}"><div class="brh"><b>The brief</b><em class="brdate">${turnLabel()}</em><span>${mv.length?`The ${mv.length===1?'move':mv.length===2?'two moves':'three moves'} worth most now${n>mv.length?`, of ${n}`:''}`:'Nothing pressing'}</span>${n>mv.length?`<span class="linkn brall" data-a="tball">The full brief: all ${n} →</span>`:''}<span class="linkn brhide" data-a="brtog" data-tip="Bring it back from the Menu">Hide</span></div>${mv.length?`<div class="brcs">${mv.map(x=>tbCard(x)).join('')}</div>`:'<p class="brnone">No bottleneck with a fix you can start, no idle capacity and no deal worth signing. A good time to push a reform or plan ahead.</p>'}</div>`}
 // numbered findings on where things stand: production, China, the home front, decisions waiting
@@ -9820,7 +9820,7 @@ function tbSitHTML(){const R=S._R||production(false),start=S.w<=PLAY0+1,lst=a=>a
   const dd=w=>fmtDate(w).replace(/ \d{4}$/,'');
   return `<section class="sitrep"><header><span class="sr-k">Situation report</span><h3>${start?'As you take office':'Since your last report'}</h3><span class="sr-d">${fmtDate(S.w)}${S.scen?` · ${SCD[S.scen].n}`:''}</span></header>
     <div class="sr-tiles">${tiles.map(([v,l,sub])=>`<div><b>${v}</b><span>${l}</span><i>${sub}</i></div>`).join('')}</div>
-    ${!start?`<h4>What happened</h4>${news.length?`<table class="sr-cal">${news.map(l=>`<tr><td>${dd(l.w)}</td><td class="${l.cls==='bad'?'redt':l.cls==='good'?'okt':''}">${clean(l.m)}</td></tr>`).join('')}</table>`:'<p class="sr-p">A quiet two months: nothing new outside your own programs.</p>'}`:''}
+    ${!start?`<h4>What happened</h4>${news.length?`<table class="sr-cal">${news.map(l=>`<tr><td>${dd(l.w)}</td><td class="${l.cls==='bad'?'redt':l.cls==='good'?'okt':''}">${clean(l.m)}</td></tr>`).join('')}</table>`:'<p class="sr-p">A quiet quarter: nothing new outside your own programs.</p>'}`:''}
     <h4>Assessment</h4><ol class="sr-f">${fs.map(x=>`<li>${x}</li>`).join('')}</ol>
     ${cal.length?`<h4>Coming up, to ${fmtDate(te)}</h4><table class="sr-cal">${cal.map(([w,t])=>`<tr><td>${dd(w)}</td><td>${t}.</td></tr>`).join('')}</table>`:''}</section>`}
 function tbAllHTML(){const all=tbAll(),on=all.filter(x=>!x.hid),off=all.filter(x=>x.hid),ORD=['Hedge','Quick win','Fix a bottleneck','Build line capacity','Order idle capacity','Allied deal','Reform'];
@@ -9834,7 +9834,7 @@ function scLeg(nf){return `<div class="sc-leg"><span><i class="lm"></i>Made</spa
 // ---- the mandate brief: the opening page of a game. The scenario as a lede beside its map, the three dates on a timeline,
 // then what you must reach, what you can do and how it is judged. Opens when a game starts; the mandate card on Command reopens it.
 function scenBriefHTML(){const sc=S.scen&&SCD[S.scen],yr=w=>dateOf(w).getFullYear(),r0=S.rec0||{};
-  const levers=`<div class="trcol"><div class="trh"><b>What you can do</b><span>two months at a time</span></div><ul class="sbl">
+  const levers=`<div class="trcol"><div class="trh"><b>What you can do</b><span>a quarter at a time</span></div><ul class="sbl">
      <li><b>Build plants</b> for the parts and weapons in short supply: <span class="linkn" data-a="view" data-v="bn">Supply chain → Bottlenecks</span> ranks them by the output they cost.</li>
      <li><b>Ask Congress</b> for plants, orders and reforms in each year’s NDAA, decided every December: <span class="linkn" data-a="view" data-v="ndaa">NDAA</span>. A line makes only what Congress has ordered.</li>
      <li><b>Act on your own authority</b>: Defense Production Act priorities, emergency powers, waivers: <span class="linkn" data-a="view" data-v="policy">Rules & Policy</span>.</li>
@@ -10650,7 +10650,7 @@ function cfChart(cf){const W=640,H=200,L=44,Rm=150,T=12,B=26,x0=PLAY0,x1=Math.ma
 function cfHTML(){const live=CFQ,cf=live?{toW:live.toW,res:live.res,runs:live.runs}:S.cf;
   const head=`<div class="hd"><span class="ic">${vic('replay',22)}</span>What it would have taken</div>`;
   if(!cf)return `<div class="paper wide cfp">${head}<div class="bd"><p>Replays your game from January 2027 with the same luck: once as you played it, once doing nothing, and once with each package of reforms in force from the first week, each three times with different luck. It takes about a minute.</p>
-    ${S.w<PLAY0+13?'<p class="redt">Play at least two months first.</p>':''}</div><div class="ft trft"><button class="pbtn primary" data-a="cfgo" ${S.w<PLAY0+13?'disabled':''}>Run the replays</button></div></div>`;
+    ${S.w<PLAY0+13?'<p class="redt">Play at least three months first.</p>':''}</div><div class="ft trft"><button class="pbtn primary" data-a="cfgo" ${S.w<PLAY0+13?'disabled':''}>Run the replays</button></div></div>`;
   const R=cf.res,mine=R.mine,none=R.none,done=!live,yr=dateOf(cf.toW).getFullYear();
   const prog=live?`<div class="cfprog"><b>Replaying: ${(live.tasks[live.i]||live.tasks[live.tasks.length-1]).r.n.toLowerCase()}, with luck ${Math.floor(live.i/live.runs.length)+1} of ${live.seeds}…</b> ${live.i} of ${live.tasks.length} replays<div class="pbar"><i style="width:${live.i/live.tasks.length*100}%"></i></div></div>`:'';
   const md=r=>r?.mand?`${fmt(r.mand.met,r.mand.met%1?1:0)} met · ${fmt(r.mand.half,r.mand.half%1?1:0)} floors`:'—',stp=r=>r?fmt(ruOn()?r.ru:r.cn,1):'—',rg=r=>r&&r.n>1?`<div class="mini">${pct(r.lo)}–${pct(r.hi)}</div>`:'';
@@ -11325,8 +11325,8 @@ function saveHTML(){const ok=S._svAt,ago=ok?Math.max(0,Math.round((Date.now()-S.
    <div class="gm-bd"><div class="ti-save gm-info">${t('Game date',fmtDate(S.w))}${t('Mandate',S.scen?SCD[S.scen].n:'Open race')}${t('Mode',S.sandbox?'Sandbox':'Standard')}${S.gameNo?t('Game number',`<span data-tip="${tipQ('Type it on the new-game screen to play the same world again: the same enemy, and the same events and chances until your choices change them.')}">${S.gameNo}</span>`):''}${t('Last saved',ok?when+' · '+fmtDate(S._svW):'Not yet')}</div>
    <button class="ti-btn primary" data-a="close">Resume ›</button>${S.gameNo?`<button class="ti-btn" data-a="share" data-tip="${tipQ('Copies a one-line summary and a link that opens this same world on the new-game screen, so someone else can play it.')}">Share this game</button>`:''}
    <div class="gm-row"><button class="ti-btn" data-a="savedl" ${can?'':'disabled'}>Download save file</button><button class="ti-btn" data-a="saveul">Load a save file</button></div>
-   <button class="ti-btn" data-a="brtog" data-tip="The three moves worth most every two months, shown at the top of Command and in each bimonthly report.">${UIP.nobrief?'Show recommended moves on Command':'Hide recommended moves on Command'}</button>
-   <button class="ti-btn" data-a="popgo" data-tip="${UIP.popGo?'Now: when you close a pop-up, the game plays on to the end of the two months.':'Now: when you close a pop-up, the clock stays stopped until you press Next or Space.'}">${UIP.popGo?'Stay paused after pop-ups':'Keep playing after pop-ups'}</button>
+   <button class="ti-btn" data-a="brtog" data-tip="The three moves worth most every quarter, shown at the top of Command and in each quarterly report.">${UIP.nobrief?'Show recommended moves on Command':'Hide recommended moves on Command'}</button>
+   <button class="ti-btn" data-a="popgo" data-tip="${UIP.popGo?'Now: when you close a pop-up, the game plays on to the end of the quarter.':'Now: when you close a pop-up, the clock stays stopped until you press Next or Space.'}">${UIP.popGo?'Stay paused after pop-ups':'Keep playing after pop-ups'}</button>
    <div class="gm-row"><button class="ti-btn" data-a="tmenu" data-tip="Saves this game and returns to the title screen.">Main menu</button><button class="ti-btn gm-danger" data-a="savenew" data-tip="Starts over from the title screen. This game’s browser save is replaced; download a file first to keep it.">New game</button></div>
    <p class="ti-note">The game saves itself in this browser every four game weeks and when you close the tab. Clearing site data erases it, so download a file to keep a copy or move the game to another computer.</p>
    ${S._svErr?`<p class="gm-err">The browser refused the last save (${S._svErr}). Download a file to keep your game.</p>`:''}${S._svMsg?`<p class="gm-err">${S._svMsg}</p>`:''}</div></div>`}
