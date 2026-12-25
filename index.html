@@ -1183,7 +1183,7 @@ body.logmin #main{height:calc(100vh - 56px - 38px - 34px)}body.logmin.hasdec #ma
 .stgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:10px;margin:0 0 14px}.stc{display:flex;flex-direction:column}
 .stc .trh b{font:var(--ds-t1)}.stv{font:var(--ds-num)!important;font-size:17px!important;letter-spacing:0!important;text-transform:none!important;color:#2b241a!important}
 .stk p{margin:0 0 4px;font:12.5px/1.45 "Segoe UI",system-ui,sans-serif;color:#2b241a}.stk .trlab{margin:6px 0 1px}.stl{margin-top:auto;padding-top:6px;font-size:12px}
-.trft .trall{margin-right:auto;font-size:12.5px}
+.trft .trall{margin-right:auto;font-size:12.5px}@media(max-width:600px){.paper .ft.trft{flex-wrap:wrap}.trft .pbtn{flex:1 1 auto}.trmorebtn span{display:none}}
 .brf{margin:6px;padding:7px 10px 9px;background:linear-gradient(#2a2717,#1d1b12);border:1px solid #8a6a1f;box-shadow:inset 4px 0 0 #c9a227}
 .brh{display:flex;align-items:baseline;gap:10px;margin:0 0 6px}.brh b{font:700 13px Georgia,serif;color:#f3dc9a;letter-spacing:.02em}.brh>span{font:12px "Segoe UI",system-ui,sans-serif;color:#b9ae90}.brh .brhide{margin-left:auto;font-size:11.5px;color:#9c916f}
 .brcs{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:6px}
@@ -6656,7 +6656,7 @@ function yrHTML(){const r=S.yrRev;if(!r)return '';const {a,b}=r;
     <div class="trcol"><div class="trh"><b>The year ahead</b><span>${r.y+1}</span></div>${ahead}</div>
    </div>
    ${rollsHTML((S.rolls||[]).filter(x=>x.w>a.w&&x.w<=b.w),'Your odds this year')}
-   </div><div class="ft trft">${r.trn&&S.trnRep?`<button class="pbtn" data-a="trnopen">${vic('turn')}The ${turnLabel(S.trnRep.a.w)} report</button>`:''}<button class="pbtn" data-a="yrrec">${vic('rec')}The full record</button><button class="pbtn primary" data-a="close">Begin ${r.y+1} →</button></div></div>`}
+   </div><div class="ft trft">${r.trn&&S.trnRep?`<button class="pbtn" data-a="trnopen">${vic('turn')}${turnLabel(S.trnRep.a.w).replace(/ \d{4}$/,'')} report</button>`:''}<button class="pbtn" data-a="yrrec">${vic('rec')}The full record</button><button class="pbtn primary" data-a="close">Begin ${r.y+1} →</button></div></div>`}
 // the after-action report: verdict, tiles, then cards, like the quarterly report and the year in review
 function endHTML(L,tot){const out=S.lastOut||production(false).out,idx=raceIdx(out),cs=Object.keys(LINES),n=cs.length;
   const tile=(lab,v,d,tip)=>`<div class="trt"${tip?` data-tip="${tipQ(tip)}"`:''}><span>${lab}</span><b>${v}</b>${d}</div>`,sub=x=>`<i class="trd">${x}</i>`;
@@ -9810,7 +9810,7 @@ function tbSitHTML(){const R=S._R||production(false),start=S.w<=PLAY0+1,lst=a=>a
   if(S.strain>=5)fs.push(`<b>Home front.</b> Civilian Strain stands at ${Math.round(S.strain)} of 100${divOn()?', and does not recover while defense orders take civilian supply':''}.`);
   if(dp)fs.push(`<b>Waiting on you.</b> ${dp} decision${dp>1?'s':''} on Command.`);
   // what happened
-  const w0=S.trnRep?.a?.w??S.w-9,news=start?[]:S.log.filter(l=>l.w>=w0&&['good','bad','ev'].includes(l.cls)&&!/you take over|^🎯 Scenario/.test(l.m)&&!(/^\s*→ /.test(l.m))).slice(0,8);
+  const w0=S.trnRep?.a?.w??S.w-13,news=start?[]:S.log.filter(l=>l.w>=w0&&['good','bad','ev'].includes(l.cls)&&!/you take over|^🎯 Scenario/.test(l.m)&&!(/^\s*→ /.test(l.m))).slice(0,8);
   const clean=m=>linkify(m).replace(/^\s*(📰|🎗|✅|✂|⚠|⛔|⏩|🏛|⚖)\s*/,'');
   // the calendar
   const cal=[...EVENTS.filter(e=>e.fixedW!=null&&e.fixedW>=S.w&&e.fixedW<=te&&!(S.fired?.[e.id])&&(!e.fac||e.fac.includes(S.fac))).map(e=>[e.fixedW,V(e.t).replace(/\s*\([^)]*\)\s*$/,'')]),
