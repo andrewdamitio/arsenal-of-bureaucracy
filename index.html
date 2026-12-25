@@ -1091,7 +1091,7 @@ body.logmin #main{height:calc(100vh - 56px - 38px - 34px)}body.logmin.hasdec #ma
 .trts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 12px}
 .trt{display:flex;flex-direction:column;gap:3px;padding:9px 12px;background:#f7f0dd;border:1px solid #cdb98a;border-radius:3px}.trt>span{font:var(--ds-lab-f);letter-spacing:.01em;text-transform:none;color:var(--ds-lab)}.trt>b{font:var(--ds-num);color:#2b241a}
 .trd{font:600 12px "Segoe UI",system-ui,sans-serif;font-style:normal;color:#7a6a48;white-space:nowrap}.trd.up{color:#2f7a2a}.trd.dn{color:#b0281a}
-.trgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin:0 0 10px;align-items:start}
+.ckso{font:600 17px/1.2 var(--serif,Georgia,serif);margin:14px 0 8px;color:#2a2418}.trgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin:0 0 10px;align-items:start}
 .trcol{min-width:0;background:#f7f0dd;border:1px solid #cdb98a;border-radius:3px;padding:10px 12px}
 .trh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:6px;padding-bottom:6px;border-bottom:1px solid #cdb98a}.trh b{font:var(--ds-t1);color:#2b241a}.trh span{font:var(--ds-lab-f);letter-spacing:.01em;text-transform:none;color:var(--ds-lab);white-space:nowrap}
 .trsub,.trlab{display:block;font:var(--ds-lab-f);letter-spacing:.01em;text-transform:none;color:var(--ds-lab);margin:8px 0 3px}.trh+.trsub{margin-top:2px}
@@ -6171,6 +6171,24 @@ function cbTxt(p,done){const mine=x=>x.uid!=null?x.uid===p.uid:x.t.startsWith(`<
 function cbRep(a,b){const xs=cbs().filter(x=>x.w>a&&x.w<=b);if(!xs.length)return '';
   const g=xs.filter(x=>x.v>=0).sort((p,q)=>q.v-p.v).slice(0,3),n=xs.filter(x=>x.v<0).sort((p,q)=>p.v-q.v).slice(0,1);
   return `<div class="trcol cbrep"><div class="trh"><b>Your earlier choices</b><span>what they did in these two months</span></div>${[...g,...n].map(cbRow).join('')}</div>`}
+// what held you back: the biggest causes of lost program-weeks, as bars. o.n rows; o.refs: the reforms that cut each; o.lede replaces the opening line
+function heldCard(card,L,tot,o={}){const top=L.filter(x=>x[1].wk>0).slice(0,o.n||3);if(!top.length)return o.none?card(o.h||'What held you back',o.sub||'',`<p class="trnone">${o.none}</p>`):'';
+  const refsFor=k=>REF_ANY.filter(x=>x.L.includes(k)&&RD[x.r]).map(x=>x.r).filter((r,i,a)=>a.indexOf(r)===i);
+  const [k0,v0]=top[0],sh=v=>Math.round(v.wk/Math.max(1,tot)*100);
+  const lines=top.map(([k,v])=>{const rs=o.refs===false?null:refsFor(k);return `<div class="hb-l"><div class="hb-h"><b>${LAYERS[k].n}</b><span class="hbbar"><span class="yrvb"><i class="pt" style="width:${(v.wk/Math.max(1,tot)*100).toFixed(1)}%"></i></span>${fmt(v.wk,0)} program-weeks · ${sh(v)}%</span></div>${rs==null?'':rs.length?`<div class="hb-r">${rs.map(r=>`<span class="${passed(r)?'okt':'dim'}">${passed(r)?'✓ ':''}${rname(RD[r])}</span>`).join(' · ')}</div>`:'<div class="hb-r mini">No reform in the game targets this; it is cut by plants, deals and better luck.</div>'}</div>`}).join('');
+  const lede=o.lede!=null?o.lede(k0,sh(v0)):`<p class="endp hb-lede">Your biggest limit was <b>${lc(LAYERS[k0].n)}</b>: ${sh(v0)}% of all program-weeks lost. Under each cause, the reforms that cut it; ✓ marks those in force. <span class="linkn" data-a="cfopen">What it would have taken →</span></p>`;
+  return card(o.h||'What held you back',o.sub??'and the reforms that cut it',lede+lines)}
+// the choices that paid off (and the worst that cost you) between two weeks
+function cbCard(card,a,b,h,sub,n=3,none){const xs=cbMerge(cbs().filter(x=>x.w>a&&x.w<=b)),g=xs.filter(x=>x.v>0).sort((p,q)=>q.v-p.v).slice(0,n),bad=xs.filter(x=>x.v<0).sort((p,q)=>p.v-q.v).slice(0,1);
+  if(!g.length&&!bad.length)return none?card(h,sub,`<p class="trnone">${none}</p>`,'cbrep'):'';
+  return card(h,sub,`${g.map(cbRow).join('')}${bad.length?`<div class="cbcost">What cost you</div>${bad.map(cbRow).join('')}`:''}`,'cbrep')}
+// you against doing nothing: your share each week so far, doing nothing with the same luck (dashed), your outlook to 2035 (dotted)
+function vsChart(o={}){const m=margin(),now=raceIdx(susR().out)/* what the base sustains, as the weekly history and the score count it */;
+  const pts=youSmp().filter(p=>p[0]<S.w).map(p=>[p[0],p[1]*100]);pts.push([S.w,now*100]);
+  const bp=(basePts()||[]).filter(p=>p[0]>=PLAY0&&p[0]<=S.w).map(p=>[p[0],p[1]*100]);if(!bp.length)return '';
+  const pj=m&&!m.fin?projSer(cpSoft({ordFull:1})).map(p=>[p[0],p[1]*100]):[];const vs=[...pts,...bp,...pj].map(p=>p[1]);
+  return MP.chart(pts,{W:o.W,H:o.H,x1:END_W,proj:pj,projL:pj.length?'Your outlook':'',lo:Math.max(0,Math.floor((Math.min(...vs)-3)/10)*10),hi:Math.min(100,Math.ceil((Math.max(...vs)+3)/10)*10),f:x=>fmt(x,0)+'%',alt:bp,altL:'Doing nothing',endL:x=>pct(x/100),tipF:(w,v,a,pr)=>pr?`<b>${fmtDate(w)}</b><br>Your outlook: ${pct(v/100)}<br>With everything under way on schedule`:`<b>${fmtDate(w)}</b><br>You: ${pct(v/100)}${a!=null?`<br>Doing nothing: ${pct(a/100)}<br>Gap: ${mgnF(v/100-a/100)}`:''}`})}
+const vsCard=(card,sub)=>{const c=vsChart({W:1000,H:150});return c?card('You against doing nothing',sub||'share of the requirement · solid: you · dashed: doing nothing, same luck · dotted: your outlook',c,'vsch'):''};
 function cbEnd(card){const xs=cbMerge(cbs());if(!xs.length)return '';
   const g=xs.filter(x=>x.v>0).sort((p,q)=>q.v-p.v).slice(0,5),n=xs.filter(x=>x.v<0).sort((p,q)=>p.v-q.v).slice(0,2);if(!g.length&&!n.length)return '';
   return card('The choices that mattered','by the game’s own count',`${g.map(cbRow).join('')}${n.length?`<div class="cbcost">What cost you</div>${n.map(cbRow).join('')}`:''}`,'cbrep')}
@@ -6576,7 +6594,7 @@ function refWorthHTML(full){const ids=REFORMS.filter(R=>passed(R.id)).map(R=>R.i
    <tr class="billsum"><td><b>All reforms</b></td><td></td><td class="num"><b>${Math.round(tp)||'—'}</b></td><td><b>${Math.round(tw).toLocaleString()}</b> program-weeks (about ${fmt(tw/52,1)} program-years)</td><td class="num"><b>${tm>=.01?money(tm):'—'}</b></td></tr></table>`}
 function yrSnap(){const out=(S._R||production(false)).out,o={};for(const c in LINES)o[c]=out[c].yr;
   return {w:S.w,race:raceIdx(out),out:o,suff:Object.keys(LINES).filter(c=>suffLine(c,out[c].yr,S.w)>=1).length,
-    spend:sumV(S.spendBy||{}),inc:sumV(S.incBy||{}),laws:(S.lawLog||[]).length,cn:{heat:cnS().heat,rung:cnS().rung},pc:S.pc,
+    spend:sumV(S.spendBy||{}),inc:sumV(S.incBy||{}),laws:(S.lawLog||[]).length,cn:{heat:cnS().heat,rung:cnS().rung},pc:S.pc,led:Object.fromEntries(Object.entries(S.ledger||{}).map(([k,v])=>[k,v.wk||0])),mg:margin()?.v??null,
     tmp:Object.fromEntries(Object.keys(LINES).map(c=>[c,(S.tmods||[]).filter(x=>x.kind==='line'&&x.id===c&&x.mult<1&&x.left<9999).map(x=>({l:x.label,left:x.left,m:x.mult}))]).filter(e=>e[1].length))}}
 function yrOpen(){if(S.sim||S.histMode||S.replay||S.over)return;S._R=null;const a=S.yr0||yrSnap(),b=yrSnap(),w0=a.w,inW=w=>w>w0&&w<=S.w;
   const cleared=[];for(const c in S.limH||{})for(const x of S.limH[c])if(x.up&&inW(x.w1))cleared.push({c,id:x.id});
@@ -6585,6 +6603,12 @@ function yrOpen(){if(S.sim||S.histMode||S.replay||S.over)return;S._R=null;const 
     online:S.plants.filter(p=>p.start!=null&&inW(p.start)&&p.nm).map(p=>{const t=p.target,ls=t?Object.keys(LINES).filter(c=>t==='L:'+c||upOf('L:'+c).has(t)):[],held=ls.filter(c=>b.out[c]<=a.out[c]*1.01&&S.lim?.[c]?.id&&S.lim[c].id!==t);return held.length?`${p.nm} <span class="dim">· ${lst2(held.map(c=>lc(LINES[c].n)))} still held back by ${lc(limName(S.lim[held[0]].id))}</span>`:p.nm}),full:S.plants.filter(p=>p.full&&p.nm&&p.fullW&&inW(p.fullW)).map(p=>p.nm),
     cn:cnS().hist.filter(h=>inW(h.w)),truce:S.truce,pcY:{...(S.pcY||{inc:0,sp:0,ev:0})},procY:S.procY||0,lim:Object.entries(lim).sort((x,y)=>y[1].length-x[1].length).slice(0,3)};
   S.pcY={inc:0,sp:0,ev:0};S.procY=0;S.yr0=b;S._rcpt=null;S.modal='year';S.speed=0;const tb=document.getElementById('toasts');if(tb)tb.innerHTML=''}
+// the year in review's report row: you against doing nothing, then what held you back and what paid off, this year only
+function yrSo(r){const {a,b}=r,card=(h,sb,x,cls='')=>`<div class="trcol ${cls}"><div class="trh"><b>${h}</b><span>${sb||''}</span></div>${x}</div>`;
+  const L=a.led&&b.led?Object.keys(b.led).map(k=>[k,{wk:Math.max(0,b.led[k]-(a.led[k]||0))}]).sort((x,y)=>y[1].wk-x[1].wk):null,tot=L?L.reduce((s,x)=>s+x[1].wk,0):0;
+  const held=L?heldCard(card,L,tot,{refs:false,sub:`${r.y} · ${fmt(tot,0)} program-weeks lost`,lede:()=>'',none:'No program lost a week this year.'}):'';
+  const cb=cbCard(card,a.w,b.w,'The choices that mattered',`${r.y} · by the game’s own count`,3,'Nothing you chose paid off measurably this year.');
+  return vsCard(card)+(held||cb?`<div class="trgrid">${held}${cb}</div>`:'')}
 function yrHTML(){const r=S.yrRev;if(!r)return '';const {a,b}=r;
   const dl=(x,y,f,good=1)=>{const v=y-x;return Math.abs(v)<.5?'<i class="trd">no change</i>':`<i class="trd ${(v>0)===(good>0)?'up':'dn'}">${v>0?'▲':'▼'} ${f(Math.abs(v))}</i>`};
   const tile=(lab,v,d,tip)=>`<div class="trt"${tip?` data-tip="${tipQ(tip)}"`:''}><span>${lab}</span><b>${v}</b>${d||''}</div>`;
@@ -6610,7 +6634,8 @@ function yrHTML(){const r=S.yrRev;if(!r)return '';const {a,b}=r;
     +ah('Beijing next',nx?`${nx.s}, possible once pressure passes ${nx.th} (now ${Math.round(b.cn.heat)}, ${cnRate()>=0?'+':'−'}${Math.abs(cnRate())} a year).`:'Nothing left to escalate.')
     +(S.fac==='US'?(mkDates(billW()).s<S.w?ah('Next bill',`Congress votes on the FY${pkgFY()} ${billN()} about ${fmtDate(billW())}; your request for it locked at markup. The next bill’s markup is about ${fmtDate(mkDates(billW()+52).s)}.`):ah('Next bill',`Congress votes on the FY${pkgFY()} ${billN()} in December ${dateOf(billW()).getFullYear()}. The committees mark up the bill about ${fmtDate(mkDates(billW()).s)}, and your request locks then.`)):'');
   return `<div class="paper wide yrp trp"><div class="hd"><span class="ic">${vic('year',22)}</span>The year in review · ${r.y}</div><div class="bd">
-   <div class="trts">${tile('Share of the requirement',pct(b.race),dl(a.race*100,b.race*100,v=>fmt(v,0)+' pt'),'You and your allies, against what the plan requires.')}${tile('Lines at their requirement',`${b.suff}/${Object.keys(LINES).length}`,dl(a.suff,b.suff,v=>String(v)))}${tile('Bottlenecks cleared',r.cleared.length,'<i class="trd">this year</i>')}${tile('Beijing’s export controls',`Step ${cnS().rung} of ${CN_RUNGS.length}`,dl(a.cn.rung,b.cn.rung,v=>v+' this year',-1))}</div>
+   <div class="trts">${tile('Margin over doing nothing',mgnF(b.mg),b.mg!=null&&a.mg!=null?dl(a.mg*100,b.mg*100,v=>fmt(v,1)+' pt'):'<i class="trd">2027–2035 average</i>',MGN_TIP)}${tile('Share of the requirement',pct(b.race),dl(a.race*100,b.race*100,v=>fmt(v,0)+' pt'),'You and your allies, against what the plan requires.')}${tile('Lines at their requirement',`${b.suff}/${Object.keys(LINES).length}`,dl(a.suff,b.suff,v=>String(v)))}${tile('Beijing’s export controls',`Step ${cnS().rung} of ${CN_RUNGS.length}`,dl(a.cn.rung,b.cn.rung,v=>v+' this year',-1))}</div>
+   ${yrSo(r)}
    <div class="trcol yrout"><div class="trh"><b>Output per year</b><span>${r.y-1} → ${r.y} · against ${RV().n}</span></div>
     <div class="yro yrhd"><span>Line</span><span>A year ago → now</span><span>Change</span><span>${RV().n}</span><span>You vs. ${RV().n}</span></div>${outH}</div>
    <div class="trgrid">
@@ -6632,11 +6657,7 @@ function endHTML(L,tot){const out=S.lastOut||production(false).out,idx=raceIdx(o
   const kv=(k,v)=>`<div class="endkv"><span>${k}</span><b>${v}</b></div>`;
   const rec=card('The record in numbers','',kv('Plants built',`${S.plants.length} (${S.plants.filter(p=>p.full).length} at full rate)`)+kv('Allied deals',S.done.filter(d=>PD[d.def].ally).length)+kv('Reforms passed since 2027',REFORMS.filter(R=>passed(R.id)&&((S.lawLog||[]).find(x=>x.n===rname(R))?.w??-1)>=PLAY0).length)+kv('Programs abandoned or cut',S.gone.length)+kv('Waivers and exceptions',S.waivers)+kv('Chinese and Russian content',pct(S.exposure)));
   const time=card('Where the time went',`${fmt(tot,0)} program-weeks lost`,L.filter(x=>x[1].wk>0).map(([k,v])=>`<div class="endkv"><span>${LAYERS[k].n}</span><span class="whys"><span class="yrvb"><i class="pt" style="width:${(v.wk/Math.max(1,tot)*100).toFixed(1)}%"></i></span><b>${fmt(v.wk,0)} wk</b></span></div>`).join('')||'<p class="trnone">No program lost a week.</p>');
-  const held=(()=>{const top=L.filter(x=>x[1].wk>0).slice(0,3);if(!top.length)return '';
-    const refsFor=k=>REF_ANY.filter(x=>x.L.includes(k)&&RD[x.r]).map(x=>x.r).filter((r,i,a)=>a.indexOf(r)===i);
-    const [k0,v0]=top[0];
-    const lines=top.map(([k,v])=>{const rs=refsFor(k);return `<div class="hb-l"><div class="hb-h"><b>${LAYERS[k].n}</b><span class="hbbar"><span class="yrvb"><i class="pt" style="width:${(v.wk/Math.max(1,tot)*100).toFixed(1)}%"></i></span>${fmt(v.wk,0)} program-weeks · ${Math.round(v.wk/Math.max(1,tot)*100)}%</span></div>${rs.length?`<div class="hb-r">${rs.map(r=>`<span class="${passed(r)?'okt':'dim'}">${passed(r)?'✓ ':''}${rname(RD[r])}</span>`).join(' · ')}</div>`:'<div class="hb-r mini">No reform in the game targets this; it is cut by plants, deals and better luck.</div>'}</div>`}).join('');
-    return card('What held you back','and the reforms that cut it',`<p class="endp hb-lede">Your biggest limit was <b>${lc(LAYERS[k0].n)}</b>: ${Math.round(v0.wk/Math.max(1,tot)*100)}% of all program-weeks lost. Under each cause, the reforms that cut it; ✓ marks those in force. <span class="linkn" data-a="cfopen">What it would have taken →</span></p>${lines}`)})();
+  const held=heldCard(card,L,tot);
   const vsCh=(()=>{const ser=S.hist.filter(h=>h.prod&&h.w>=PLAY0&&h.w<S.w&&h.w%4===0).map(h=>[h.w,raceIdx(null,h.w,c=>h.prod[c]??0)*100]);ser.push([S.w,idx*100]);
     const bs=(basePts()||[]).filter(p=>p[0]>=PLAY0&&p[0]<=S.w).map(p=>[p[0],p[1]*100]);if(ser.length<3||bs.length<2)return '';const vs=[...ser,...bs].map(p=>p[1]);
     return card('You against doing nothing','share of the requirement · solid: you · dashed: doing nothing, same luck',MP.chart(ser,{W:1000,H:170,lo:Math.max(0,Math.floor((Math.min(...vs)-3)/10)*10),hi:Math.ceil((Math.max(...vs)+3)/10)*10,f:x=>fmt(x,0)+'%',alt:bs,altL:'',tipF:(w,v,a)=>`<b>${fmtDate(w)}</b><br>You: ${pct(v/100)}${a!=null?`<br>Doing nothing: ${pct(a/100)}`:''}`})+`<p class="mini">The average gap between the lines, January 2027 to January 2035, is your margin${mg?`: <b>${mgnF(mg.v)}</b>`:''}.</p>`,'vsch')})();
@@ -9551,10 +9572,16 @@ function scenMidJudge(){const sc=SCD[S.scen],ms=sc.mand.map(m=>({n:m.n,...mandVa
   {const tn=sc.test.cut?'cut-off test':sc.test.n+' test',pm=sc.test.cut?.8:CRISIS_WIN,tl=`The ${tn} ${t.ok?'passed':'failed'}: ${pct(t.v)}, against ${pct(pm)} needed.`,good=NF(sc)?t.ok:fl===ms.length&&t.ok;
     moment({k:`${fmtDate(S.w)} · ${sc.n}`,t:sc.midT||'The halfway check',v:vT(verdict),tone:good?'good':(NF(sc)||fl<ms.length/2)?'bad':'',x:NF(sc)?`${tl} Your targets are judged in January ${dateOf(sc.dl).getFullYear()}.`:`${fl} of ${ms.length} halfway floors met. ${tl}`})}
   log(`🎯 ${sc.n}, ${fmtDate(S.w)}: ${vT(verdict)} (${NF(sc)?`test ${t.ok?'passed':'failed'}`:`${fl} of ${ms.length} floors; test ${t.ok?'passed':'failed'}`}). Real targets are judged ${fmtDate(sc.dl)}.`,(NF(sc)?t.ok:fl===ms.length)?'good':'bad');if(!S.sim){S.modal='scenMid';S.speed=0}}
+// the halfway check's report row: the same cards as the after-action report, so far
+function midSo(){const card=(h,sb,x,cls='')=>`<div class="trcol ${cls}"><div class="trh"><b>${h}</b><span>${sb||''}</span></div>${x}</div>`;
+  const L=Object.entries(S.ledger||{}).sort((a,b)=>b[1].wk-a[1].wk),tot=L.reduce((a,x)=>a+x[1].wk,0);
+  const held=heldCard(card,L,tot,{sub:`since January 2027 · ${fmt(tot,0)} program-weeks lost`,lede:(k,p)=>`<p class="endp hb-lede">So far your biggest limit is <b>${lc(LAYERS[k].n)}</b>: ${p}% of all program-weeks lost. Under each cause, the reforms that cut it; ✓ marks those in force.</p>`});
+  const cb=cbCard(card,PLAY0-1,S.w,'The choices that mattered','so far, by the game’s own count',4,'None of your choices has paid off measurably yet.');
+  return `<h4 class="ckso">Your First ${['','Year','Two Years','Three Years','Four Years','Five Years'][Math.max(1,Math.min(5,Math.round((S.w-PLAY0)/52)))]}</h4>`+vsCard(card)+(held||cb?`<div class="trgrid">${held}${cb}</div>`:'')}
 function scenMidHTML(){const sc=SCD[S.scen],r=S.scenMid;
   return `<div class="paper wide ckp trp"><div class="hd"><span class="ic">${sc.ic}</span>${sc.n}: January ${dateOf(sc.mid).getFullYear()}, ${sc.midN||'the halfway check'}</div><div class="bd">
     ${ckTiles(sc,r,true)}${ckLuck(sc,r,true)}<p class="ckintro">${sc.midIntro||`The first checkpoint asks whether you are halfway from where you started in January 2027 to each ${sc.open?'target. The targets are':'real target. The real targets are'} judged in January 2035.`}</p>
-    ${ckGrid(sc,r,true)}</div>
+    ${ckGrid(sc,r,true)}${midSo()}</div>
     <div class="ft trft"><button class="pbtn" data-a="yrrec">${vic('rec')}The full record</button><button class="pbtn primary" data-a="close">Keep building ▸ January 2035</button></div></div>`}
 function scenJudge(){const sc=SCD[S.scen],ms=sc.mand.map(m=>({n:m.n,...mandVal(m),m})),t=scenTest(sc),met=ms.filter(x=>x.ok).length;
   const half=ms.filter(x=>x.half).length,verdict=NF(sc)?(!t.ok?'SHORTFALL':met===ms.length?'MANDATE MET':met>=ms.length/2?'ENOUGH, BARELY':'TARGETS MISSED'):sc.open?(!t.ok?'SHORTFALL':met===ms.length?'ARSENAL RESTORED':met>=ms.length/2?'GAINED GROUND':'OUT-BUILT'):!t.ok?'SHORTFALL':met===ms.length?'MANDATE MET':half===ms.length?'ENOUGH, BARELY':'TARGETS MISSED';
@@ -10822,7 +10849,7 @@ const MP={tile:(lab,v,d='',tip)=>`<div class="trt"${tip?` data-tip="${tipQ(tip)}
     let g='';for(let q=0;q<=2;q++){const v=lo+(hi-lo)*q/2;g+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#e0d4b4"/><text x="${L-5}" y="${Y(v)+3}" text-anchor="end">${(o.f||fmtN)(v)}</text>`}
     for(let y=dateOf(x0).getFullYear();y<=dateOf(x1).getFullYear();y++){const w=weekOf(y,0,1);if(w>=x0&&w<=x1)g+=`<text x="${X(w)}" y="${H-6}" text-anchor="middle">${y}</text>`}
     {let last=-99;for(const m of (o.marks||[]).filter(m=>m.v>lo&&m.v<hi).sort((a,b)=>Y(b.v)-Y(a.v))){const y=Y(m.v);g+=`<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" stroke="${m.col||'#b8860b'}" stroke-dasharray="4 3"/>`;if(m.l&&Math.abs(y-last)>=12){g+=`<text x="${W-R}" y="${y-3}" text-anchor="end" fill="${m.col||'#8a6a1f'}">${m.l}</text>`;last=y}}}
-    if(o.alt&&o.alt.length>1)g+=`<path d="${o.alt.map((p,i)=>(i?'L':'M')+X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)).join('')}" fill="none" stroke="#9a968a" stroke-width="1.6" stroke-dasharray="5 4"/><text x="${X(o.alt.at(-1)[0])-4}" y="${Y(o.alt.at(-1)[1])+12}" text-anchor="end" fill="#7a7466">${o.altL||''}</text>`;
+    if(o.alt&&o.alt.length>1)g+=`<path d="${o.alt.map((p,i)=>(i?'L':'M')+X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)).join('')}" fill="none" stroke="#9a968a" stroke-width="1.6" stroke-dasharray="5 4"/>${o.altL&&Math.abs(Y(o.alt.at(-1)[1])-Y((pts.findLast(p=>p[0]<=o.alt.at(-1)[0])||pts[0])[1]))>=16?`<text x="${X(o.alt.at(-1)[0])-4}" y="${Y(o.alt.at(-1)[1])+12}" text-anchor="end" fill="#7a7466">${o.altL}</text>`:''}`;
     // the years still to play: shaded, with the outlook dotted on from today
     if(o.proj?.length){const t0=pts.at(-1)[0];g=`<rect x="${X(t0).toFixed(1)}" y="${T}" width="${Math.max(0,X(x1)-X(t0)).toFixed(1)}" height="${H-T-B}" fill="#efe6cf" opacity=".55"/>`+g+`<line x1="${X(t0)}" x2="${X(t0)}" y1="${T}" y2="${H-B}" stroke="#5a4a28" stroke-dasharray="2 3"/><text x="${X(t0)+4}" y="${T+9}" fill="#6b5a35">Today</text>`;
       const pr=[pts.at(-1),...o.proj.filter(p=>p[0]>t0)];if(pr.length>1)g+=`<path d="${pr.map((p,i)=>(i?'L':'M')+X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)).join('')}" fill="none" stroke="#2f62a0" stroke-width="2" stroke-dasharray="1.5 3.5" stroke-linecap="round"/>`+(o.projL?`<text x="${X(pr.at(-1)[0])-2}" y="${Y(pr.at(-1)[1])+(pr.at(-1)[1]<pr[Math.floor(pr.length*.75)][1]?16:-8)}" text-anchor="end" fill="#2f62a0">${o.projL}</text>`:'')}
@@ -11107,10 +11134,8 @@ function whyHTML(){const k=S.whyK,c=S.whyC,R=S._R||production(false),A=AL(),cs=O
       +card('Every line in January 2035','a year',tbl(['Line','You in 2035','<span class="linkn" data-a="view" data-v="allies">Allies</span>','Requirement','Share'],rows,['Average','','','',`<b>${pct(all.end)}</b>`]))
       +note('Not counted:','programs you have not started, reforms you have not passed, events, and any further slips. Programs have run late on average, so the outlook is usually optimistic.')}
   else if(k==='base'){t='Your margin over doing nothing';const b=baseNow(),now=raceIdx(R.out),m=margin();
-    const mch=(()=>{const pts=youSmp().filter(p=>p[0]<S.w).map(p=>[p[0],p[1]*100]);pts.push([S.w,now*100]);
-      const bp=(basePts()||[]).filter(p=>p[0]>=PLAY0&&p[0]<=S.w).map(p=>[p[0],p[1]*100]);if(!bp.length)return '';
-      const pj=m&&!m.fin?projSer(cpSoft({ordFull:1})).map(p=>[p[0],p[1]*100]):[];const vs=[...pts,...bp,...pj].map(p=>p[1]);
-      return `<h5 class="mph5">You against doing nothing</h5>${MP.chart(pts,{x1:END_W,proj:pj,projL:pj.length?'Your outlook':'',lo:Math.max(0,Math.floor((Math.min(...vs)-3)/10)*10),hi:Math.min(100,Math.ceil((Math.max(...vs)+3)/10)*10),f:x=>fmt(x,0)+'%',alt:bp,altL:'Doing nothing',endL:x=>pct(x/100),tipF:(w,v,a,pr)=>pr?`<b>${fmtDate(w)}</b><br>Your outlook: ${pct(v/100)}<br>With everything under way on schedule`:`<b>${fmtDate(w)}</b><br>You: ${pct(v/100)}${a!=null?`<br>Doing nothing: ${pct(a/100)}<br>Gap: ${mgnF(v/100-a/100)}`:''}`})}<p class="mini">Your share of the requirement each week (solid) against doing nothing with the same luck (dashed)${pj.length?'; dotted, your outlook to 2035 with everything under way on schedule':''}. The margin averages the gap over 2027–2035${pj.length?', the years left projected for both games from what is under way today':''}.</p>`})();
+    const mch=(()=>{const c=vsChart(),pj=m&&!m.fin;if(!c)return '';
+      return `<h5 class="mph5">You against doing nothing</h5>${c}<p class="mini">Your share of the requirement each week (solid) against doing nothing with the same luck (dashed)${pj?'; dotted, your outlook to 2035 with everything under way on schedule':''}. The margin averages the gap over 2027–2035${pj?', the years left projected for both games from what is under way today':''}.</p>`})();
     body=m?tiles([tile('Margin, projected',mgnF(m.v),`<i class="trd ${m.v>=.0005?'up':m.v<=-.0005?'dn':''}">the score</i>`),tile('You, averaged 2027–2035',pct(m.o),'<i class="trd">so far, then your outlook</i>'),tile('Doing nothing',pct(m.bp),'<i class="trd">measured the same way</i>')])
       +(b?`<p class="mini">Today: you make <b>${pct(now)}</b> of the requirement; doing nothing, <b>${pct(b[1])}</b> (${mgnF(now-b[1])}).</p>`:'')+mch+dlCard()
       +fx(`Your game is played again from January 2027 <b>with the same luck and no decisions at all</b>: no programs, orders, deals, reforms or rules beyond what was already under way, and the default for every event and problem. Both are scored the same way: the share of the requirement averaged over every week from January 2027 to January 2035, what has happened so far plus the projection for the years left. The do-nothing game is projected at the same week, so your margin never uses luck that has not happened yet. Something that lands early counts for more years than something that lands late.`)
