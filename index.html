@@ -6172,12 +6172,13 @@ function cbRep(a,b){const xs=cbs().filter(x=>x.w>a&&x.w<=b);if(!xs.length)return
   const g=xs.filter(x=>x.v>=0).sort((p,q)=>q.v-p.v).slice(0,3),n=xs.filter(x=>x.v<0).sort((p,q)=>p.v-q.v).slice(0,1);
   return `<div class="trcol cbrep"><div class="trh"><b>Your earlier choices</b><span>what they did this quarter</span></div>${[...g,...n].map(cbRow).join('')}</div>`}
 // what held you back: the biggest causes of lost program-weeks, as bars. o.n rows; o.refs: the reforms that cut each; o.lede replaces the opening line
-function heldCard(card,L,tot,o={}){const top=L.filter(x=>x[1].wk>0).slice(0,o.n||3);if(!top.length)return o.none?card(o.h||'What held you back',o.sub||'',`<p class="trnone">${o.none}</p>`):'';
+function heldCard(card,L,tot,o={}){const all=L.filter(x=>x[1].wk>0),top=all.slice(0,o.n||3),rest=o.rest?all.slice(top.length):[];if(!top.length)return o.none?card(o.h||'What held you back',o.sub||'',`<p class="trnone">${o.none}</p>`):'';
   const refsFor=k=>REF_ANY.filter(x=>x.L.includes(k)&&RD[x.r]).map(x=>x.r).filter((r,i,a)=>a.indexOf(r)===i);
   const [k0,v0]=top[0],sh=v=>Math.round(v.wk/Math.max(1,tot)*100);
   const lines=top.map(([k,v])=>{const rs=o.refs===false?null:refsFor(k);return `<div class="hb-l"><div class="hb-h"><b>${LAYERS[k].n}</b><span class="hbbar"><span class="yrvb"><i class="pt" style="width:${(v.wk/Math.max(1,tot)*100).toFixed(1)}%"></i></span><em>${fmt(v.wk,0)} program-weeks · ${sh(v)}%</em></span></div>${rs==null?'':rs.length?`<div class="hb-r">${rs.map(r=>`<span class="${passed(r)?'okt':'dim'}">${passed(r)?'✓ ':''}${rname(RD[r])}</span>`).join(' · ')}</div>`:'<div class="hb-r mini">No reform in the game targets this; it is cut by plants, deals and better luck.</div>'}</div>`}).join('');
+  const restH=rest.map(([k,v])=>`<div class="hb-l"><div class="hb-h"><b>${LAYERS[k].n}</b><span class="hbbar"><span class="yrvb"><i class="pt" style="width:${(v.wk/Math.max(1,tot)*100).toFixed(1)}%"></i></span><em>${fmt(v.wk,0)} program-weeks · ${sh(v)}%</em></span></div></div>`).join('');
   const lede=o.lede!=null?o.lede(k0,sh(v0)):`<p class="endp hb-lede">Your biggest limit was <b>${lc(LAYERS[k0].n)}</b>: ${sh(v0)}% of all program-weeks lost. Under each cause, the reforms that cut it; ✓ marks those in force. <span class="linkn" data-a="cfopen">What it would have taken →</span></p>`;
-  return card(o.h||'What held you back',o.sub??'and the reforms that cut it',lede+lines)}
+  return card(o.h||'What held you back',o.sub??'and the reforms that cut it',lede+lines+restH)}
 // the choices that paid off (and the worst that cost you) between two weeks
 function cbCard(card,a,b,h,sub,n=3,none){const xs=cbMerge(cbs().filter(x=>x.w>a&&x.w<=b)),g=xs.filter(x=>x.v>0).sort((p,q)=>q.v-p.v).slice(0,n),bad=xs.filter(x=>x.v<0).sort((p,q)=>p.v-q.v).slice(0,1);
   if(!g.length&&!bad.length)return none?card(h,sub,`<p class="trnone">${none}</p>`,'cbrep'):'';
@@ -6669,12 +6670,11 @@ function endHTML(L,tot){const out=S.lastOut||production(false).out,idx=raceIdx(o
   const outT=card('Output and stocks',`against ${RV().n}`,`<table class="whyt"><tr><th>Line</th><th class="num">You, a year</th><th class="num">${RV().n}, a year</th><th class="num">You, in service</th><th class="num">${S.theaters.length>1?S.theaters.map(t=>S.enemy[t].n).join(' · '):RV().n}, in service</th><th class="num">Your output vs. ${RV().n}</th></tr>${rows}</table>`,'yrout');
   const kv=(k,v)=>`<div class="endkv"><span>${k}</span><b>${v}</b></div>`;
   const rec=card('The record in numbers','',kv('Plants built',`${S.plants.filter(p=>!p.inh).length} (${S.plants.filter(p=>!p.inh&&p.full).length} at full rate)`)+kv('Allied deals',S.done.filter(d=>PD[d.def].ally).length)+kv('Reforms passed since 2027',REFORMS.filter(R=>passed(R.id)&&((S.lawLog||[]).find(x=>x.n===rname(R))?.w??-1)>=PLAY0).length)+kv('Programs abandoned or cut',S.gone.length)+kv('Waivers and exceptions',S.waivers)+kv('Chinese and Russian content',pct(S.exposure)));
-  const time=card('Where the time went',`${fmt(tot,0)} program-weeks lost`,L.filter(x=>x[1].wk>0).map(([k,v])=>`<div class="endkv"><span>${LAYERS[k].n}</span><span class="whys"><span class="yrvb"><i class="pt" style="width:${(v.wk/Math.max(1,tot)*100).toFixed(1)}%"></i></span><b>${fmt(v.wk,0)} wk</b></span></div>`).join('')||'<p class="trnone">No program lost a week.</p>');
-  const held=heldCard(card,L,tot);
+  const held=heldCard(card,L,tot,{rest:1,sub:`${fmt(tot,0)} program-weeks lost · the reforms that cut each`});
   const vsCh=vsCard(card,'share of the requirement',{cap:`<p class="mini">The average gap between the lines, January 2027 to January 2035, is your margin${mg?`: <b>${mgnF(mg.v)}</b>`:''}.</p>`});
   const bt=billTable();
   return `<div class="paper wide yrp trp"><div class="hd"><span class="ic">${vic('ndaa',22)}</span>After-action report · ${fmtDate(S.w)}</div><div class="bd">
-    ${lead}${tiles}${vsCh}${pbHTML()}${held}${cbEnd(card)}${outT}<div class="trgrid">${rec}${time}</div>
+    ${lead}${tiles}${vsCh}${pbHTML()}${held}${(c=>c?`<div class="trgrid">${c}${rec}</div>`:rec)(cbEnd(card))}${outT}
     ${card('Debrief','go deeper',debCards())}
     ${card('What your reforms were worth','',refWorthHTML(true))}
     ${bt?card('The bill','everything the effort has cost, by fiscal year (Oct–Sep)',`<h5 class="th5">The industrial base, by fiscal year</h5>${billChart()}`+bt.replace(/^<div class="pdg">[\s\S]*?<\/div>/,'')):''}
