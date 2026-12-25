@@ -41,6 +41,27 @@ button{font:inherit}
 .spacer{flex:1}
 .date{font:700 14px Georgia;color:var(--brass2);padding:2px 10px;border:1px solid var(--brass);background:#0f110d;min-width:116px;text-align:center}
 .lockbadge{align-self:center;background:#c99a3a;color:#1d1608;font-weight:700;padding:3px 8px;font-size:11px;letter-spacing:.06em;cursor:pointer;white-space:nowrap}.lockbadge.lkempty{background:var(--red);color:#fff;animation:pulse 1.6s infinite}.crbadge[data-a]{cursor:pointer}
+.fnh{display:flex;align-items:center;justify-content:space-between;gap:10px}.fnh .seg button{padding:3px 10px}
+.fnl{display:grid;grid-template-columns:minmax(120px,170px) 1fr minmax(120px,auto);gap:5px 12px;align-items:center;font-size:13px;margin:2px 0 4px}
+.fnl .fl{color:#3a3020;font-weight:600}.fnl .fl em{font-style:normal;font-weight:400;color:#7a6a48;margin-left:6px;font-size:12px}
+.fnb{position:relative;height:14px;background:#efe6cf;border-radius:3px}.fnb i,.fnleg i{position:absolute;top:0;bottom:0}
+.fna{left:0;background:#5a4e38;border-radius:3px 0 0 3px}.fnr{background:#d9a441}.fnd{background:repeating-linear-gradient(135deg,#b0453a 0 3px,#e2a69c 3px 6px)}.fnp{left:0;border:1px dashed #b8a77a;border-radius:3px;box-sizing:border-box}
+.fnb.ani{animation:fnwipe .8s ease-out both}@keyframes fnwipe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+.fnv{white-space:nowrap;font-size:12.5px}.fnleg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:11.5px;color:#6b5a3a;margin:2px 0 4px}.fnleg span{display:inline-flex;align-items:center;gap:5px}.fnleg i{position:static;display:inline-block;width:14px;height:9px;border-radius:2px}
+.slb{display:flex;align-items:center;gap:8px;margin:5px 0 2px;font-size:11.5px}.pcard .slb{margin:8px 9px 6px}.pcard .slt{background:#3a3428}.pcard .sle{background:#c9b27a}.pcard .slp{background:#f3dc9a}.slb>span{white-space:nowrap;min-width:46px;text-align:right}
+.slt{position:relative;flex:1;height:6px;background:#e6dcc0;border-radius:3px;overflow:hidden}.slt i{position:absolute;top:0;bottom:0}
+.sle{left:0;background:#5a4e38;opacity:.5}.sld{background:#b0453a}.slp{width:2px;margin-left:-1px;background:#2b241a}
+.sld.ani{animation:slgrow .9s ease-out both;transform-origin:left center}@keyframes slgrow{from{transform:scaleX(0)}}
+.smtr{padding-bottom:16px}.smtr .bar{position:relative;overflow:visible}.smtr .bar em{position:absolute;top:10px;padding-left:2px;border-left:1px solid #8a7a58;line-height:1.1;font-style:normal;font-size:10px;color:#7a6a48;white-space:nowrap}.smtr .bar em:last-child{color:var(--red)}
+.cmptiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:8px 0}.cmptiles div{background:#f3ead2;border-left:3px solid #b08a3a;padding:6px 10px}.cmptiles b{display:block;font:700 22px var(--f-head)}.cmptiles span{font-size:12px;color:#5a4e38}
+.cmpleg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:#6b5a3a;margin:4px 0 6px}.cmpleg span{display:inline-flex;align-items:center;gap:5px}.cmpleg i{position:static!important;display:inline-block}
+.cmpt{display:grid;grid-template-columns:minmax(150px,220px) 1fr 110px;gap:4px 12px;align-items:center;font-size:13px}
+.cmpd{position:relative;height:16px;border-bottom:1px solid #d8cba5;background:linear-gradient(90deg,transparent calc(50% - .5px),#e6dcc0 calc(50% - .5px),#e6dcc0 calc(50% + .5px),transparent calc(50% + .5px))}
+.cmpd i{position:absolute;top:50%}.cml{height:3px;margin-top:-1.5px;background:#a89a76}.cml.dn{background:#4f7a40}.cml.up{background:#b0453a}
+.cd0,.cd1{width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;box-sizing:border-box}.cd0{border:2px solid #8a7a58;background:#fbf7ec}.cd1{background:#5a4e38}.cd1.dn{background:#3f7a34}.cd1.up{background:#b0453a}
+.cmpv{white-space:nowrap;font-size:12.5px}.cmpax{position:relative;height:14px;font-size:11px;color:#7a6a48}.cmpax em{position:absolute;font-style:normal;transform:translateX(-50%)}.cmpax em:first-child{transform:none}.cmpax em:last-child{transform:translateX(-100%)}.cmpt.ani .cml{animation:slgrow .9s ease-out both;transform-origin:left center}
+@media (max-width:600px){.fnl{grid-template-columns:96px 1fr;}.fnl .fnv{grid-column:2;margin-top:-3px}.cmptiles{grid-template-columns:repeat(2,minmax(0,1fr))}.cmpt{grid-template-columns:104px 1fr 74px;font-size:12px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 .plcfg{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:2px 0 8px;font-size:13px}.plt td{vertical-align:middle}
 .ndworth{margin:8px 0 0;padding:7px 12px;background:#f3ead2;border-left:3px solid #b08a3a;font-size:13px;line-height:1.45;color:#3a3020;display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 16px}.ndworth .ndlock{color:#6b5a3a;white-space:nowrap}.ndworth .okt{color:#2f6a24}.mkworth{margin:10px 0 6px}
 .crbadge{background:var(--red);color:#fff;font-weight:700;padding:3px 8px;font-size:11px;letter-spacing:.06em;animation:pulse 1.6s infinite;white-space:nowrap}
@@ -5158,11 +5179,11 @@ function mkAdds(ch,fy){const out=[],m=moodOf(fy),gen=m.f<1?1.25:m.f>1.3?.75:1;
   return out}
 function markup(ch,V){const fy=FYOF(V),M=mkOf(fy);if(M[ch])return;const pr=ch==='h'?cprioMake(fy):cprioMake(fy,'cprioS'),marks={};
   for(const it of mkItems(V)){const q=clamp(it.q*mkPrioF(it,pr),.02,.85),r=rand('mk'+ch+it.k);marks[it.k]=r<q?'cut':((it.kind==='plant'||it.kind==='deal')&&rand('mkF'+ch+it.k)<.12?'fence':'keep')}
-  M[ch]={w:S.w,marks,adds:mkAdds(ch,fy)};if(ch==='s')mkSenateWeigh(M);const n=Object.values(marks),cut=n.filter(x=>x==='cut').length;
+  M[ch]={w:S.w,marks,adds:mkAdds(ch,fy)};fnlRec(fy,V);if(ch==='s')mkSenateWeigh(M);const n=Object.values(marks),cut=n.filter(x=>x==='cut').length;
   if(ch!=='s')return;const ks=Object.keys(M.s.marks),cb=ks.map(k=>mkComb(M,k)),nK=cb.filter(x=>x==='keep'||x==='fence').length,nR=cb.filter(x=>x==='risk').length,nC=cb.filter(x=>x==='cut').length;
   log(`🏛 FY${fy%100} NDAA: the Armed Services Committees mark up the bill. Of your ${ks.length} item${ks.length===1?'':'s'}, ${nK} kept, ${nR} at risk and ${nC} cut; they add ${(M.s.adds||[]).length} change${(M.s.adds||[]).length===1?'':'s'} of their own.`,nC?'bad':'ev');
   if(!S.sim&&!S.histMode)S.queue.push({sys:'mk',ch:'s',fy,V})}
-function conference(V){const fy=FYOF(V),M=mkOf(fy);if(M.c)return;const res={},cr=credOf()/100;
+function conference(V){const fy=FYOF(V),M=mkOf(fy);if(M.c)return;fnlRec(fy,V);const res={},cr=credOf()/100;
   for(const it of mkItems(V)){const h=M.h?.marks[it.k],s=M.s?.marks[it.k],kh=h==='keep'||h==='fence',ks=s==='keep'||s==='fence',f=M.fight[it.k]?1:0;
     let p=kh&&ks?1:(h==='cut'&&s==='cut')?.3*f:(kh||ks)&&(h==='cut'||s==='cut')?.35+.3*cr+.3*f:(kh||ks)?.6+.2*f:(h==='cut'||s==='cut')?.15+.2*f:.2+.2*f;
     res[it.k]=rand('mkC'+it.k)<p?(h==='fence'||s==='fence'?'fence':'keep'):'cut'}
@@ -5330,23 +5351,23 @@ function apFund(fy,supp){const a=apOf(fy)||{},Q=apQ();if(!Q.length&&!supp)return
   const rows=[];const room={r:supp?Infinity:billTop(fy)},cut=apCut(fy);
   const ord=x=>x.cong?0:x.t==='plant'?1:x.t==='nds'?2:x.t==='deal'?3:x.t==='iv'?3.5:4,pri=x=>x.t==='plant'?(S.projects.find(q=>q.uid===x.uid)?.pri??x.uid):0;
   const its=Q.slice().sort((p,q)=>ord(p)-ord(q)||pri(p)-pri(q));S.apQ=[];
-  for(const x of its){const n=apName(x),what=x.what||'';
+  for(const x of its){const n=apName(x),what=x.what||'',fk=!x.cong&&apKey(x),FF=fk?fnlOf(x.fy||fy):null;
     const rq=x.req??(x.t==='ord'?x.add*UC[x.c]:0);
     const why=supp||x.cong?null:room.r<rq-1e-9?'below the money line':rand('ap'+x.t+(x.uid??x.id??x.c))<cut?'not appropriated':null;
-    if(why){if(why==='below the money line')room.r=-1;if(x.t==='plant')apDropPlant(x.uid);rows.push({kind:apKind(x),n,what,out:why==='not appropriated'?'Not appropriated: authorized, but appropriators left it out':'Below the money line: appropriators ran out of money for requests',ok:0});log(`✂ FY${fy%100} appropriations: ${n} ${why}.`,'bad');continue}
-    if(!x.cong)room.r-=rq;if(!apApply(x,fy))continue;
+    if(why){if(FF)FF.ap[fk]=why==='below the money line'?'line':'notap';if(why==='below the money line')room.r=-1;if(x.t==='plant')apDropPlant(x.uid);rows.push({kind:apKind(x),n,what,out:why==='not appropriated'?'Not appropriated: authorized, but appropriators left it out':'Below the money line: appropriators ran out of money for requests',ok:0});log(`✂ FY${fy%100} appropriations: ${n} ${why}.`,'bad');continue}
+    if(!x.cong)room.r-=rq;if(!apApply(x,fy))continue;if(FF)FF.ap[fk]='paid';
     rows.push({kind:apKind(x),n,what,out:x.cong?'Funded · Congress’s own addition':x.t==='ord'?`Funded · ${money(rq)} a year, ordered from now`:x.t==='myo'?`Funded · orders committed to ${fmtDate(S.myo[x.c].until)}`:x.fence?`Funded · funds fenced, starts about ${x.fence} weeks later`:x.t==='plant'?`Funded · ${money(x.req)}, contracting starts now`:x.t==='deal'?`Funded · ${money(x.req)}, signed now`:`Funded · ${money(x.req)}`,ok:1});
     log(`🏛 FY${fy%100} appropriations: ${n} funded.`,'good')}
   (S.apBills=S.apBills||[]).unshift({fy,w:S.w,full:!!a.full,supp:!!supp,rows});S.apBills.length=Math.min(S.apBills.length,4);
   const out=rows.filter(r=>!r.ok);if(!S.sim&&!S.histMode&&out.length)receipt({ic:'🏛',lab:`FY${fy} appropriations`,title:`${out.length} authorized item${out.length===1?'':'s'} not funded`,ok:0,act:'data-a="view" data-v="ndaa"',actL:'The NDAA tab →',lines:[out.map(r=>`<span class="redt">${r.n}</span>: ${lc(r.out.replace(/:.*$/,''))}`).join('<br>'),'Request it again in next year’s NDAA, or build it now from your budget.']})}
 function apTick(){if(S.fac!=='US'||S.histMode)return;S.apr=S.apr||{};
   for(const k of Object.keys(S.apr)){const fy=+k,a=S.apr[k];if(a.done||S.w<a.w)continue;a.done=1;fyPay(fy);
-    if(a.full){const n=apQ().length;log(`🏛 FY${fy%100}: a full-year continuing resolution. It pays last year’s levels and funds no new starts${n?`: ${n} authorized item${n===1?'':'s'} wait${n===1?'s':''} for next year’s appropriations act`:''}.`,'bad');
+    if(a.full){const n=apQ().length;for(const x of apQ()){const fk=!x.cong&&apKey(x);if(fk)fnlOf(x.fy||fy).ap[fk]='wait'}log(`🏛 FY${fy%100}: a full-year continuing resolution. It pays last year’s levels and funds no new starts${n?`: ${n} authorized item${n===1?'':'s'} wait${n===1?'s':''} for next year’s appropriations act`:''}.`,'bad');
       (S.apBills=S.apBills||[]).unshift({fy,w:S.w,full:true,rows:apQ().map(x=>({kind:apKind(x),n:apName(x),what:x.what||'',out:'Waits: a full-year continuing resolution funds no new starts',ok:0}))});
       if(!S.sim&&n)receipt({ic:'🏛',lab:`FY${fy} appropriations`,title:'A full-year continuing resolution',ok:0,act:'data-a="view" data-v="ndaa"',actL:'The NDAA tab →',lines:[`No new starts this fiscal year: ${n} authorized item${n===1?'':'s'} wait${n===1?'s':''} for next year’s appropriations act, or can be built now from your budget.`]});continue}
     apFund(fy)}}
 function apNow(uid){const x=apQ().find(y=>y.t==='plant'&&y.uid===+uid),p=S.projects.find(q=>q.uid===+uid);if(!x||!p||S.budget<x.req-1e-9)return;
-  S.apQ=apQ().filter(y=>y!==x);spendB(x.req,'Programs');p.spent=x.req;p.apw=null;p.prog=0;log(`Built now from the budget instead of waiting for appropriations: ${projName(p)} (${money(x.req)}).`)}
+  S.apQ=apQ().filter(y=>y!==x);{const fk=apKey(x);if(fk&&x.fy)fnlOf(x.fy).ap[fk]='own'}spendB(x.req,'Programs');p.spent=x.req;p.apw=null;p.prog=0;log(`Built now from the budget instead of waiting for appropriations: ${projName(p)} (${money(x.req)}).`)}
 function enactPkg(src){
   // items requested after conference miss this bill: they roll to next year's
   if(!src){const late=(x,k)=>x.pkg&&x.pkg<S.w&&S.mk?.[FYOF(x.pkg)]?.c&&!(k in S.mk[FYOF(x.pkg)].c.res);const nx=billW();
@@ -5719,6 +5740,58 @@ function mkTag(k){const V=billW(),fy=FYOF(V),M=S.mk?.[fy];if(!M||!(M.h||M.s))ret
 // what a continuing resolution is holding up, for the badge in the top bar
 function crTip(){const fz=S.projects.filter(p=>STAGES[Math.min(p.stage,5)]==='approp'&&!p.priv&&!p.pkg),q=apQ(),qs=q.reduce((a,x)=>a+(x.req??0),0);
   return tipQ(`<b>${S.crFull?'A full-year continuing resolution':'Continuing resolution'}: ${S.cr} more week${S.cr===1?'':'s'}</b><br>Last year’s funding levels. Section 102 bars new starts, production-rate increases and new multiyear contracts until full-year appropriations pass.<br>${fz.length?`${fz.length} program${fz.length===1?'':'s'} ${passed('crAnomaly')?'at half pace':'frozen'} waiting on appropriations.`:'No program of yours is waiting on appropriations.'}${q.length?` ${q.length} authorized item${q.length===1?'':'s'}${qs>0?` (${money(qs)})`:''} wait${q.length===1?'s':''} to be paid for.`:''}<br>Click for the NDAA tab.`)}
+// one-time motion: a key animates the first time it is drawn, never on later redraws, and never with reduced motion
+const ANI=new Set(),aniOnce=k=>{if(ANI.has(k))return '';ANI.add(k);return matchMedia('(prefers-reduced-motion: reduce)').matches?'':' ani'};
+// The request's path through Congress, item by item: requested, committee markup, conference, the money line, paid.
+// Markup marks and conference results live in S.mk; names and costs are kept at markup, appropriations results as they come.
+const fnlOf=fy=>{S.fnl=S.fnl||{};return S.fnl[fy]||(S.fnl[fy]={it:{},ap:{}})};
+function fnlRec(fy,V){if(S.fac!=='US')return;const F=fnlOf(fy);for(const it of mkItems(V))F.it[it.k]={n:it.n,c:it.cost||0}}
+const apKey=x=>({plant:'p:'+x.uid,nds:'n:'+x.id,deal:'a:'+x.id,iv:'v:'+x.id,ord:'o:'+x.c,myo:'y:'+x.c})[x.t];
+const fyBillW=fy=>Math.ceil((new Date(fy-1,BILL_M,BILL_D)-START)/(7*DAY))-1;
+const FNL_S=[['Requested','Everything in your request: plants, deals, orders, stockpile buys, investments. Reforms are not shown: they pass with the bill.'],
+  ['Committee markup','The Armed Services Committees mark each item: kept, at risk (one chamber cut it) or cut.'],
+  ['Conference','The two chambers settle the bill. Items at risk can go either way; fighting for an item raises its odds.'],
+  ['Money line','Appropriators pay plants first, then stockpile buys, deals, investments and orders, top of your list first, until the money for requests runs out.'],
+  ['Paid','Appropriators can still leave out an item above the line.']];
+function fnlData(fy){const M=S.mk?.[fy],F=S.fnl?.[fy]||{it:{},ap:{}},V=fyBillW(fy),its={...F.it};
+  if(FYOF(billW())===fy)for(const it of mkItems(V))if(!its[it.k])its[it.k]={n:it.n,c:it.cost||0};
+  const ks=Object.keys(its).filter(k=>!M?.c||k in M.c.res),s={};
+  for(const k of ks){const mk=M?.s?mkComb(M,k):null,res=M?.c?.res?.[k],ap=F.ap[k];let out=null;
+    if(M?.c&&res==='cut')out=mk==='cut'?1:2;else if(!M?.c&&mk==='cut')out=1;else if(ap==='line')out=3;else if(ap==='notap')out=4;
+    s[k]={out,mk,res,ap}}
+  const A=apOf(fy),apR=ks.some(k=>s[k].ap&&s[k].ap!=='wait'&&s[k].ap!=='own')||!!(A?.done&&!A.full),wait=ks.some(k=>s[k].ap==='wait')&&!apR,D=mkDates(V);
+  return {fy,ks,its,s,reach:[1,!!M?.s,!!M?.c,apR,apR],when:[null,D.s,D.c,A?.w??null,A?.w??null],wait}}
+function fnlHTML(fy){const d=fnlData(fy),n=d.ks.length;if(!n)return '';const nm=k=>d.its[k].n,list=ks=>ks.slice(0,6).map(nm).join(', ')+(ks.length>6?`, and ${ks.length-6} more`:'');
+  const key=`fnl${fy}:${d.reach.filter(Boolean).length}`,an=aniOnce(key);
+  const rows=FNL_S.map(([lab,why],i)=>{const al=d.ks.filter(k=>d.s[k].out==null||d.s[k].out>i),dr=d.ks.filter(k=>d.s[k].out===i),rk=i===1?al.filter(k=>d.s[k].mk==='risk'):[],own=i>=3?al.filter(k=>d.s[k].ap==='own'):[];
+    const W=x=>(x/n*100).toFixed(1),lbl=`<span class="fl" data-tip="${tipQ(`<b>${lab}</b><br>${why}`)}">${lab}${d.when[i]!=null&&i<4&&d.reach[i]?`<em>${fmtDate(d.when[i]).replace(/ \d{4}$/,'')}</em>`:''}</span>`;
+    if(!d.reach[i]){const prev=d.ks.filter(k=>{const o=d.s[k].out;return o==null||o>=i}).length;
+      return `${lbl}<div class="fnb"><i class="fnp" style="width:${W(prev)}%"></i></div><span class="fnv dim">${i===3&&d.wait?'Waiting: a full-year continuing resolution':d.when[i]!=null?'~'+fmtDate(d.when[i]):i>=3?'After the vote':'Not yet'}</span>`}
+    const $=al.reduce((a,k)=>a+d.its[k].c,0),tip=[dr.length?`<b>${i===4?'Not appropriated':i===3?'Below the money line':'Cut here'}:</b> ${list(dr)}`:'',rk.length?`<b>At risk:</b> ${list(rk)}`:'',own.length?`<b>Built from your budget instead:</b> ${list(own)}`:'',`<b>Through:</b> ${al.length?list(al):'none'}`].filter(Boolean).join('<br>');
+    return `${lbl}<div class="fnb${an}" style="animation-delay:${i*.12}s" data-tip="${tipQ(tip)}"><i class="fna" style="width:${W(al.length-rk.length)}%"></i>${rk.length?`<i class="fnr" style="left:${W(al.length-rk.length)}%;width:${W(rk.length)}%"></i>`:''}${dr.length?`<i class="fnd" style="left:${W(al.length)}%;width:${W(dr.length)}%"></i>`:''}</div><span class="fnv"><b>${al.length}</b> of ${n}${$>.005?` · ${money($)}`:''}${dr.length?` <span class="redt">−${dr.length}</span>`:''}</span>`}).join('');
+  return `<div class="fnl">${rows}</div><div class="fnleg"><span><i class="fna"></i>Through</span><span><i class="fnr"></i>At risk</span><span><i class="fnd"></i>Cut at this stage</span><span><i class="fnp"></i>Not reached yet</span></div>`}
+function fnlSec(){if(S.fac!=='US'||S.histMode)return '';const cur=pkgFY(),fys=[cur-2,cur-1,cur].filter(fy=>fnlData(fy).ks.length);if(!fys.length)return '';
+  let fy=fys.includes(S.fnlFY)?S.fnlFY:!S.mk?.[cur]?.s&&fys.includes(cur-1)?cur-1:fys.at(-1);
+  const seg=fys.length>1?`<div class="seg">${fys.map(y=>`<button class="${y===fy?'on':''}" data-a="fnlfy" data-v="${y}">FY${y}</button>`).join('')}</div>`:'';
+  return `<div class="dsec" id="fnlsec"><h4 class="fnh"><span>From Request to Paid</span>${seg}</h4>${fnlHTML(fy)}</div>`}
+// a program's schedule on one line: time spent, the plan when it started, and any slip
+function slipBar(p){if(p.eta0==null)return '';const s=Math.min(p.started??S.w,S.w),e0=p.eta0,e1=S.w+remW(p),end=Math.max(e0,e1,S.w+1),span=Math.max(1,end-s),X=w=>Math.max(0,(w-s)/span*100).toFixed(1);
+  const late=e1-e0,sl=p.slips||[],last=sl.at(-1),fresh=last&&S.w-last.w<=2&&late>3,mo=w=>Math.max(1,Math.round(w/4.35));
+  const tip=`<b>Schedule</b><br>Planned finish ${fmtDate(e0)}; expected now ${fmtDate(e1)}${late>3?`: <b>${mo(late)} month${mo(late)===1?'':'s'} late</b>`:late<-3?`, ${mo(-late)} month${mo(-late)===1?'':'s'} early`:''}.${sl.length?'<br>'+sl.slice(-3).map(x=>`${fmtDate(x.w)}: +${mo(x.d)} mo, ${x.why}`).join('<br>'):''}${late>3?'<br>Every month late is a month less output counted in your score.':''}`;
+  return `<div class="slb" data-tip="${tipQ(tip)}"><div class="slt">${late>3?`<i class="sld${fresh?aniOnce(`sl${p.uid}:${sl.length}:${Math.round(last.d)}`):''}" style="left:${X(e0)}%;width:${(late/span*100).toFixed(1)}%"></i>`:''}<i class="sle" style="width:${X(S.w)}%"></i><i class="slp" style="left:${X(e0)}%"></i></div><span class="${late>3?'redt':'okt'}">${late>3?`+${mo(late)} mo`:'On plan'}</span></div>`}
+// where each part came from when you took office, kept once, for the before-and-after view
+function src0Take(){const P=(S._R||production(false)).P,n={};for(const N of NODES){const x=srcSplit(N.id,P),d=x.need>1e-6?x.dom:P[N.id].dom,t=d+x.ally+x.neut+x.spot+x.prc;
+  if(t>1e-9)n[N.id]=[d/t,(x.ally+x.spot)/t,x.neut/t,x.prc/t].map(v=>Math.round(v*1000)/1000)}S.src0={w:S.w,n}}
+function srcCmpHTML(){const z=S.src0;if(!z)return '<p class="trnone">The comparison starts once you take office.</p>';const P=(S._R||production(false)).P;
+  const now=id=>{const x=srcSplit(id,P),d=x.need>1e-6?x.dom:P[id].dom,t=d+x.ally+x.neut+x.spot+x.prc;return t>1e-9?x.prc/t:0};
+  const rows=NODES.map(N=>({id:N.id,t:N.t,a:z.n[N.id]?.[3]??0,b:now(N.id)})).filter(r=>r.a>=.03||r.b>=.03).sort((x,y)=>y.a-x.a||y.b-x.b);
+  const less=rows.filter(r=>r.b<r.a-.01).length,more=rows.filter(r=>r.b>r.a+.01).length,off=rows.filter(r=>r.a>=.03&&r.b<.005).length,since=monYr(z.w);
+  if(!rows.length)return `<p class="trnone">No part has drawn on China or Russia since ${since}.</p>`;
+  const an=aniOnce('srccmp'+S.w),dot=(v,cls)=>`<i class="${cls}" style="left:${(v*100).toFixed(1)}%"></i>`;
+  return `<div class="cmptiles"><div><b>${rows.filter(r=>r.a>=.03).length}</b><span>parts leaned on China or Russia in ${since}</span></div><div><b class="${less?'okt':''}">${less}</b><span>now lean on them less</span></div><div><b class="${off?'okt':''}">${off}</b><span>are off them entirely</span></div><div><b class="${more?'redt':''}">${more}</b><span>lean on them more</span></div></div>
+   <div class="cmpleg"><span><i class="cd0"></i>${since}</span><span><i class="cd1"></i>Now</span><span>Share of each part’s supply from China or Russia</span></div>
+   <div class="cmpt${an}"><span></span><div class="cmpax"><em style="left:0">0%</em><em style="left:50%">50%</em><em style="left:100%">100%</em></div><span></span>${rows.map(r=>{const dn=r.b<r.a-.01,up=r.b>r.a+.01,lo=Math.min(r.a,r.b),w=Math.abs(r.b-r.a);
+     return `<span class="linkn" data-a="node" data-n="${r.id}">${ND[r.id].n}</span><div class="cmpd" data-tip="${tipQ(`<b>${ND[r.id].n}</b><br>From China or Russia: ${pct(r.a)} in ${since}, ${pct(r.b)} now.`)}"><i class="cml ${dn?'dn':up?'up':''}" style="left:${(lo*100).toFixed(1)}%;width:${(w*100).toFixed(1)}%"></i>${dot(r.a,'cd0')}${dot(r.b,'cd1 '+(dn?'dn':up?'up':''))}</div><span class="cmpv">${pct(r.a)} → <b class="${dn?'okt':up?'redt':''}">${pct(r.b)}</b></span>`}).join('')}</div>`}
 function ndWorthH(){const L=reqLock();if(!L)return '';const v=L.n?reqWorth():null,room=pkgRoom(),fb=fyBud(S.w);
   const np=plans().length,lock=L.locked?`<span class="ndlock amber" data-tip="${tipQ(`Now ${LATE_T()}. Change it under Planning Ahead.`)}">Locked at committee markup${np?` · ${np} planned`:''}</span>`:`<span class="ndlock" data-tip="${tipQ(`After committee markup, ${LATE_T()}.`)}">Locks at markup ${fmtDate(L.w)} · ${L.wk?`${L.wk} wk`:'this week'}</span>`;
   const how=tipQ('<b>What the request adds</b><br>Its plants inside Congress’s money line: the 2035 projection run with and without them, every new line assumed ordered. Allied deals and order increases: what they add at full rate against today’s output. Reforms and stockpile buys are not counted.');
@@ -5731,7 +5804,7 @@ function ndaaBody(){if(S.fac!=='US')return `<div class="ndaav"><div class="billv
   const nRef=REFORMS.filter(R=>vehOf(R)==='ndaa'&&reformAvail(R)&&!inReq(R.id)).length,inRef=refReqs().filter(x=>!x.rider).length+refReqs().filter(x=>x.rider).length;
   const nCod=RULES.filter(r=>isExec(r)&&ruleOn(r.id)&&!codified(r.id)).length;
   const cnt={ref:`${inRef+codReqs().length} in the request · ${nRef} reforms available`,plant:`${B.pl.length} plant${B.pl.length===1?'':'s'} · ${alReqs().length} deal${alReqs().length===1?'':'s'}${ivReqs().length?` · ${ivReqs().length} other`:''} · ${money(pkgSum()+alReqs().reduce((a,x)=>a+x.req,0)+ivReqs().reduce((a,x)=>a+x.req,0))}`,ord:`${ordReqs().length+myReqs().length} order${ordReqs().length+myReqs().length===1?'':'s'} · ${ndsReqs().length} stockpile buy${ndsReqs().length===1?'':'s'}`,cong:`votes ${fmtDate(pkgWhen()).replace(/ \d{4}$/,'')} · ${moodOf(B.fy).n.toLowerCase()} year`};
-  const body={ref:`${B.ref}${B.cod}<div class="ndaaref">${agendaHTML('ndaa')}</div>`,plant:B.work+alReqSec()+ivReqSec(),ord:myoSec()+B.ord+B.nds,cong:`<div class="dsec" id="reqall"><h4>Your Request</h4>${reqAllHTML()}</div>`+planHTML()+B.supp+congOutlook(B)+apCard()+apInPage()+B.cp+B.cred+voteInPage(B.last)}[t]||'';
+  const body={ref:`${B.ref}${B.cod}<div class="ndaaref">${agendaHTML('ndaa')}</div>`,plant:B.work+alReqSec()+ivReqSec(),ord:myoSec()+B.ord+B.nds,cong:`<div class="dsec" id="reqall"><h4>Your Request</h4>${reqAllHTML()}</div>`+fnlSec()+planHTML()+B.supp+congOutlook(B)+apCard()+apInPage()+B.cp+B.cred+voteInPage(B.last)}[t]||'';
   return `${B.alert}<section class="ndhead"><span class="sr-k">The annual bill</span><div class="ndh1"><h2>FY${B.fy} National Defense Authorization Act</h2><div class="ndvote"><b>${B.when}</b><span>Congress votes${wk?`, in ${wk} week${wk===1?'':'s'}`:' this week'}</span></div></div>
     <div class="sr-tiles"><div><b>${B.pl.length+refReqs().length+codReqs().length+ordReqs().length+ndsReqs().length+alReqs().length+ivReqs().length+myReqs().length}</b><span>items in your request</span><i>plants, deals, reforms, orders, stockpile buys</i></div><div><b>${money(pkgSum())}</b><span>asked for new plants</span><i>of ~${money(B.room)} Congress has for requests</i></div><div><b>${B.pcIn}</b><span>Political Capital committed</span><i>${Math.floor(S.pc)} left to spend</i></div><div><b class="${credOf()>=60?'okt':credOf()<40?'redt':''}">${Math.round(credOf())}</b><span>standing with the committees</span><i>appetite: ${moodOf(B.fy).n.toLowerCase()}</i></div></div>${ndWorthH()}</section>
    <div class="ptabs ndtabs" role="tablist">${NDAA_TABS.map(([k,n])=>`<button class="ptab ${k===t?'on':''}" role="tab" aria-selected="${k===t}" data-a="ndtab" data-k="${k}"><span class="ptn">${n}</span><span class="ptc">${cnt[k]}</span></button>`).join('')}</div>
@@ -6525,6 +6598,7 @@ function tick0(){
   projectsTick();plantsTick();if(!S.histMode)autoDecide();reformsTick();implTick();ruleProcTick();carvesTick();scenUpdate();homeTick(R.out,R);
   if(!S.histMode){eventsTick();drainInfo()}
   if(S.w%2===0)S.hist.push(snapshot());
+  if(!S.src0&&!S.histMode&&!S.sim&&!S.replay&&S.w>=PLAY0)src0Take();
   if(S.w>=PLAY0&&S.w%4===0&&!S.sim&&!S.replay){const Rx=production(false);S._R=Rx;S.sufH=S.sufH||[];if(!S.sufH.length||S.sufH.at(-1)[0]<S.w)S.sufH.push([S.w,+raceIdx(susR().out).toFixed(5)])}
   {const R0=S._R||production(false);(S.resH=S.resH||[]).push({race:raceIdx(R0.out)*100,budget:S.budget,short:S.order.filter(c=>R0.out[c].bott).length,expo:(S.exposure||0)*100,lev:S.lev,strain:S.strain});if(S.resH.length>4)S.resH.shift()}
   pcPost();
@@ -6662,7 +6736,7 @@ function yrHTML(){const r=S.yrRev;if(!r)return '';const {a,b}=r;
     const tp=b.tmp?.[c]?.[0];
     return `<div class="yro"><span class="tron">${LINES[c].n}${tp?`<span class="yrtmp">↳ Temporary: ${tp.l?mclean(String(tp.l)):'a passing setback'}, ${Math.round(tp.left)} more week${Math.round(tp.left)===1?'':'s'}</span>`:''}</span><span class="trov">${fmtN(x)} <em>→</em> <b>${fmtN(y)}</b></span><span class="trd ${ch>.005?'up':ch<-.005?'dn':''}">${Math.abs(ch)<.005?'no change':(ch>0?'▲ +':'▼ −')+pct(Math.abs(ch))}</span><span class="yrrv">${fmtN(rv)}</span><span class="yrvs"><span class="yrvb"><i class="${vs!=null&&vs>=1?'ok':''}" style="width:${vs==null?0:Math.min(100,vs*100).toFixed(1)}%"></i></span><b class="${vs!=null&&vs>=1?'okt':'redt'}">${vs==null?'—':pct(vs)}</b></span></div>`}).join('');
   // what changed
-  const bl=r.bill,cong=bl?chips(`FY${bl.fy} ${billN()}: funded`,'ok',bl.got.length?bl.got:[])+(bl.got.length?'':`<div class="trpg"><span class="trlab">FY${bl.fy} ${billN()}</span><p class="trnone">Nothing you requested was funded.</p></div>`)+chips('Added by Congress','',bl.added)+chips('Not funded','no',bl.lost):`<div class="trpg"><span class="trlab">Congress</span><p class="trnone">No requests were in this year’s bill.</p></div>`;
+  const bl=r.bill,fh=bl&&S.fac==='US'?fnlHTML(bl.fy):'',cong=bl&&fh?`<div class="trpg"><span class="trlab">FY${bl.fy} ${billN()}: from request to paid</span>${fh}</div>`+chips('Added by Congress','',bl.added):bl?chips(`FY${bl.fy} ${billN()}: funded`,'ok',bl.got.length?bl.got:[])+(bl.got.length?'':`<div class="trpg"><span class="trlab">FY${bl.fy} ${billN()}</span><p class="trnone">Nothing you requested was funded.</p></div>`)+chips('Added by Congress','',bl.added)+chips('Not funded','no',bl.lost):`<div class="trpg"><span class="trlab">Congress</span><p class="trnone">No requests were in this year’s bill.</p></div>`;
   const sp=b.spend-a.spend,inc=b.inc-a.inc;
   const cnRows=[...r.cn.map(h=>[h.k<0?'Ended the truce early':CN_RUNGS[h.k].s+(h.f<1?' (eased by talks)':''),'step','redt']),['Pressure',`${Math.round(a.cn.heat)} → ${Math.round(b.cn.heat)} of 100`,b.cn.heat>a.cn.heat+.5?'redt':''],['Truce',r.truce?'holds':'none',r.truce?'okt':'']];
   const chg=cong+chips('Laws, rules and carve-outs','',r.laws.filter(x=>!(bl?.added||[]).some(t=>String(t).startsWith(x.kind+': '+x.n+','))).map(x=>`<em>${x.kind}:</em> ${x.n}`))+chips('Plants that started producing','ok',r.online)+chips('Bottlenecks cleared','ok',r.cleared.map(x=>`${LINES[x.c].n}: ${ND[x.id]?.n||'line capacity'}`))
@@ -6782,8 +6856,9 @@ function sankeyFlows(R,focus,mode,attr){const alpha=attr==='va'?.5:0;
 // shorter names where the full one will not fit a column of the flow chart (the tooltip keeps the full name)
 let SKID=0;
 const SKN={linters:'Cotton linters',chem:'Nitric acid & ammonia',propchem:'Propellant binders',nc:'Nitrocellulose',machine_tools:'Machine tools & presses',micro:'Rad-hard microelectronics',blades:'Turbine blades',fiber:'Optical fiber',composites:'Composites & motor cases',tantcap:'Capacitors & passives',sub_parts:'Sub valves & pumps'};
+const SKPREV={},RMO=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 function sankeySVG(R,focus,mode,attr){
-  const {links}=sankeyFlows(R,focus,mode,attr);
+  const {links}=sankeyFlows(R,focus,mode,attr),skK=focus+'|'+mode+'|'+attr,SKP0=SKPREV[skK],SKP1={},skAn=(k,c)=>{const o=SKP0?.[k];SKP1[k]=c;return o&&o!==c&&!RMO()?`<animate attributeName="fill" from="${o}" to="${c}" dur="1s" fill="freeze"/>`:''};
   if(!links.length)return '<div class="empty" style="color:#6b5a35">Nothing flows here this week.</div>';
   const W=1200,top=34,pad=6,nodeW=14,left=8,right=250,LS=17.5;
   const vin={},vout={};for(const l of links){vout[l.s]=(vout[l.s]||0)+l.v;vin[l.t]=(vin[l.t]||0)+l.v}
@@ -6822,7 +6897,7 @@ function sankeySVG(R,focus,mode,attr){
   ['Sources','Tier 1 · Raw','Tier 2 · Processed','Tier 3 · Components','Tier 4 · Subsystems','End items'].forEach((t,c)=>{svg+=`<text class="ch" x="${colX(c)}" y="18">${t}</text>`});svg+=`<line x1="0" x2="${W}" y1="25" y2="25" stroke="#cbbd95"/>`;
   links.forEach((l,i)=>{const a=pos[l.s],b=pos[l.t],x0=a.x+nodeW,x1=b.x,w=Math.max(.6,l.v*k),xm=(x0+x1)/2;
     const col=l.s.startsWith('S:')?SRC[l.s].c:mix(P[l.s]?.expo||0);
-    svg+=`<path class="lk" data-s="${l.s}" data-t="${l.t}" d="M${x0},${l.y0}C${xm},${l.y0} ${xm},${l.y1} ${x1},${l.y1}L${x1},${l.y1+w}C${xm},${l.y1+w} ${xm},${l.y0+w} ${x0},${l.y0+w}Z" fill="${col}" opacity=".42" data-tip="${nameOf(l.s)} → ${nameOf(l.t)}<br><b>${pct(l.v/total)}</b> of this view’s value"></path>`});
+    svg+=`<path class="lk" data-s="${l.s}" data-t="${l.t}" d="M${x0},${l.y0}C${xm},${l.y0} ${xm},${l.y1} ${x1},${l.y1}L${x1},${l.y1+w}C${xm},${l.y1+w} ${xm},${l.y0+w} ${x0},${l.y0+w}Z" fill="${col}" opacity=".42" data-tip="${nameOf(l.s)} → ${nameOf(l.t)}<br><b>${pct(l.v/total)}</b> of this view’s value">${skAn(l.s+'>'+l.t,col)}</path>`});
   svg+='</g>';SKID++;
   for(const id of ids){const p=pos[id],isL=id.startsWith('L:');
     const act=id.startsWith('S:')?'':isL?`data-a="flow" data-f="${id}"`:`data-a="node" data-n="${id}"`;
@@ -6830,7 +6905,7 @@ function sankeySVG(R,focus,mode,attr){
     if(isL){const o=R.out[id.slice(2)];tip+=` · output ${pct(o.n/Math.max(o.cap,1e-9))} of capacity${o.cap>o.n*1.001?`<br><span style="color:#e8a090">Hatched: ${pct(1-o.n/Math.max(o.cap,1e-9))} of capacity idle${o.bott?`, short of ${lc(ND[o.bott].n)}`:''}</span>`:''}`}else if(!id.startsWith('S:'))tip+=` · cover ${pct(Math.min(P[id].cover,9.99))} · PRC exposure ${pct(P[id].expo)}`;
     const uw=S.projects.filter(q=>{const d=PD[q.def];return d&&(isL?d.t.line===id.slice(2):d.t.node===id)}),fresh=(S.moves||[]).some(m=>m.acts.some(a=>a.t==='prj'&&PD[a.id]&&(isL?PD[a.id].t.line===id.slice(2):PD[a.id].t.node===id)));
     if(uw.length)tip+=`<br><span style='color:#9fd08a'>▲ ${uw.length} program${uw.length>1?'s':''} under way${fresh?', one started this quarter':''}: ${uw.slice(0,3).map(q=>projName(q)).join(', ')}${uw.length>3?'…':''}</span>`;
-    svg+=`<g class="nd" data-id="${id}" ${act} data-tip="${tipQ(tip.replace(' — ','<br>'))}"><rect x="${p.x}" y="${p.y}" width="${nodeW}" height="${p.h}" fill="${nodeCol(id)}" stroke="#2b241a" stroke-width=".5"/>`;
+    svg+=`<g class="nd" data-id="${id}" ${act} data-tip="${tipQ(tip.replace(' — ','<br>'))}"><rect x="${p.x}" y="${p.y}" width="${nodeW}" height="${p.h}" fill="${nodeCol(id)}" stroke="#2b241a" stroke-width=".5">${skAn('n:'+id,nodeCol(id))}</rect>`;
     if(p.g>0.5){const o=R.out[id.slice(2)],cut=ghostFull[id]>ghost[id]*1.001,yb=p.y+p.h+p.g;
       svg+=`<rect x="${p.x}" y="${p.y+p.h}" width="${nodeW}" height="${p.g}" fill="url(#skh)" stroke="#d0503f" stroke-width=".5"></rect>`;
       if(cut)svg+=`<path d="M${p.x-1},${yb-2} l${(nodeW+2)/4},4 l${(nodeW+2)/4},-4 l${(nodeW+2)/4},4 l${(nodeW+2)/4},-4" stroke="#efe6cf" stroke-width="3" fill="none"><title>Idle capacity, shortened to fit</title></path>`}
@@ -6840,7 +6915,7 @@ function sankeySVG(R,focus,mode,attr){
     const gap=(W-left-right-nodeW)/5-nodeW-10,mx=Math.floor(gap/6.1),nm1=nameOf(id),nm0=nm1.length>mx&&SKN[id]?SKN[id]:nm1.length>mx?nm1.replace(/ *\(.*\)$/,''):nm1,nm=!isL&&nm0.length>mx?nm0.slice(0,mx-1).trimEnd()+'…':nm0;
     svg+=isL?`<text x="${p.x+nodeW+5+dx}" y="${ty-6}"><tspan font-weight="600">${nm}</tspan><tspan x="${p.x+nodeW+5+dx}" dy="15" class="sub">${pct(R.out[id.slice(2)].n/Math.max(R.out[id.slice(2)].cap,1e-9))} of capacity in use</tspan></text>`:`<text x="${p.x+nodeW+4+dx}" y="${ty}">${nm}</text>`;
     svg+=`</g>`}
-  svg+='</svg>';
+  svg+='</svg>';SKPREV[skK]=SKP1;
   const sv=k2=>links.filter(l=>l.s===k2).reduce((s,l)=>s+l.v,0),st=Object.keys(SRC).reduce((s,k2)=>s+sv(k2),0)||1;
   const summary=Object.keys(SRC).filter(k2=>sv(k2)>0).map(k2=>`<span><i style="background:${SRC[k2].c}"></i>${SRC[k2].n} <b>${pct(sv(k2)/st)}</b></span>`).join('');
   return svg+`<div class="sklegend">${summary}<span><i style="background:linear-gradient(90deg,rgb(138,133,120),rgb(192,72,58))"></i>Redder link: more Chinese or Russian content</span><span><i style="background:#d0503f"></i>Red item: short or cut off</span><span><i style="background:url(#skh);background:repeating-linear-gradient(45deg,#d0503f 0 3px,#f0c4ba 3px 6px)"></i>Lost line output</span></div>`;
@@ -7882,7 +7957,7 @@ function facCard(x){const sl=slipF().f,yr=w=>dateOf(w).getFullYear();
     const its=permitItems(p,true,null).filter(i=>i.ph==='b'&&i.st!=='covered'),cnt=k=>its.filter(i=>i.st===k).length;
     const perm=its.length?`${cnt('issued')} of ${its.length} permits issued${cnt('stalled')?` · <span class="redt">${cnt('stalled')} stalled</span>`:''}${cnt('review')?` · ${cnt('review')} in review`:''}`:'Inside an existing permitted site';
     return `<div class="fkcard ${x.stalled?'fstall':''} trc" data-tn="${tn}" data-pu="${p.uid}"><div class="fch"><span class="fic">${x.stalled?'⛔':'🏗'}</span><div><b class="linkn" data-a="prog" data-u="${p.uid}">${projName(p)}</b><div class="mini">${facKind(def)} · makes <span class="linkn" data-a="node" data-n="${tn}">${tgt}</span>${p.inh?' · inherited':''}</div></div></div>
-      <div class="fsteps">${steps}</div>${bar}
+      <div class="fsteps">${steps}</div>${slipBar(p)}${bar}
       <div class="fln"><span class="${stC}">${stT}</span></div>
       <div class="fln mini"><span class="linkn" data-a="pmgo">📋 ${perm}</span></div>
       <div class="fln mini"><span class="xph" data-tip="At your track record so far; on schedule it would start in ${yr(S.w+remW(p))}.">Output from ~<b>${yr(Math.round(S.w+remW(p)*sl))}</b></span> (${yr(S.w+remW(p))} on schedule) · ${money(p.spent||0)} obligated</div></div>`}
@@ -8487,8 +8562,8 @@ function madeBody(){const R=S._R||production(false),P=R.P,f=S.mdF||'all';
 function flowBody(){
   const f=S.flowFocus||'all',m=S.flowMode||'det',at=S.flowAttr||'mat',fv=S.flowV||'diag';
   const B=(on,at2,lab,tip,ic)=>`<button class="${on?'on':''}" ${at2}${tip?` data-tip="${tipQ(tip)}"`:''}>${ic||''}<span>${lab}</span></button>`;
-  const vt=`<div class="skctl"><span class="lab">Display</span><div class="seg">${B(fv==='diag','data-a="flowv" data-v="diag"','Flow diagram','Material flowing from raw sources through each tier of the supply chain into end items')}${B(fv==='table','data-a="flowv" data-v="table"','Sourcing table','Every item: what share is made at home, by allies, by neutral countries and by China or Russia')}</div>`;
-  if(fv==='table')return vt+'</div>'+madeBody();
+  const vt=`<div class="skctl"><span class="lab">Display</span><div class="seg">${B(fv==='diag','data-a="flowv" data-v="diag"','Flow diagram','Material flowing from raw sources through each tier of the supply chain into end items')}${B(fv==='table','data-a="flowv" data-v="table"','Sourcing table','Every item: what share is made at home, by allies, by neutral countries and by China or Russia')}${B(fv==='cmp','data-a="flowv" data-v="cmp"',`Since ${S.src0?monYr(S.src0.w):'2027'}`,'How far each part has moved off Chinese and Russian supply since you took office')}</div>`;
+  if(fv==='table')return vt+'</div>'+madeBody();if(fv==='cmp')return vt+'</div>'+srcCmpHTML();
   return vt+`<span class="lab">End item</span><div class="chips">${B(f==='all','data-a="flow" data-f="all"','All end items')}${S.order.map(l=>B(f==='L:'+l,`data-a="flow" data-f="L:${l}"`,LINES[l].n,'',lineIcon(l,16,'lic sm'))).join('')}${f!=='all'&&!f.startsWith('L:')?B(1,'',ND[f].n):''}</div>
      <span class="lab">Measure</span><div class="row2"><span class="sublab">Band width</span>${f.startsWith('L:')?`<span class="skone">Not used with one end item: both measures draw the same picture. They differ when end items are compared, under <span class="linkn" data-a="flow" data-f="all">All end items</span> or for a part.</span>`:`<div class="seg">${B(m==='det','data-a="flowm" data-m="det"','Deterrence value','Each end item counts by how much it adds to deterrence, so a submarine outweighs a shell')}${B(m==='out','data-a="flowm" data-m="out"','Output volume','Each end item counts by its output relative to the 2027 US production rate')}</div>`}
      <span class="sublab">Credit value to</span><div class="seg">${B(at==='mat','data-a="flowa" data-m="mat"','Raw-material origin','All value traced down to where the raw material came from')}${B(at==='va','data-a="flowa" data-m="va"','Each manufacturing step','Each domestic manufacturing step keeps half the value of its output; the rest traces upstream')}</div></div>
@@ -10485,7 +10560,7 @@ function renderGame(){
     const remain=p.dur.slice(p.stage).reduce((a,b)=>a+b,0)-p.prog;
     if(++pn===4)pr+=`<button class="btn phmore phf${phShut('progs')}" data-a="phf" data-k="progs">${UIP.ph?.progs?'Show fewer programs':`Show all ${S.projects.length} programs`}</button>`;
     pr+=`<div class="pcard trc ${pn>3?'phx ':''}${def.ally?'ally':''} ${p.inh?'inh':''}${inhF(p)?' pinh':''}" data-tn="${def.t.node||'L:'+def.t.line}" data-pu="${p.uid}"><div class="ph"><b class="linkn" style="color:inherit" data-a="prog" data-u="${p.uid}">${def.ally?'🤝 ':p.inh?'📜 ':''}${projName(p)}</b><span class="dim">${def.ally?'allied ':''}${tgt}${p.ct?` · ${CONTRACTS[p.ct.k].ic}${BUILDERS[p.ct.b].ic}`:''}</span><span class="prem" data-tip="${tipQ(`Done ${estDate(S.w+remain)} at the earliest: at least ${yrs(remain)} to go${p.inh?'. Begun before 2027.':''}`)}">${estDate(S.w+remain)}</span>${comOf(p)!=null&&p.com<50?`<span class="comchip ${p.com<COM_ASK?'bad':''}" data-tip="Builder commitment ${Math.round(p.com)} of 100: ${comWord(p.com).toLowerCase()}. Open the program for why.">builder ${Math.round(p.com)}</span>`:''}</div>
-      <div class="pipe">${STAGES.map((s,i)=>`<div class="${p.dur[i]===0?'skip':i<p.stage?'done':i===p.stage?'cur':''}" data-tip="${tipQ(`<b>${STAGE_L[s]}</b>${p.dur[i]===0?' · not needed for this one':i<p.stage?' · done':i===p.stage?' · now':''}<br>${STAGE_WHY[s]}`)}">${STAGE_N[s]}</div>`).join('')}</div><div class="prog"><i style="width:${Math.min(100,p.prog/D*100)}%"></i></div>`;
+      <div class="pipe">${STAGES.map((s,i)=>`<div class="${p.dur[i]===0?'skip':i<p.stage?'done':i===p.stage?'cur':''}" data-tip="${tipQ(`<b>${STAGE_L[s]}</b>${p.dur[i]===0?' · not needed for this one':i<p.stage?' · done':i===p.stage?' · now':''}<br>${STAGE_WHY[s]}`)}">${STAGE_N[s]}</div>`).join('')}</div>${slipBar(p)||`<div class="prog"><i style="width:${Math.min(100,p.prog/D*100)}%"></i></div>`}`;
     if(p.obs.length){pr+=obsBlock(OD[p.obs[0].id],p.obs[0],'opt',p.uid);if(p.obs.length>1)pr+=`<div class="queued">+${p.obs.length-1} more queued</div>`}
     else if(p.pkg)pr+=`<div class="queued">🏛 In the FY${FYOF(p.pkg)} request · Congress votes ~${fmtDate(pkgWhen())} · ${money(p.req)} <button class="btn sm" data-a="bill">Work the bill</button></div>`;
     else if(p.apw)pr+=`<div class="queued">🏛 Authorized · awaits appropriations ~${fmtDate(apWhen())} · ${money(p.req)}</div>`;
@@ -10519,9 +10594,9 @@ function renderGame(){
    <div class="hmrows">${pcParts().map(([n,v,t])=>`<div class="hmr" data-tip="${tipQ(t)}"><span>${n}</span><b class="${v>=0?'green':'red'}">${v>=0?'+':'−'}${fmt(Math.abs(v*52),0)}/yr</b></div>`).join('')}
     <div class="hmr tot"><span>This year so far</span><b>+${fmt(pY.inc,0)} earned · ${pY.sp>=.5?`−${fmt(pY.sp,0)} spent`:'none spent'}${Math.abs(pY.ev)>=.5?` · ${pY.ev>0?'+':'−'}${fmt(Math.abs(pY.ev),0)} from events`:''}</b></div></div>
    <div class="sect"><span class="linkn" data-a="why" data-k="strain" style="color:inherit">Civilian Strain →</span><span>${Math.round(S.strain)} / 100</span></div>
-   <div class="meter"><span>Strain</span><div class="bar"><i style="left:0;width:${S.strain}%;background:${S.strain>60?'var(--red)':'#a07a40'}"></i><i style="left:30%;width:1px;background:#dcc78e"></i><i style="left:50%;width:1px;background:#dcc78e"></i><i style="left:70%;width:1px;background:var(--red)"></i></div><b>${Math.round(S.strain)}</b></div>
+   <div class="meter smtr" data-tip="${tipQ('<b>What strain does</b><br>Above 30, shortages make the news; above 50, Congress holds a hearing and voters punish shortages at the next election; above 70, a backlash. Strikes, injunctions and import controls add strain once.')}"><span>Strain</span><div class="bar"><em style="left:30%">News</em><em style="left:50%">Hearing</em><em style="left:70%">Backlash</em><i style="left:0;width:${S.strain}%;background:${S.strain>60?'var(--red)':'#a07a40'}"></i><i style="left:30%;width:1px;background:#dcc78e"></i><i style="left:50%;width:1px;background:#dcc78e"></i><i style="left:70%;width:1px;background:var(--red)"></i></div><b>${Math.round(S.strain)}</b></div>
    <div class="hmrows">${sParts.map(([n,v])=>`<div class="hmr"><span>${n}</span>${v===0?'<b class="amber">Paused</b>':`<b class="${v>0?'red':'green'}">${v>0?'+':'−'}${fmt(Math.abs(v*52),v*52<10&&v*52>-10?1:0)}/yr</b>`}</div>`).join('')}</div>
-   <div class="mini hmnote"><span class="xph" data-tip="${tipQ('<b>What strain does</b><br>Above 30, shortages make the news; above 50, Congress holds a hearing and voters punish shortages at the next election; above 70, a backlash. Strikes, injunctions and import controls add strain once.')}">News at 30, a hearing at 50, a backlash at 70.</span> <span class="linkn" data-a="view" data-v="stats">What every number does →</span></div>${prioHTML(P)}
+   <div class="mini hmnote"><span class="linkn" data-a="view" data-v="stats">What every number does →</span></div>${prioHTML(P)}
    ${soon.length?`<div class="sect"><span>Coming up</span><span></span></div><div class="hmrows">${soon.slice(0,5).map(([n,w])=>`<div class="hmr"><span>${n}</span><b>${fmtDate(w)}</b></div>`).join('')}</div>`:''}
    ${ew?`<div class="sect"><span>🗳 Next election</span><span>${fmtDate(ew)}</span></div><div class="hmrows"><div class="hmr"><span>${dateOf(ew).getFullYear()%4===0?'Presidential':'Midterm'} · odds the result helps you</span><b class="${eo>=.5?'green':'red'}">${pct(eo)}</b></div></div>
    <div class="mini hmnote">It does not touch the NDAA, which passes with both parties. ${dateOf(ew).getFullYear()%4===0?'A good result brings +25 PC. A bad one costs 20 PC, delays a stand-alone bill on the floor, and brings a new administration that can reverse executive actions you have not written into law.':'A good result brings +15 PC, a bad one −15.'} Plants at full rate raise the odds (now ${fullPlants()}); strain above 30 lowers them.</div>`:''}`;
@@ -11462,6 +11537,7 @@ if(a==='tguide'&&!S){TGUIDE=b.dataset.m==='on';renderTitle();return}
     case 'cseg':S.cseg=b.dataset.v;break;
     case 'bill':S.view='ndaa';if(S.modal&&S.modal!=='end'&&!S.queue.length){S.modal=null;S.navBack=[]}break;
     case 'refadd':refAdd(b.dataset.r,b.dataset.k==='rider');break;
+    case 'fnlfy':S.fnlFY=+b.dataset.v;S._vdirty=true;break;
     case 'plandrop':S.plan=plans().filter(x=>x.key!==b.dataset.k);S._vdirty=true;break;
     case 'plancfg':{const c=planCfg();if(b.dataset.k==='late')c.late=b.dataset.v;else{c.renew=+b.dataset.v;S.autoR={}}S._vdirty=true;break}
     case 'autor':(S.autoR=S.autoR||{})[b.dataset.c]=autoRenew(b.dataset.c)?0:1;S._vdirty=true;break;
