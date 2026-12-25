@@ -1615,7 +1615,7 @@ svg.vic.ei{width:1.05em;height:1.05em;vertical-align:-.17em;margin:0 .28em 0 0;d
 #top .undob{margin-right:4px;white-space:nowrap}
 .mvlead{border-left:3px solid var(--gold)!important}.mvlead .trh b{font-size:17px}.mvnone .trh{border-bottom:0;margin-bottom:0}
 @media (max-width:760px){body.tiptouch #tip{max-width:calc(100vw - 24px)!important}[data-tip]:not([data-a]){-webkit-tap-highlight-color:rgba(201,149,42,.25)}}
-@media (hover:none){.xpi{min-height:24px}}
+@media (hover:none){[data-a]{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}.lphint{margin:0 0 8px;color:#6b5a35}.xpi{min-height:24px}}
 body.g-no-strain #top [data-k="strain"],body.g-no-lev #top [data-k="lev"],body.g-no-expo #top [data-k="expo"],body.g-no-req #top [data-k="req"]{display:none}
 .t3-optg{grid-template-columns:repeat(3,1fr)}
 /* the process strip: one grid, equal boxes, numbered in order, odds at the foot of each */
@@ -6527,7 +6527,7 @@ function trnQuiet(r){const {a,b}=r,inW=w=>w>a.w&&w<=b.w,n1=turnEndW(b.w),soon=w=
   if(a.mgn!=null&&b.mgn!=null&&Math.abs(b.mgn-a.mgn)>=.001||Math.abs(b.race-a.race)>=.005)return false;
   const L=reqLock(),x=budExpiring(),sc=S.scen&&SCD[S.scen];if(L&&!L.locked&&!L.n&&soon(L.w)||x.amt>=.05&&soon(x.w)||S.fac==='US'&&soon(pkgWhen())||sc&&(soon(sc.mid)||soon(sc.dl))||S.bill)return false;
   return true}
-function trnShow(){if(S.trnRep?.quiet){toast(`<b>${turnLabel(S.trnRep.a.w)}: a quiet quarter</b><br><span class="dim">Nothing finished, broke or falls due. Click for the report.</span>`,'',{a:'trnopen'},6500);return}S.modal='turn'}
+function trnShow(){if(touchy()&&!S.trnRep?.quiet){UIP.lpN=(UIP.lpN||0)+1;uiSave()}if(S.trnRep?.quiet){toast(`<b>${turnLabel(S.trnRep.a.w)}: a quiet quarter</b><br><span class="dim">Nothing finished, broke or falls due. Click for the report.</span>`,'',{a:'trnopen'},6500);return}S.modal='turn'}
 function turnCtl(){const pend=decisionsPending(),run=S.turnEnd!=null&&S.speed>0,mid=S.turnEnd!=null&&!S.speed;
   if(S.over)return S.replay||S.histMode?'':`<button class="turnbtn endbtn" data-a="endrep" data-tip="${tipQ('The game ended on '+fmtDate(S.w)+'. Browse the record as you like; nothing more can change.')}">${vic('ndaa')} After-action report</button>`;
   return `<button class="turnbtn ${pend&&!run?'blocked':''} ${waitingToStart()?'go-pulse':''}" data-a="${run?'tpause':'turn'}" data-tip="${tipQ(run?'Pause.':pend?`${pend} decision${pend>1?'s':''} waiting. Click to open ${pend>1?'the most urgent':'it'}; once decided, continue. Nothing is decided for you.`:mid?`Continue to the end of the quarter, ${fmtDate(S.turnEnd)}.`:`Play the next three months, to ${fmtDate(turnEndW())}. Time stops for anything that needs you. Space works too.`)}">${run?'❚❚ Pause':pend?`Decide ${pend} first`:mid?`Continue ▸ <span class="tnl">to ${fmtDate(S.turnEnd).replace(/ \d{4}$/,'')}</span>`:`Next ▸ <span class="tnl">${turnLabel(S.w)}</span>`}</button>`}
@@ -6564,6 +6564,7 @@ function turnHTML(){const r=S.trnRep;if(!r)return '';const {a,b}=r,w0=a.w,inW=w=
   {const cn=cnNext();if(cn&&cn.yrsTo>=0&&cn.yrsTo<=1)ahead.push(`${FLAGS.cn} Beijing could reach its next step, ${cn.nx.s.toLowerCase()}, within ${cn.yrsTo<.25?'a few months':Math.round(cn.yrsTo*12)+' months'}${cn.mine?`; your plants replacing Chinese supply add ${cn.mine} pressure a year`:''}. Hedges: stockpile buys (a year of supply for these minerals), the minerals partnership, talks.`)}
   const aheadH=ahead.length?ahead.slice(0,8).map(x=>`<div class="tra">${x}</div>`).join(''):'<p class="trnone">Nothing scheduled. A good time to start programs or push a reform.</p>';
   return `<div class="paper wide yrp trp"><div class="hd"><span class="ic">${vic('turn',22)}</span>Quarterly Report · ${turnLabel(w0)}</div><div class="bd">
+   ${touchy()&&(UIP.lpN||0)<3?'<p class="mini lphint">On a touch screen, press and hold a button to see what it does.</p>':''}
    <div class="trts">${tile('Margin over doing nothing',mgnF(b.mgn??(b.w===S.w?margin()?.v:null)),a.mgn!=null&&b.mgn!=null?dl(a.mgn*100,b.mgn*100,v=>fmt(v,1)+' pt'):'<i class="trd">averaged 2027–2035</i>',MGN_TIP)}${tile('Share of the requirement',pct(b.race),dl(a.race*100,b.race*100,v=>fmt(v,1)+' pt'),'You and your allies, against what the plan requires.')}${tile('Budget',money(S.budget),dl(a.budget,b.budget,v=>money(v)))}${tile('Political Capital',Math.floor(S.pc),dl(a.pc,b.pc,v=>fmt(v,0)))}</div>
    ${r.moves?.length?`<div class="trcol mvrep mvlead"><div class="trh"><b>What your moves set in motion</b><span>what each did, and what it does by 2035</span></div>${mvRows(r.moves,0,r)}</div>`:`<div class="trcol mvrep mvlead mvnone"><div class="trh"><b>You made no moves this quarter</b><span>the brief on Command has three worth making</span></div></div>`}
    <div class="trgrid">
@@ -11347,12 +11348,14 @@ function mnav(){let el=document.getElementById('mnav');if(!S||S.over&&S.modal===
   const m=closable(),must=S.modal&&!m,home=S.view==='cmd'&&!S.modal;
   const h=`<button data-a="${m?'close':'goback'}" ${m||S.navH?.length?'':'disabled'}>${m?'✕ Close':'‹ Back'}</button><button data-a="home" ${home||must?'disabled':''}>⌂ Command</button>${undoOK()?'<button data-a="undo">↶ Undo</button>':''}`;if(el.innerHTML!==h)el.innerHTML=h}
 // a finger that lands on a button may be starting a scroll: act only when it lifts without moving and the browser did not scroll
-let TAP=null;
-document.addEventListener('pointerup',e=>{if(e.pointerType!=='touch'||!TAP)return;const t=TAP;TAP=null;if(Math.hypot(e.clientX-t.x,e.clientY-t.y)>10||Date.now()-t.t>900||!t.tg.isConnected)return;
+let TAP=null,LPT=null;function touchy(){return matchMedia('(hover: none)').matches}
+document.addEventListener('pointermove',e=>{if(e.pointerType==='touch'&&TAP&&Math.hypot(e.clientX-TAP.x,e.clientY-TAP.y)>10)clearTimeout(LPT)},true);
+document.addEventListener('pointerup',e=>{if(e.pointerType==='touch')clearTimeout(LPT);if(e.pointerType!=='touch'||!TAP)return;const t=TAP;TAP=null;if(Math.hypot(e.clientX-t.x,e.clientY-t.y)>10||Date.now()-t.t>900||!t.tg.isConnected)return;
   const ev=new PointerEvent('pointerdown',{bubbles:true,cancelable:true,button:0,pointerType:'touch',clientX:e.clientX,clientY:e.clientY});ev._tap=1;t.tg.dispatchEvent(ev)});
-document.addEventListener('pointercancel',()=>{TAP=null});addEventListener('scroll',()=>{TAP=null},true);document.addEventListener('toggle',e=>{const d=e.target;if(S&&d.classList?.contains('pdhow')){(S.howOpen=S.howOpen||{})[d.dataset.d]=d.open;const sp=d.querySelector('summary h5 span');if(sp)sp.innerHTML=sp.innerHTML.replace(/click to (open|fold)/,'click to '+(d.open?'fold':'open'))}},true);addEventListener('resize',()=>{try{topFit()}catch(e){}});
+document.addEventListener('pointercancel',()=>{TAP=null;clearTimeout(LPT)});addEventListener('scroll',()=>{TAP=null},true);document.addEventListener('toggle',e=>{const d=e.target;if(S&&d.classList?.contains('pdhow')){(S.howOpen=S.howOpen||{})[d.dataset.d]=d.open;const sp=d.querySelector('summary h5 span');if(sp)sp.innerHTML=sp.innerHTML.replace(/click to (open|fold)/,'click to '+(d.open?'fold':'open'))}},true);addEventListener('resize',()=>{try{topFit()}catch(e){}});
 document.addEventListener('pointerdown',e=>{
-  if(e.pointerType==='touch'&&!e._tap&&e.isTrusted){TAP={x:e.clientX,y:e.clientY,t:Date.now(),tg:e.target};return}
+  if(e.pointerType==='touch'&&!e._tap&&e.isTrusted){const T={x:e.clientX,y:e.clientY,t:Date.now(),tg:e.target};TAP=T;clearTimeout(LPT);
+    const tb=e.target.closest?.('[data-tip]');if(tb&&tb.closest('[data-a]')&&tb.dataset.tip)LPT=setTimeout(()=>{if(TAP!==T||!tb.isConnected)return;TAP=null;lastPt=null;showTip(tb.dataset.tip,T.x,T.y);document.body.classList.add('tiptouch')},450);return}
   if(e.button!==0)return;if(e.target===ov&&closable()){if(S.modal==='pv'){const k=S.pvBack||{};S.modal=k.m||null;if(k.sel)S.sel=k.sel;S.pvBack=null}else if(S.modal==='prog'&&S.progBack){S.modal=S.progBack.m;S.sel=S.progBack.sel||S.sel;S.progBack=null}else if(!closeToReport()){S.modal=null;S.navBack=[]}render();return}if(e.target.classList?.contains('ov2')){S.modal=S.ctBack||null;S.ct=null;render();return}
   const b=e.target.closest('[data-a]');if(!b||b.disabled)return;
   if(b.dataset.a==='launch'||b.dataset.a==='pvopen')S.siteFor=b.closest('.sitep')&&String(S.siteSel)[0]!=='u'?+S.siteSel:b.closest('.pvwin,.ctp')?S.siteFor:null;
