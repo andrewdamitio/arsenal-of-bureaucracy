@@ -1091,7 +1091,7 @@ body.logmin #main{height:calc(100vh - 56px - 38px - 34px)}body.logmin.hasdec #ma
 .trts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 12px}
 .trt{display:flex;flex-direction:column;gap:3px;padding:9px 12px;background:#f7f0dd;border:1px solid #cdb98a;border-radius:3px}.trt>span{font:var(--ds-lab-f);letter-spacing:.01em;text-transform:none;color:var(--ds-lab)}.trt>b{font:var(--ds-num);color:#2b241a}
 .trd{font:600 12px "Segoe UI",system-ui,sans-serif;font-style:normal;color:#7a6a48;white-space:nowrap}.trd.up{color:#2f7a2a}.trd.dn{color:#b0281a}
-.vsleg{display:flex;flex-wrap:wrap;gap:4px 18px;margin:2px 0 0 40px;font:12.5px var(--f-body);color:#5a4e38}.vsleg span{display:inline-flex;align-items:center;gap:6px}.trgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin:0 0 10px;align-items:start}
+.vsleg{display:flex;flex-wrap:wrap;gap:4px 18px;margin:2px 0 0 40px;font:12.5px var(--f-body);color:#5a4e38}.vsleg span{display:inline-flex;align-items:center;gap:6px}.trmorebtn{display:flex;align-items:baseline;gap:10px;width:100%;margin:2px 0 10px;padding:8px 12px;background:#efe5cc;border:1px solid #d6c79f;border-radius:4px;font:600 13px var(--f-body);color:#5a2a1c;cursor:pointer;text-align:left}.trmorebtn span{font-weight:400;color:#6b5a35}.trmorebtn:hover{background:#e8dcbc}.trgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin:0 0 10px;align-items:start}
 .trcol{min-width:0;background:#f7f0dd;border:1px solid #cdb98a;border-radius:3px;padding:10px 12px}
 .trh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:6px;padding-bottom:6px;border-bottom:1px solid #cdb98a}.trh b{font:var(--ds-t1);color:#2b241a}.trh span{font:var(--ds-lab-f);letter-spacing:.01em;text-transform:none;color:var(--ds-lab);white-space:nowrap}
 .trsub,.trlab{display:block;font:var(--ds-lab-f);letter-spacing:.01em;text-transform:none;color:var(--ds-lab);margin:8px 0 3px}.trh+.trsub{margin-top:2px}
@@ -5955,7 +5955,7 @@ const GUIDE={
   {sel:'.turnbtn',t:'Play your first two months',x:'It plays two months and stops for anything that needs you.',do:'Press <b>Next</b>, top right.',wait:()=>S.turnEnd!=null||S.trnRep},
   {dyn:1,wait:()=>S.modal==='turn'},
   {sel:'#ov .mvlead',t:'What your moves did',x:'The bimonthly report opens with your moves: what each did, and what it does by 2035.',next:1},
-  {sel:'#ov .yrp',t:'The bimonthly report',x:'Below: what changed, what is coming, problems your programs hit, and the news. Then play on.',next:1},
+  {sel:'#ov .yrp',t:'The bimonthly report',x:'Below: what finished and what broke, and what comes next. <b>More</b> holds the map, the news and the rest. Then play on.',next:1},
   {t:'You have the controls',x:'<p>That is the loop: find what holds your lines back, fix it, play two months, look again. Keep in mind:</p><ul class="tut-l"><li><b>Shared parts first</b>: one scarce part can hold back several lines</li><li><b>Secure what China can cut</b> before Beijing cuts it</li><li><b>Start plants early</b>: they take years. The rules that slow them are on Rules & Policy.</li></ul><p>The tutorial comes back when something new matters, and every other tab has a <b>Tour this tab</b> button.</p>',next:1}]},
  stuck:{n:'A stuck program',when:()=>(decisionsPending()&&document.getElementById('decbar')&&S.projects.some(p=>p.obs.length&&!p.obs[0].wait))||S.w>=PLAY0+18,
   start:()=>{const p=S.projects.find(p=>p.obs.length&&!p.obs[0].wait),L=p&&OD[p.obs[0].id]?.layer,D=L&&DOMAINS.find(d=>d.layers.includes(L));S.domOpen={[D?D.id:'permit']:1}},
@@ -6499,7 +6499,7 @@ function tick0(){
   {const R0=S._R||production(false);(S.resH=S.resH||[]).push({race:raceIdx(R0.out)*100,budget:S.budget,short:S.order.filter(c=>R0.out[c].bott).length,expo:(S.exposure||0)*100,lev:S.lev,strain:S.strain});if(S.resH.length>4)S.resH.shift()}
   pcPost();
   if(!S.histMode&&dateOf(S.w+1).getFullYear()>dateOf(S.w).getFullYear())S._yrDue=1; // the year in review closes the calendar year
-  if(S._yrDue){S._yrDue=0;yrOpen()}
+  if(S._yrDue){S._yrDue=0;if(TURN()&&S.turnEnd!=null&&S.turnEnd-S.w<=4)S._yrPend=1;else yrOpen()} // in a turn ending within days, it opens at the turn's end in place of the bimonthly report
   if(S.queue.length&&!S.sim)S.speed=0;
   if(S.scen&&!S.scenMid&&!S.scenRes&&S.w>=SCD[S.scen].mid)scenMidJudge();
   if(S.scen&&!S.scenRes&&S.w>=SCD[S.scen].dl)scenJudge();
@@ -6517,7 +6517,16 @@ function trnSnap(){const R=S._R||production(false),out={};for(const c in LINES)o
   return {w:S.w,race:raceIdx(R.out),out,short:S.order.filter(c=>R.out[c].bott).length,pc:S.pc,budget:S.budget,cred:credOf(),mgn:margin()?.v??null}}
 function turnGo(){if(!TURN()||S.over)return;if(S.tut&&!S.tut.solo&&S.tut.i<TUT.findIndex(x=>x.sel==='.turnbtn')){toast('<b>Follow the tutorial</b><br><span class="dim">It will ask you to play on soon, or end the tutorial.</span>');return}if(decisionsPending()){decFirst();return}
   if(S.turnEnd==null){S.turnEnd=turnEndW();S.trn0=trnSnap()}S.modal=null;S.speed=S.tspd||3}
-function turnDone(){S.speed=0;S._blHi=null;const a=S.trn0||trnSnap();S.turnEnd=null;S.trnRep={a,b:trnSnap(),rolls:(S.rolls||[]).filter(x=>!x.shown),moves:S.moves||[]};S.moves=[];S.mvAll=false;for(const x of S.rolls||[])x.shown=1;if((S.modal&&S.modal!=='turn')||S.queue.length||decisionsPending())S._trnDue=1;else S.modal='turn'}
+function turnDone(){S.speed=0;S._blHi=null;const a=S.trn0||trnSnap();S.turnEnd=null;S.trnRep={a,b:trnSnap(),rolls:(S.rolls||[]).filter(x=>!x.shown),moves:S.moves||[]};S.moves=[];S.mvAll=false;for(const x of S.rolls||[])x.shown=1;
+  if(S._yrPend){S._yrPend=0;yrOpen();if(S.yrRev&&S.modal==='year'){S.yrRev.trn=1;return}}
+  S.trnRep.quiet=trnQuiet(S.trnRep);if((S.modal&&S.modal!=='turn')||S.queue.length||decisionsPending())S._trnDue=1;else trnShow()}
+// a quiet two months (nothing finished, broke, moved the score or falls due next turn, and no moves of yours) gets a toast, not the report
+function trnQuiet(r){const {a,b}=r,inW=w=>w>a.w&&w<=b.w,n1=turnEndW(b.w),soon=w=>w>=b.w&&w<n1;if(S.tut||a.w<=PLAY0+1||r.moves?.length||r.rolls?.length)return false;
+  if(S.done.some(x=>inW(x.w)&&!x.inh)||S.gone.some(x=>inW(x.w))||S.log.some(l=>inW(l.w)&&String(l.m).startsWith('⛔')))return false;
+  if(a.mgn!=null&&b.mgn!=null&&Math.abs(b.mgn-a.mgn)>=.001||Math.abs(b.race-a.race)>=.005)return false;
+  const L=reqLock(),x=budExpiring(),sc=S.scen&&SCD[S.scen];if(L&&!L.locked&&!L.n&&soon(L.w)||x.amt>=.05&&soon(x.w)||S.fac==='US'&&soon(pkgWhen())||sc&&(soon(sc.mid)||soon(sc.dl))||S.bill)return false;
+  return true}
+function trnShow(){if(S.trnRep?.quiet){toast(`<b>${turnLabel(S.trnRep.a.w)}: a quiet two months</b><br><span class="dim">Nothing finished, broke or falls due. Click for the report.</span>`,'',{a:'trnopen'},6500);return}S.modal='turn'}
 function turnCtl(){const pend=decisionsPending(),run=S.turnEnd!=null&&S.speed>0,mid=S.turnEnd!=null&&!S.speed;
   if(S.over)return S.replay||S.histMode?'':`<button class="turnbtn endbtn" data-a="endrep" data-tip="${tipQ('The game ended on '+fmtDate(S.w)+'. Browse the record as you like; nothing more can change.')}">${vic('ndaa')} After-action report</button>`;
   return `<button class="turnbtn ${pend&&!run?'blocked':''} ${waitingToStart()?'go-pulse':''}" data-a="${run?'tpause':'turn'}" data-tip="${tipQ(run?'Pause.':pend?`${pend} decision${pend>1?'s':''} waiting. Click to open ${pend>1?'the most urgent':'it'}; once decided, continue. Nothing is decided for you.`:mid?`Continue to the end of the two months, ${fmtDate(S.turnEnd)}.`:`Play the next two months, to ${fmtDate(turnEndW())}. Time stops for anything that needs you. Space works too.`)}">${run?'❚❚ Pause':pend?`Decide ${pend} first`:mid?`Continue ▸ <span class="tnl">to ${fmtDate(S.turnEnd).replace(/ \d{4}$/,'')}</span>`:`Next ▸ <span class="tnl">${turnLabel(S.w)}</span>`}</button>`}
@@ -6533,12 +6542,13 @@ function turnHTML(){const r=S.trnRep;if(!r)return '';const {a,b}=r,w0=a.w,inW=w=
   const done=S.done.filter(x=>inW(x.w)&&!x.inh),gone=S.gone.filter(x=>inW(x.w)),stages=[];
   for(const p of S.projects)for(const e of p.h||[])if(e.st!=null&&inW(e.w)&&e.st>0)stages.push([projName(p),STEP_N[STAGES[e.st]]]);
   const chips=(lab,cls,xs)=>xs.length?`<div class="trpg"><span class="trlab">${lab}</span><div class="trchips">${xs.map(x=>`<span class="trchip ${cls}">${x}</span>`).join('')}</div></div>`:'';
-  const progH=chips('Finished','ok',done.map(x=>`🏭 ${x.nm}`))+chips('Lost','no',gone.map(x=>`✖ ${x.nm} <em>${x.cancelled||'canceled'}</em>`))+chips('Moved to a new stage','',stages.slice(0,10).map(([n,st])=>`${n} <em>▸ ${st.toLowerCase()}</em>`).concat(stages.length>10?[`<em>+${stages.length-10} more</em>`]:[]));
+  const fbH=chips('Finished','ok',done.map(x=>`🏭 ${x.nm}`))+chips('Lost','no',gone.map(x=>`✖ ${x.nm} <em>${x.cancelled||'canceled'}</em>`));
+  const progH=chips('Moved to a new stage','',stages.slice(0,10).map(([n,st])=>`${n} <em>▸ ${st.toLowerCase()}</em>`).concat(stages.length>10?[`<em>+${stages.length-10} more</em>`]:[]));
   // what happened: problems your programs hit, and the news
   const L=S.log.filter(l=>inW(l.w)&&(l.cls==='good'||l.cls==='bad'||l.cls==='ev')&&!/ ✘ failed$/.test(l.m)&&!(/^\s*→ /.test(l.m)&&ACK_RE.test(l.m.replace(/^\s*→ /,'')))),probs=L.filter(l=>l.m.startsWith('⛔')),news=L.filter(l=>!l.m.startsWith('⛔'));
   const row=(l,cls)=>`<div class="trn ${cls}"><span class="trdt">${sd(l.w)}</span><span>${linkify(l.m.replace(/^⛔ /,''))}</span></div>`;
   const more=(n,k)=>n>k?`<div class="trmore">+ ${n-k} more in the Timeline</div>`:'';
-  const probH=probs.length?probs.slice(0,8).map(l=>row(l,'prob')).join('')+more(probs.length,8):'<p class="trnone">No new problems in these two months.</p>';
+  const probH=probs.length?probs.slice(0,5).map(l=>row(l,'prob')).join('')+more(probs.length,5):'<p class="trnone">No new problems in these two months.</p>';
   const newsH=news.length?news.slice(0,8).map(l=>row(l,l.cls)).join('')+more(news.length,8):'<p class="trnone">A quiet two months.</p>';
   const n0=b.w,n1=turnEndW(n0),inN=w=>w>=n0&&w<n1,sc=S.scen&&SCD[S.scen],ahead=[];
   {const L=reqLock();if(L&&!L.locked&&inN(L.w))ahead.push(`🏛 The committees mark up the FY${L.fy} ${billN()} around ${fmtDate(L.w)}, and your request locks then. ${L.n?`It holds ${L.n} item${L.n===1?'':'s'}.`:'<span class="redt">It is empty.</span>'}`)}
@@ -6554,21 +6564,22 @@ function turnHTML(){const r=S.trnRep;if(!r)return '';const {a,b}=r,w0=a.w,inW=w=
   const aheadH=ahead.length?ahead.slice(0,8).map(x=>`<div class="tra">${x}</div>`).join(''):'<p class="trnone">Nothing scheduled. A good time to start programs or push a reform.</p>';
   return `<div class="paper wide yrp trp"><div class="hd"><span class="ic">${vic('turn',22)}</span>Bimonthly Report · ${turnLabel(w0)}</div><div class="bd">
    <div class="trts">${tile('Margin over doing nothing',mgnF(b.mgn??(b.w===S.w?margin()?.v:null)),a.mgn!=null&&b.mgn!=null?dl(a.mgn*100,b.mgn*100,v=>fmt(v,1)+' pt'):'<i class="trd">averaged 2027–2035</i>',MGN_TIP)}${tile('Share of the requirement',pct(b.race),dl(a.race*100,b.race*100,v=>fmt(v,1)+' pt'),'You and your allies, against what the plan requires.')}${tile('Budget',money(S.budget),dl(a.budget,b.budget,v=>money(v)))}${tile('Political Capital',Math.floor(S.pc),dl(a.pc,b.pc,v=>fmt(v,0)))}</div>
-   ${r.moves?.length?`<div class="trcol mvrep mvlead"><div class="trh"><b>What your moves set in motion</b><span>what each did, and what it does by 2035</span></div>${mvRows(r.moves,0,r)}</div>`:`<div class="trcol mvrep mvlead mvnone"><div class="trh"><b>You made no moves in the last two months</b><span>the brief below has three worth making</span></div></div>`}
-   ${trnMap(w0,b.w)}
+   ${r.moves?.length?`<div class="trcol mvrep mvlead"><div class="trh"><b>What your moves set in motion</b><span>what each did, and what it does by 2035</span></div>${mvRows(r.moves,0,r)}</div>`:`<div class="trcol mvrep mvlead mvnone"><div class="trh"><b>You made no moves in the last two months</b><span>the brief on Command has three worth making</span></div></div>`}
    <div class="trgrid">
-    <div class="trcol"><div class="trh"><b>What changed</b><span>${turnLabel(w0)}</span></div><div class="trsub">Output per year</div>${outH}${progH}</div>
+    <div class="trcol"><div class="trh"><b>What finished and what broke</b><span>${done.length+gone.length+probs.length?turnLabel(w0):'nothing'}</span></div>${fbH}${probH}</div>
     <div class="trcol"><div class="trh"><b>Coming next</b><span>${turnLabel(n0)}</span></div>${aheadH}</div>
    </div>
-   ${cbRep(w0,b.w)}
    ${apRep(w0,b.w)}
-   <div class="trcol trass"><div class="trh"><b>Assessment</b><span>where things stand</span></div>${sitFindings()}</div>
-   ${tbHTML(1)}
-   ${rollsHTML(r.rolls||[],'Your odds in these two months')}
+   <button class="trmorebtn" data-a="trmore" aria-expanded="${!!UIP.trnMore}">${UIP.trnMore?'▾ Less':'▸ More from these two months'}<span>${UIP.trnMore?'':'the map, the news, output, the assessment, the brief and your odds'}</span></button>
+   ${UIP.trnMore?`${trnMap(w0,b.w)}
    <div class="trgrid">
-    <div class="trcol"><div class="trh"><b>Problems your programs hit</b><span>${probs.length||'none'}</span></div>${probH}</div>
+    <div class="trcol"><div class="trh"><b>Output per year</b><span>${turnLabel(w0)}</span></div>${outH}${progH}</div>
     <div class="trcol"><div class="trh"><b>News and results</b><span>${news.length||'none'}</span></div>${newsH}</div>
    </div>
+   ${cbRep(w0,b.w)}
+   <div class="trcol trass"><div class="trh"><b>Assessment</b><span>where things stand</span></div>${sitFindings()}</div>
+   ${tbHTML(1)}
+   ${rollsHTML(r.rolls||[],'Your odds in these two months')}`:''}
    </div><div class="ft trft"><button class="pbtn primary" data-a="turn">Next ▸ ${turnLabel(n0)}</button></div></div>`}
 
 // ---- what each reform was worth, built up during play: delay avoided, schedule cut, money saved, Political Capital spent
@@ -6636,6 +6647,7 @@ function yrHTML(){const r=S.yrRev;if(!r)return '';const {a,b}=r;
     +(S.fac==='US'?(mkDates(billW()).s<S.w?ah('Next bill',`Congress votes on the FY${pkgFY()} ${billN()} about ${fmtDate(billW())}; your request for it locked at markup. The next bill’s markup is about ${fmtDate(mkDates(billW()+52).s)}.`):ah('Next bill',`Congress votes on the FY${pkgFY()} ${billN()} in December ${dateOf(billW()).getFullYear()}. The committees mark up the bill about ${fmtDate(mkDates(billW()).s)}, and your request locks then.`)):'');
   return `<div class="paper wide yrp trp"><div class="hd"><span class="ic">${vic('year',22)}</span>The year in review · ${r.y}</div><div class="bd">
    <div class="trts">${tile('Margin over doing nothing',mgnF(b.mg),b.mg!=null&&a.mg!=null?dl(a.mg*100,b.mg*100,v=>fmt(v,1)+' pt'):'<i class="trd">2027–2035 average</i>',MGN_TIP)}${tile('Share of the requirement',pct(b.race),dl(a.race*100,b.race*100,v=>fmt(v,0)+' pt'),'You and your allies, against what the plan requires.')}${tile('Lines at their requirement',`${b.suff}/${Object.keys(LINES).length}`,dl(a.suff,b.suff,v=>String(v)))}${tile('Beijing’s export controls',`Step ${cnS().rung} of ${CN_RUNGS.length}`,dl(a.cn.rung,b.cn.rung,v=>v+' this year',-1))}</div>
+   ${r.trn&&S.trnRep?.moves?.length?`<div class="trcol mvrep mvlead"><div class="trh"><b>What your moves set in motion</b><span>${turnLabel(S.trnRep.a.w)} · what each did, and what it does by 2035</span></div>${mvRows(S.trnRep.moves,0,S.trnRep)}</div>`:''}
    ${yrSo(r)}
    <div class="trcol yrout"><div class="trh"><b>Output per year</b><span>${r.y-1} → ${r.y} · against ${RV().n}</span></div>
     <div class="yro yrhd"><span>Line</span><span>A year ago → now</span><span>Change</span><span>${RV().n}</span><span>You vs. ${RV().n}</span></div>${outH}</div>
@@ -6644,7 +6656,7 @@ function yrHTML(){const r=S.yrRev;if(!r)return '';const {a,b}=r;
     <div class="trcol"><div class="trh"><b>The year ahead</b><span>${r.y+1}</span></div>${ahead}</div>
    </div>
    ${rollsHTML((S.rolls||[]).filter(x=>x.w>a.w&&x.w<=b.w),'Your odds this year')}
-   </div><div class="ft trft"><button class="pbtn" data-a="yrrec">${vic('rec')}The full record</button><button class="pbtn primary" data-a="close">Begin ${r.y+1} →</button></div></div>`}
+   </div><div class="ft trft">${r.trn&&S.trnRep?`<button class="pbtn" data-a="trnopen">${vic('turn')}The ${turnLabel(S.trnRep.a.w)} report</button>`:''}<button class="pbtn" data-a="yrrec">${vic('rec')}The full record</button><button class="pbtn primary" data-a="close">Begin ${r.y+1} →</button></div></div>`}
 // the after-action report: verdict, tiles, then cards, like the bimonthly report and the year in review
 function endHTML(L,tot){const out=S.lastOut||production(false).out,idx=raceIdx(out),cs=Object.keys(LINES),n=cs.length;
   const tile=(lab,v,d,tip)=>`<div class="trt"${tip?` data-tip="${tipQ(tip)}"`:''}><span>${lab}</span><b>${v}</b>${d}</div>`,sub=x=>`<i class="trd">${x}</i>`;
@@ -11274,7 +11286,7 @@ function renderReceipt(){let el=document.getElementById('receipt');if(!el){el=do
 const nodeVerdict=id=>launchVerdict({t:{node:id}});
 function sbxFill(){if(S&&S.sandbox){if(S.pc<5000)S.pc=9999;if(S.budget<5000)S.budget=9999}}
 function topFit(){const t=document.getElementById('top');if(!t)return;t.classList.remove('tfit1','tfit2');const over=()=>{const b=t.querySelector('.turnbtn');return t.scrollWidth>t.clientWidth+1||(b&&b.getBoundingClientRect().right>document.documentElement.clientWidth-2)};if(!over())return;t.classList.add('tfit1');if(over())t.classList.add('tfit2')}
-function render(){if(!S){renderTitle();return}try{dlKick()}catch(e){}{const tb=document.getElementById('toasts');if(tb)tb.style.visibility=TQ_M.includes(S.modal)?'hidden':''} /* no news pop-ups over a review or verdict */if(TQ.length&&!TQ_M.includes(S.modal)){const q=TQ.slice(-3);TQ=[];setTimeout(()=>q.forEach(a=>toast(...a)),300)}if(S._trnDue&&S.trnRep&&!S.modal&&!S.over&&!S.queue.length&&!decisionsPending()&&!S.sim){S._trnDue=0;S.modal='turn'}if(S.pc<0)S.pc=0;try{mcheck();if(!S.mh?.length)mhist(true)}catch(e){console.error(e)}if(!S.sim&&S.w>=PLAY0&&!(S.base&&S.base.done&&S.base.k===baseKey())&&!BASEQ.busy){BASEQ.busy=true;setTimeout(()=>{BASEQ.busy=false;baseTick()},1500)}sbxFill();CP_SOFT=true;try{try{trkUpdate()}catch(e){console.error(e)}renderGame();renderModal()}finally{CP_SOFT=false}pbMount();renderMoment();try{mnav();guideBody()}catch(e){console.error(e)}try{ttlPass(document.getElementById('app'));ttlPass(document.getElementById('ov'));xpPass(document.getElementById('app'));xpPass(document.getElementById('ov'));tipPass(document.getElementById('app'));tipPass(document.getElementById('ov'))}catch(e){console.error(e)}rehover();renderReceipt();try{topFit()}catch(e){}}
+function render(){if(!S){renderTitle();return}try{dlKick()}catch(e){}{const tb=document.getElementById('toasts');if(tb)tb.style.visibility=TQ_M.includes(S.modal)?'hidden':''} /* no news pop-ups over a review or verdict */if(TQ.length&&!TQ_M.includes(S.modal)){const q=TQ.slice(-3);TQ=[];setTimeout(()=>q.forEach(a=>toast(...a)),300)}if(S._trnDue&&S.trnRep&&!S.modal&&!S.over&&!S.queue.length&&!decisionsPending()&&!S.sim){S._trnDue=0;trnShow()}if(S.pc<0)S.pc=0;try{mcheck();if(!S.mh?.length)mhist(true)}catch(e){console.error(e)}if(!S.sim&&S.w>=PLAY0&&!(S.base&&S.base.done&&S.base.k===baseKey())&&!BASEQ.busy){BASEQ.busy=true;setTimeout(()=>{BASEQ.busy=false;baseTick()},1500)}sbxFill();CP_SOFT=true;try{try{trkUpdate()}catch(e){console.error(e)}renderGame();renderModal()}finally{CP_SOFT=false}pbMount();renderMoment();try{mnav();guideBody()}catch(e){console.error(e)}try{ttlPass(document.getElementById('app'));ttlPass(document.getElementById('ov'));xpPass(document.getElementById('app'));xpPass(document.getElementById('ov'));tipPass(document.getElementById('app'));tipPass(document.getElementById('ov'))}catch(e){console.error(e)}rehover();renderReceipt();try{topFit()}catch(e){}}
 
 /* ---------- saving: autosave in this browser, plus a file to download or load ---------- */
 const SAVE_K='aob.save.v1',SAVE_SKIP=new Set(['_cpjX','_cpjXo','_cpj','_R','_RS','_RSof','_tbA','_prC','_sc','_np','_pvc','_sp','_reel','_flW','_handT0']);
@@ -11537,6 +11549,8 @@ if(S.modal==='prog'&&S.progBack){S.modal=S.progBack.m;S.sel=S.progBack.sel||S.se
     case 'mkndaa':S.queue.shift();S.modal=null;S.view='ndaa';S.ndTab='cong';S._scrollTo=b.dataset.s||'#mkin';S._vdirty=true;break;
     case 'ruguard':ruGuard();S._vdirty=true;break;
     case 'yrrec':S.modal=null;S.view='rec';break;
+    case 'trnopen':if(S.trnRep){S.modal='turn';S.speed=0}break;
+    case 'trmore':UIP.trnMore=!UIP.trnMore;uiSave();break;
     case 'moNext':S.moments?.shift();break;
     case 'site':S.modal='site';S.siteSel=b.dataset.s;S.speed=0;break;
     case 'xpi':{const k=b.dataset.k;if(XP_OPEN.has(k))XP_OPEN.delete(k);else XP_OPEN.add(k);const el=b.nextElementSibling;if(el&&el.classList.contains('xp')){el.classList.toggle('xpshow');b.textContent=el.classList.contains('xpshow')?'Hide details':'Details'}return}
