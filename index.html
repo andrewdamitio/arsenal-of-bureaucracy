@@ -4576,8 +4576,8 @@ function poTick(){if(S.fac!=='US'||S.histMode||S.sim||S.w%13||poQ().length)retur
     for(const n of ns){const defs=PROJECTS.filter(d=>d.t.node===n&&!d.ally&&!d.nt&&d.gain>0&&facOk(d)&&(!d.req||passed(d.req))&&!S.projects.some(p=>p.def===d.id)).sort((a,b)=>projGain(b)-projGain(a));
       if(defs.length){poQ().push({n,def:defs[0].id,firm:PO_FIRM[k]||'An industrial firm'});queueEvent('privOffer');return}}}}
 const PO_FIRM={ev:'A US battery-materials firm',aero:'An aerospace supplier',elec:'An electronics maker',telecom:'A fiber maker',auto:'An auto-parts maker',farm:'A chemical maker',ammo:'An ammunition maker',metal:'A metals firm',general:'An industrial firm'};
-function poAccept(){const o=poQ().shift();if(!o)return;const d=PD[o.def];const p={uid:uidN++,def:d.id,nm:`${d.n.replace(/ \(new entrant\)$/,'')} (privately funded)`,stage:0,prog:0,dur:planDur(d),sched:[],obs:[],gm:1,adv:0,started:S.w,spent:0,priv:1};
-  p.prog=p.dur[0];S.projects.push(p);S.built[d.id]=(S.built[d.id]||0)+1;enterStage(p);actRec('poa',{c:o.c,n:o.n,def:o.def});
+function poAccept(){const o=poQ().shift();if(!o)return;const d=PD[o.def];const p={uid:uidN++,def:d.id,nm:`${d.n.replace(/ \(new entrant\)$/,'')} (privately funded)`,stage:0,prog:0,dur:planDur(d).slice(),sched:[],obs:[],gm:1,adv:0,started:S.w,spent:0,priv:1};
+  p.dur[0]=0;S.projects.push(p);S.built[d.id]=(S.built[d.id]||0)+1;enterStage(p);actRec('poa',{c:o.c,n:o.n,def:o.def});
   log(o.n?`🏭 ${o.firm} will build ${d.n} with its own money, counting on civilian buyers of ${lc(ND[o.n].n)}.`:`🏭 ${o.firm} will build ${d.n} with its own money, counting on the orders committed for ${lc(LINES[o.c].n)}.`,'good')}
 function ordOf(c){if(myOn(c))return Infinity;if(S.histMode||!S.ord||S.ord[c]==null)return Infinity;let o=S.ord[c];for(const x of S.ordBuy||[])if(x.c===c)o+=x.add;return o}
 function ordComing(c){const k=LINES[c].k;let v=0;for(const q of S.projects){const d=PD[q.def];if(d&&d.t.line===c&&!d.ally&&!d.nt)v+=Math.max(0,projGain(d,q.gm||1))*k}
