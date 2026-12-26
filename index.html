@@ -3876,7 +3876,7 @@ EVENTS.push(
    return ps.length?[{dflt:1,l:'Let the market sort it (builders keep the loss)'},{l:`Guarantee to buy part of their output (${money(c)}; their commitment comes back)`,$:c,fx:()=>{for(const u of S._cdEv||[]){const q=S.projects.find(p=>p.uid===u);if(q)comAdd(q,passed('pricefloor')?6:12,'Offtake guarantee')}}}]:[{dflt:1,l:'Noted'}]}},
  {id:'cdAir',manual:true,ic:'✈',t:'Airliner production ramps up',pre:'2023–24: nearly three in four aerospace suppliers named castings their largest shortage, and the same forging presses, foundries and crews serve both airliners and weapons.[c:bcgcf]',
   body:'Airbus and Boeing push narrowbody rates up. Civilian demand for castings, forgings, titanium, superalloys, turbine blades, carbon fiber and aluminum plate jumps about 12%, and suppliers favor long commercial orders. Defense gets less from those plants until capacity catches up.',
-  o:[{dflt:1,l:'Let the market allocate'},{l:'Ask suppliers to hold defense slots (5 PC; under the Defense Production Act, the squeeze on defense is halved for a year)',pc:5,fx:()=>{S.cdHold=S.w+52}}]},
+  o:[{dflt:1,l:'Let the market allocate'},{l:'Ask suppliers to hold defense slots (5 PC; under the Defense Production Act, the squeeze on defense is halved for a year, and what defense keeps adds Civilian Strain as airliner deliveries slip)',pc:5,fx:()=>{S.cdHold=S.w+52}}]},
  {id:'gulfInt',pre:"April 2026: the 39-day Iran war may have spent more than half of US stocks of several key munitions, and interceptor lead times passed 36 months.[c:csislast]",p:.0025,once:false,cond:()=>S.w>=PLAY0&&S.fac==='US',ic:'🛡',t:'Gulf buyers reorder interceptors',
   body:"Middle East partners place large new orders for Patriot and other interceptors after another round of missile attacks. Foreign orders on the interceptor line jump about 40%, and on air-to-air missiles about 15%.",
   o:[{l:'Noted',fx:()=>{fdS('interceptors').d*=1.4;fdS('a2a').d*=1.15}}]},
@@ -4489,7 +4489,7 @@ const cdSec=id=>ND[id]?.cv||'general';
 // how tight the civilian market for this item is: civilian demand over civilian capacity
 const cdT=id=>{if(!S||!(ND[id]?.civ>0))return 1;const x=S.cd?.[cdSec(id)];return x?clamp(x.d/x.k,.7,1.4):1};
 // defense's share of plants that also sell to civilians: a tight market takes some of it, a slack one frees some
-const cdF=id=>{const t=cdT(id);if(t===1)return 1;let l=(ND[id].civ||0)*(t-1)*.8;if(l>0&&cdSec(id)==='aero'&&(S.cdHold||0)>S.w)l/=2;return clamp(1-l,.8,1.1)};
+const cdF=(id,noHold)=>{const t=cdT(id);if(t===1)return 1;let l=(ND[id].civ||0)*(t-1)*.8;if(l>0&&!noHold&&cdSec(id)==='aero'&&(S.cdHold||0)>S.w)l/=2;return clamp(1-l,.8,1.1)};
 // a strong civilian market makes a dual-use plant easier to finance and harder to undercut; a slump the reverse
 const cdObs=(id,hi=1.6)=>{const c=ND[id]?.civ||0;return c<.3?1:clamp(1-2.5*c*(cdT(id)-1),.5,hi)};
 const cdWhy=k=>{const x=S.cdWhy?.[k];return x&&x.until>S.w?x.why:''};
@@ -4507,14 +4507,14 @@ function cdTick(){if(S.histMode||S.w<PLAY0||S.w%13)return;
 const cdEvPs=()=>S.projects.filter(p=>{const n=PD[p.def]?.t?.node;return n&&cdSec(n)==='ev'&&(ND[n].civ||0)>=.3&&comOf(p)!=null});
 // one line for an item's page: what civilian buyers take and how their market stands
 function cdLine(id){const n=ND[id],k=cdSec(id),x=S.cd?.[k],t=cdT(id),f=cdF(id),d=x?x.d-1:0,w=cdWhy(k);
-  return `Take about ${pct(n.civ)} of the output · demand ${Math.abs(d)<.005?'as in 2027':`${d>0?'+':'−'}${pct(Math.abs(d))} since 2027`} · ${t>=1.04?`market tight${w?` (${w})`:''}: defense gets ${pct(1-f)} less`:t<=.96?`market slack${w?` (${w})`:''}: defense gets ${pct(f-1)} more`:'market steady'}`}
+  return `Take about ${pct(n.civ)} of the output · demand ${Math.abs(d)<.005?'as in 2027':`${d>0?'+':'−'}${pct(Math.abs(d))} since 2027`} · ${t>=1.04?`market tight${w?` (${w})`:''}: defense gets ${pct(1-f)} less, and taking from civilians costs more strain`:t<=.96?`market slack${w?` (${w})`:''}: defense gets ${pct(f-1)} more`:'market steady'}`}
 function nodeSupply(id){
   const s=S.nodes[id],c=NO_PRC?0:cutOf(id),mob=MOB[S.mob];
   const nm=tm('node',id);
   const onsh=S.fac==='US'&&DRONE_PARTS.includes(id)?1+.2*(S.icOnshore||0):1; // onshored drone supply chain: more US motors, cells, boards
-  const cdf=cdF(id);let dom=s.base*tm('cap',id)*nm*mob.dom*onsh*nshiftF(id)*cdf,domPrc=0,name=s.base,ramp=0;
+  const cdf=cdF(id),hf=cdf>1e-9?Math.max(0,cdf-cdF(id,1))/cdf:0;let dom=s.base*tm('cap',id)*nm*mob.dom*onsh*nshiftF(id)*cdf,domPrc=0,name=s.base,ramp=0;
   for(const pl of plantsFor('node',id)){const raw=pl.gain*pl.yield*plantMult(pl)*mob.dom*nm;dom+=raw*(1-pl.adv*(1-c));domPrc+=raw*pl.adv*c;name+=pl.gain;if(!pl.full)ramp+=pl.gain*(1-pl.yield)}
-  const lf=labF(id,nodeStaff(id)),domF=dom;dom*=lf;domPrc*=lf;
+  const domB=s.base*tm('cap',id)*nm*mob.dom*onsh*nshiftF(id)*cdf,lf=labF(id,nodeStaff(id)),domF=dom;dom*=lf;domPrc*=lf;
   let allyMult=tm('ally',id);if(id==='shipyard'&&carveOn('cvJones'))allyMult*=1;
   let allyAmt=s.ally.amt+(id==='shipyard'&&carveOn('cvJones')?s.scale*.25:0);
   const bar=icBars(id),allyRaw=allyAmt*allyMult*cdf,ally=allyRaw*(1-s.ally.adv*(bar?1:1-c)),allyPrc=bar?0:allyRaw*s.ally.adv*c;
@@ -4527,8 +4527,8 @@ function nodeSupply(id){
   // defense orders can claim up to half of its flow (counted in drones a year, converted to this item’s units)
   const drFlow=DRONE_PARTS.includes(id)&&!(S.noPrio?.[id]>S.w)?civM()*civS().share*(S.icOnshore||0)/LINES.drones.k:0;
   const civFull2=civFull+drFlow,civPool2=civPool+DRONE_CLAIM*drFlow;
-  const div=0,ext=ally+neut+prc+spot;
-  return {dom,lf,domF,domPrcFrac:dom>0?domPrc/dom:0,ally,neut,prc,spot,div,civPool:civPool2,civFull:civFull2,ext,prcExtFrac:ext>0?(prc+allyPrc+neutPrc)/ext:0,name,ramp,lost:(allyRaw-ally)+(neutRaw-neut)+(prcRaw-prc),prcRaw,allyRaw,neutRaw};
+  const div=0,ext=ally+neut+prc+spot,held=hf>0?(domB*lf+ally+neut)*hf:0; // what held defense slots keep from airliner makers
+  return {held,dom,lf,domF,domPrcFrac:dom>0?domPrc/dom:0,ally,neut,prc,spot,div,civPool:civPool2,civFull:civFull2,ext,prcExtFrac:ext>0?(prc+allyPrc+neutPrc)/ext:0,name,ramp,lost:(allyRaw-ally)+(neutRaw-neut)+(prcRaw-prc),prcRaw,allyRaw,neutRaw};
 }
 // what a platform line sends to spare parts: balanced is the plan the 2025 output already reflects; spares first sends 15% more of
 // new production to the spares pool; new units first sends 8% more out as new units and leaves the fleet short of parts
@@ -4644,6 +4644,8 @@ function production(commit){
   {let any=false;for(const id of ORDER){const p=P[id];if(p.civPool<=1e-12)continue;const short=need[id]-(avail(id,{})-p.stockRem);
      if(short>1e-9){const d=Math.min(p.civPool,short);p.div=d;p.ext+=d;p.extRem+=d;stale(id);any=true;divLoad+=d/Math.max(p.civFull,1e-9)*(ND[id].civ||0)*cdT(id)}}
    if(any)need=needCalc(P)}
+  // slots held for defense under the DPA: the part defense would otherwise go short of counts as taken from civilian buyers
+  for(const id of ORDER){const p=P[id];if(!(p.held>1e-12))continue;const u=clamp(need[id]-(avail(id)-p.stockRem-p.held),0,p.held);p.heldU=u;if(u>1e-12)divLoad+=u/Math.max(p.civFull,1e-9)*(ND[id].civ||0)*cdT(id)}
   // coverage snapshot before allocation
   const memo0={};const avail0={};for(const id of ORDER)avail0[id]=avail(id,memo0);
   for(const id of ORDER){const p=P[id];p.need=need[id];p.avail0=avail0[id];p.cover=need[id]>1e-6?avail0[id]/need[id]:9;
@@ -4674,7 +4676,7 @@ function production(commit){
   let num=0,den=0;for(const lid in out){const L=LINES[lid];const e=L.in.reduce((a,i)=>a+expo[i],0)/L.in.length;out[lid].expo=e;num+=out[lid].n*e;den+=out[lid].n}
   const exposure=den?num/den:0;
   for(const id of ORDER)P[id].expo=expo[id];
-  if(commit){stkRunTick(P);for(const id of ORDER)if(S.stock[id]!=null)S.stock[id]=P[id].stockRem;S.exposure=exposure;S.divLoad=divLoad;S.divIds=ORDER.filter(id=>P[id].div>1e-9)}
+  if(commit){stkRunTick(P);for(const id of ORDER)if(S.stock[id]!=null)S.stock[id]=P[id].stockRem;S.exposure=exposure;S.divLoad=divLoad;S.divIds=ORDER.filter(id=>P[id].div>1e-9);S.heldIds=ORDER.filter(id=>P[id].heldU>1e-9)}
   return {P,out,exposure};
 }
 function needCalc(P){
@@ -11285,8 +11287,8 @@ function mpageWrap(parts){return `${parts.mast?MP.mast(...parts.mast)+MP.figs(pa
   <div class="trgrid">${MP.card(parts.feedsT||'What Feeds It',parts.feedsSub||'',parts.feeds)}${MP.card(parts.doesT||'What It Changes','at today’s level',parts.does)}</div>
   ${parts.levers?MP.card(parts.leversT||'What You Can Do','',parts.levers):''}`}
 const MPAGE={
- strain:()=>{const v=S.strain,ya=MP.yearAgo('strain'),R=S._R||production(false),P=R.P,ids=S.divIds||[];
-   const per=id=>(P[id]?.div||0)/Math.max(P[id]?.civFull||1e-9,1e-9)*(ND[id].civ||0)*cdT(id)*DIV_STRAIN*52,took=id=>(P[id]?.div||0)/Math.max(P[id]?.civFull||1e-9,1e-9);
+ strain:()=>{const v=S.strain,ya=MP.yearAgo('strain'),R=S._R||production(false),P=R.P,ids=[...new Set([...(S.divIds||[]),...(S.heldIds||[])])];
+   const tk=id=>(P[id]?.div||0)+(P[id]?.heldU||0),per=id=>tk(id)/Math.max(P[id]?.civFull||1e-9,1e-9)*(ND[id].civ||0)*cdT(id)*DIV_STRAIN*52,took=id=>tk(id)/Math.max(P[id]?.civFull||1e-9,1e-9);
    const rows=ids.map(id=>[id,per(id)]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]),rec=divOn()?0:v>0||rows.length?-STRAIN_REC*52:0,feed=rows.reduce((a,x)=>a+x[1],0),net=feed+rec;
    const f1=x=>fmt(x,1),sgn=x=>`${x>=0?'+':'−'}${fmt(Math.abs(x),1)}`,cls=v>=50?'stc-r':v>=30?'stc-o':v>=15?'stc-a':'';
    const TH=[[30,'Shortages Make the News','Election odds 5 points lower.',20,'strainNews','shortages make the news'],[50,'Congress Holds a Hearing','Election odds 15 points lower; above 50 on election day also costs 10 PC.',40,'strainHearing','Congress holds a hearing'],[70,'Guns-Versus-Butter Backlash','A political crisis over the defense push.',55,'strainCrisis','a guns-versus-butter backlash']];
@@ -11295,7 +11297,7 @@ const MPAGE={
    const tiles=MP.figs([[`${sgn(net)}`,'a year, at today’s pace',net<0&&v>0?`back to 0 in about ${Math.ceil(v/Math.abs(net)*12)} months`:divOn()?'recovery paused while defense takes civilian supply':v<.5&&net<=0?'stays at 0':'recovering'],[nxt?String(nxt[0]):'—','next threshold',nxt?`${nxt[5]}${eta(nxt[0])!=null?`, about ${eta(nxt[0])} months away`:''}`:'all three passed'],[`${fmt(v/60*52,0)} PC`,'Political Capital it costs a year','strain ÷ 60, every week'],[ya!=null?`${v-ya>=0?'+':'−'}${fmt(Math.abs(v-ya),0)}`:'—','change'+MP.yl(),'']]);
    const stages=`<div class="mkcyc stcyc">${TH.map(([t,n,d,lo2,k])=>{const fired=S.strainUp?.[k],on=v>=t;return `<div class="mkst ${fired||on?'done':''}"><b>${t}: ${n}</b><span>${d}</span><em class="${fired||on?'redt':''}">${fired?`Fired · can fire again below ${lo2}`:on?'Due':nxt&&nxt[0]===t&&eta(t)!=null?`About ${eta(t)} months away at today’s pace`:'Not reached'}</em></div>`}).join('')}</div>`;
    const tbl=`<div class="sfwrap"><table class="ctable sfcalc"><tr><th>Item defense orders take from civilian buyers</th><th class="num"><span class="xph" data-tip="${tipQ('The share of the supply civilian buyers would normally get that defense orders take instead.')}">Civilian supply taken</span></th><th class="num"><span class="xph" data-tip="${tipQ('The share taken, weighted by how much of the item’s market is civilian, and more when civilian buyers already want more than the plants can make.')}">Strain a year</span></th></tr>
-     ${rows.length?rows.map(([id,x])=>`<tr class="trc" data-a="node" data-n="${id}"><td><span class="linkn">${ND[id].n}</span></td><td class="num">${took(id)<.005?'under 1%':pct(took(id))}</td><td class="num redt">${x<.05?'under +0.1':sgn(x)}</td></tr>`).join(''):`<tr><td colspan="3" class="mini">No defense orders are taking civilian supply now.</td></tr>`}
+     ${rows.length?rows.map(([id,x])=>`<tr class="trc" data-a="node" data-n="${id}"><td><span class="linkn">${ND[id].n}</span>${cdT(id)>=1.04?' <span class="st-t-tight mini">· Market tight</span>':''}${P[id]?.heldU>1e-9?' <span class="mini">· Slots held</span>':''}</td><td class="num">${took(id)<.005?'under 1%':pct(took(id))}</td><td class="num redt">${x<.05?'under +0.1':sgn(x)}</td></tr>`).join(''):`<tr><td colspan="3" class="mini">No defense orders are taking civilian supply now.</td></tr>`}
      <tr><td>${divOn()?'<b>Recovery</b>: paused while defense orders take civilian supply':'<b>Recovery</b> as supply returns to normal'}</td><td></td><td class="num ${rec<0?'okt':''}">${rec?sgn(rec):'0'}</td></tr>
      <tr class="sftot"><td colspan="2">Net, at today’s pace</td><td class="num ${net>0?'redt':'okt'}"><b>${sgn(net)} a year</b></td></tr></table></div>`;
    const jumps=MP.ledger(S.mlog?.strain,f1,false);
