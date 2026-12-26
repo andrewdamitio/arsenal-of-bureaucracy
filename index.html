@@ -10343,7 +10343,7 @@ function alHead(){const R=S._R||production(false),cs=Object.keys(LINES),rv=S.riv
   const SC=1.5,P=v=>(Math.min(SC,Math.max(0,v))/SC*100).toFixed(2)+'%';
   const rows=ln.slice().sort((a,b)=>b.pt-a.pt).map(x=>{const rq=Math.max(reqOut(x.c),1e-9),u=x.us/rq,t=(x.us+x.al)/rq,cnt=Math.max(u,Math.min(1,t));
     const tip=tipQ(`<b>${LINES[x.c].n}</b>, a year<br>You: ${fmtN(x.us)} (${pct(u)} of the requirement)<br>Allies: ${fmtN(x.al)}<br>Requirement: ${fmtN(rq)}<br>Together: ${pct(t)}${t>1?', counted as 100%':''}. Allied output adds ${fmt(x.pt,1)} points to your share of the requirement.`);
-    return `<div class="alrow"><div class="alrn"><span class="linkn" data-a="why" data-k="line" data-c="${x.c}">${LINES[x.c].n}</span><i><span class="lmus">You ${fmtN(x.us)}</span> · <span class="lmal">Allies ${fmtN(x.al)}</span> · need ${fmtN(rq)}</i></div>
+    return `<div class="alrow"><div class="alrn"><span class="linkn" data-a="why" data-k="line" data-c="${x.c}">${LINES[x.c].n}</span></div>
       <div class="alcov" data-tip="${tip}"><i class="u" style="width:${P(u)}"></i>${cnt>u?`<i class="a" style="left:${P(u)};width:calc(${P(cnt)} - ${P(u)})"></i>`:''}${t>cnt?`<i class="x" style="left:${P(cnt)};width:calc(${P(t)} - ${P(cnt)})"></i>`:''}${t>SC?'<em>›</em>':''}<s style="left:${P(1)}"></s></div>
       <div class="alpt">${x.pt>=.05?`<b class="okt">+${fmt(x.pt,1)} pt</b>`:'<span class="dim">—</span>'}<i>${pct(Math.min(1,t))} met</i></div></div>`}).join('');
   AL_TOP=new Set(deals.slice(0,6).map(x=>x.D.id));const drows=deals.slice(0,6).map(({D,w})=>`<div class="aldr"><div class="alrn"><span>${AFLAG[D.m]} <b>${D.n}</b></span><i>${LINES[D.c].n}: +${fmtN(D.add)} a year at full rate, after ${yrs(D.ramp||0)}</i></div><div class="alpt">${w<.999?`<b>${pct(w)}</b><i>met</i>`:'<span class="dim" data-tip="That line already meets its requirement with what you and your allies build">Already met</span>'}</div><div class="aldbs">${alBtns(D)}</div></div>`).join('');
@@ -10358,15 +10358,15 @@ function alliesBody(){if(S.fac!=='US')return '<p class="mini">The allies view co
   let h=`<p class="alintro" style="margin:0 0 10px">Against ${RV().n}, your allies are ${mem.map(m=>m.n).join(', ').replace(/, ([^,]*)$/,' and $1')}. What they build counts toward each line’s requirement alongside yours. Switch the rival on Command to see the other set.${rv==='pac'?'':' Shares of each line between countries are game estimates.'}</p>`;
   h=alHead()+h;
   if(rv==='eu')h+=ruPanel();
-  if(rv==='pac'){const t=twShare();h+=`<div class="alzone">${AFLAG.tw}<div><b>Taiwan is inside the war zone.</b> Its lines count in peacetime, but in a blockade they stop and nothing they build can reach you. Without Taiwan’s output you would meet <b>${pct(t.wo)}</b> of the requirement instead of ${pct(t.now)}.</div></div>`}
+  if(rv==='pac'){const t=twShare();h+=`<div class="alzone" data-tip="Its lines count in peacetime, but in a blockade they stop and nothing they build can reach you.">${AFLAG.tw}<div><b class="xph">Taiwan is inside the war zone</b>: without its output, <b>${pct(t.wo)}</b> of the requirement instead of ${pct(t.now)}</div></div>`}
   h+=`<div class="stgh"><b>Your allies, one by one</b><span>what each builds now, and the deals you can sign with it</span></div><div class="alcards">${mem.map(m=>{const s=alS(m.k),hits=s.hit.filter(x=>x.left>0),rows=cs.filter(c=>(m.sh[c]||0)>0||ALLY_DEALS.some(D=>D.m===m.k&&D.c===c&&s.deals[D.id]));
     const deals=ALLY_DEALS.filter(D=>D.m===m.k&&D.t===rv);
     return `<div class="alc"><div class="alch">${AFLAG[m.k]}<b>${m.n}</b><span class="mini">${m.who}</span></div>
      ${hits.length?`<div class="alhit">${hits.map(x=>`⚠ ${x.why}: ${x.c==='*'?'all lines':lc(LINES[x.c].n)} −${pct(1-x.m)} · ${x.left} wk left`).join('<br>')}</div>`:''}
      <table class="ctable alt"><tr><th>Line</th><th class="num">Builds now</th><th class="num">Share of allied</th></tr>${rows.map(c=>{const v=alMemOut(m,c),t=tot(c);return `<tr><td>${LINES[c].n}</td><td class="num"><b>${fmtN(v)}</b>/yr</td><td class="num">${t>0?pct(v/t):'—'}</td></tr>`}).join('')}</table>
-     ${deals.length?`<div class="aldh">Deals ${alDealBar(deals,s)}</div>${deals.map(D=>{const x=s.deals[D.id],z=alSt(D,s);
+     ${deals.length?`<div class="aldh">Deals ${alDealBar(deals,s)}</div>${(()=>{const up=deals.filter(D=>!s.deals[D.id]&&AL_TOP.has(D.id));return up.length?`<div class="mini dim aldup">↑ In the list above: ${up.map(D=>`<span class="xph" data-tip="${tipQ(D.d)}">${D.n}</span>`).join(', ')}</div>`:''})()}${deals.filter(D=>s.deals[D.id]||!AL_TOP.has(D.id)).map(D=>{const x=s.deals[D.id],z=alSt(D,s);
        return `<div class="ald ${x?'on':''}"><div><b class="xph" data-tip="${tipQ(`<b>Precedent</b><br>${D.pre}`)}">${D.n}</b><div class="mini dclamp" data-tip="${tipQ(D.d)}">${D.d}</div></div>
-        ${x?alRampH(D,z):AL_TOP.has(D.id)?'<span class="mini dim aldup">↑ In the deal list above</span>':`<span class="aldb">${alBtns(D)}</span>`}</div>`}).join('')}`:''}</div>`}).join('')}</div>`;
+        ${x?alRampH(D,z):`<span class="aldb">${alBtns(D)}</span>`}</div>`}).join('')}`:''}</div>`}).join('')}</div>`;
   return h}
 
 // Allied deals build new capacity, so they take nothing from the allies. Emergency buys from existing allied output first use
