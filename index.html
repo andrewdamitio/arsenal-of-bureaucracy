@@ -3865,6 +3865,17 @@ EVENTS.push(
  {id:'inflation',pre:"2022: consumer prices rose 9.1% in the year to June, the most in four decades, and the Pentagon told contracting officers that fixed-price contractors carry inflation unless the contract has a price adjustment clause.[c:bls22][c:dpcinfl]",p:.0025,once:true,cond:()=>S.w>=PLAY0&&!pxSurge(),ic:'📈',t:'Inflation surge',
   body:()=>{const x=pxExp(),nm=a=>a.slice(0,3).map(projName).join(', ')+(a.length>3?` and ${a.length-3} more`:'');return `Prices jump. For the next year plant prices rise about ${pc1(PX.base+PX.surge)} instead of ${pc1(PX.base)}, so everything you start costs more.${x.cp.length?` Programs on cost-plus or with a price adjustment clause bill you ${money(x.cpC)} now (${nm(x.cp)}).`:''}${x.fp.length?` Fixed-price builders without the clause carry about ${money(x.fpC)} themselves (${nm(x.fp)}), and want relief.`:' No fixed-price builder is exposed.'}`},
   o:()=>{const x=pxExp();return x.fp.length?[{dflt:1,l:`Grant price relief (${money(x.fpC)} from your budget; their commitment holds)`,$:x.fpC,fx:()=>pxStart(1)},{l:'Hold them to their prices (each fixed-price builder’s commitment −15)',fx:()=>pxStart(0)}]:[{dflt:1,l:'Noted',fx:()=>pxStart(1)}]}},
+ {id:'cdAI',manual:true,ic:'🖥',t:'AI data centers buy up electronics',pre:'2025: data-center power use rose 17%, and the IEA expects it to double by 2030, growing about 15% a year.[c:ieaai]',
+  body:'Data-center builders order chips, circuit boards, capacitors and power gear far ahead of what suppliers can make. Civilian demand for electronics jumps about 15%, and for aluminum and fiber about 5%. Those plants have less to spare for defense until their capacity catches up, in a year or two; meanwhile new plants on these items find buyers more easily.',
+  o:[{l:'Noted'}]},
+ {id:'cdEV',manual:true,ic:'🔋',t:'EV sales slump',pre:'2024: as EV demand slowed, lithium prices fell about 80% in a year (Benchmark data), and Albemarle paused its $1.3 billion South Carolina lithium plant; in 2025 its chief executive said “the math doesn’t work.”[c:albpause]',
+  body:()=>{const ps=(S._cdEv||[]).map(u=>S.projects.find(p=>p.uid===u)).filter(Boolean),h=passed('pricefloor')?6:12;
+   return `Battery makers cut their orders. Civilian demand for cells, lithium, graphite, nickel, cobalt and rare earths falls about 20%, so more of what those plants make is free for defense. ${ps.length?`But builders of your ${ps.length===1?'plant':ps.length+' plants'} on these items (${ps.slice(0,3).map(projName).join(', ')}${ps.length>3?` and ${ps.length-3} more`:''}) lose their civilian buyers: commitment −${h} each${passed('pricefloor')?', halved by your price floors':''}.`:'None of your plants is being built on these items.'}`},
+  o:()=>{const ps=(S._cdEv||[]).map(u=>S.projects.find(p=>p.uid===u)).filter(Boolean),h=passed('pricefloor')?6:12,c=+(ps.length*.05).toFixed(2);
+   return ps.length?[{dflt:1,l:'Let the market sort it (builders keep the loss)'},{l:`Guarantee to buy part of their output (${money(c)}; their commitment comes back)`,$:c,fx:()=>{for(const p of ps)comAdd(p,h,'Offtake guarantee')}}]:[{dflt:1,l:'Noted'}]}},
+ {id:'cdAir',manual:true,ic:'✈',t:'Airliner production ramps up',pre:'2023–24: nearly three in four aerospace suppliers named castings their largest shortage, and the same forging presses, foundries and crews serve both airliners and weapons.[c:bcgcf]',
+  body:'Airbus and Boeing push narrowbody rates up. Civilian demand for castings, forgings, titanium, superalloys, turbine blades, carbon fiber and aluminum plate jumps about 12%, and suppliers favor long commercial orders. Defense gets less from those plants until capacity catches up.',
+  o:[{dflt:1,l:'Let the market allocate'},{l:'Ask suppliers to hold defense slots under the Defense Production Act (5 PC: the squeeze on defense is halved for a year)',pc:5,fx:()=>{S.cdHold=S.w+52}}]},
  {id:'gulfInt',pre:"April 2026: the 39-day Iran war may have spent more than half of US stocks of several key munitions, and interceptor lead times passed 36 months.[c:csislast]",p:.0025,once:false,cond:()=>S.w>=PLAY0&&S.fac==='US',ic:'🛡',t:'Gulf buyers reorder interceptors',
   body:"Middle East partners place large new orders for Patriot and other interceptors after another round of missile attacks. Foreign orders on the interceptor line jump about 40%, and on air-to-air missiles about 15%.",
   o:[{l:'Noted',fx:()=>{fdS('interceptors').d*=1.4;fdS('a2a').d*=1.15}}]},
@@ -4465,21 +4476,52 @@ function labTick(){if(S.histMode||!S.lab)return;for(const k of labKeys()){const 
 // strain recovers 0.35 a week, but not while defense orders are taking civilian supply (at least half a point of strain a year from it)
 const STRAIN_REC=.35,divOn=()=>(S.divLoad||0)*DIV_STRAIN*52>=.5,strainRec=()=>divOn()?0:STRAIN_REC;
 const ALLY_PRIO=.5,DRONE_CLAIM=.5,DIV_STRAIN=.12,COTS_N=['pcb','micro','li_cells','fiber','tantcap']; // strain per week for each item whose whole civilian supply defense takes, weighted by the civilian share of its market; strain recovers 0.35 a week
+// ---- civilian markets: what non-defense buyers want from the same US and allied plants. Each sector's demand takes a random
+// step each quarter around a trend; civilian capacity follows it, closing a fifth of the gap a quarter, so a boom leaves the market
+// tight for a year or two and a slump leaves it slack. All start at 1 in January 2027. Trends and swings are game estimates
+// (US EV sales +7% in 2024 after +49% in 2023; data-center power use about +15% a year to 2030; airliner makers raising rates).[c:coxev24][c:ieaai][c:bcgcf]
+const CMK={ev:{n:'EVs and batteries',g:.08,s:.08},aero:{n:'Airliners',g:.05,s:.05},elec:{n:'Electronics and data centers',g:.07,s:.06},telecom:{n:'Broadband',g:.03,s:.05},
+  auto:{n:'Cars and trucks',g:.01,s:.04},farm:{n:'Farms',g:.01,s:.05},ammo:{n:'Sport shooting',g:0,s:.08},metal:{n:'Construction and packaging',g:.02,s:.04},general:{n:'Industry',g:.01,s:.03}};
+const CMK_CATCH=.2,CMK_SH=[{id:'cdAI',sec:{elec:1.15,metal:1.05,telecom:1.05},p:.6,why:'AI data centers'},{id:'cdEV',sec:{ev:.8},p:.6,why:'EV slump'},{id:'cdAir',sec:{aero:1.12},p:.6,why:'airliner ramp'}];
+const cdS=k=>{S.cd=S.cd||{};return S.cd[k]||(S.cd[k]={d:1,k:1})};
+const cdSec=id=>ND[id]?.cv||'general';
+// how tight the civilian market for this item is: civilian demand over civilian capacity
+const cdT=id=>{if(!S||!(ND[id]?.civ>0))return 1;const x=S.cd?.[cdSec(id)];return x?clamp(x.d/x.k,.7,1.4):1};
+// defense's share of plants that also sell to civilians: a tight market takes some of it, a slack one frees some
+const cdF=id=>{const t=cdT(id);if(t===1)return 1;let l=(ND[id].civ||0)*(t-1)*.8;if(l>0&&cdSec(id)==='aero'&&(S.cdHold||0)>S.w)l/=2;return clamp(1-l,.8,1.1)};
+// a strong civilian market makes a dual-use plant easier to finance and harder to undercut; a slump the reverse
+const cdObs=id=>{const c=ND[id]?.civ||0;return c<.3?1:clamp(1-2.5*c*(cdT(id)-1),.5,1.6)};
+const cdWhy=k=>{const x=S.cdWhy?.[k];return x&&x.until>S.w?x.why:''};
+function cdTick(){if(S.histMode||S.w<PLAY0||S.w%13)return;
+  for(const k in CMK){const x=cdS(k),c=CMK[k],u1=rand('cd1'+k),u2=rand('cd2'+k),z=Math.sqrt(-2*Math.log(Math.max(1e-9,u1)))*Math.cos(2*Math.PI*u2);
+    const gap=Math.log(x.d/x.k);x.d=clamp(x.d*Math.exp(c.g/4+c.s*z),.4,5);x.k=x.k*Math.exp(c.g/4+CMK_CATCH*gap)}
+  S.cdFired=S.cdFired||{};S.cdWhy=S.cdWhy||{};
+  // each shock comes at most once a game (a 60% chance), in a quarter set by one draw in January 2027
+  if(!S.cdPlan){S.cdPlan={};for(const sh of CMK_SH){const u=rand('cdq'+sh.id);S.cdPlan[sh.id]=u<sh.p?PLAY0+13*Math.floor(u/sh.p*31):0}}
+  for(const sh of CMK_SH){if(S.cdFired[sh.id]||!S.cdPlan[sh.id]||S.cdPlan[sh.id]>S.w)continue;S.cdFired[sh.id]=S.w;
+    for(const k in sh.sec){cdS(k).d*=sh.sec[k];S.cdWhy[k]={why:sh.why,until:S.w+104}}
+    if(sh.id==='cdEV'){const ps=cdEvPs(),h=passed('pricefloor')?6:12;for(const p of ps)comAdd(p,-h,'Battery market slump');S._cdEv=ps.map(p=>p.uid)}
+    queueEvent(sh.id);break}}
+// your dual-use plants being built on items battery makers buy
+const cdEvPs=()=>S.projects.filter(p=>{const n=PD[p.def]?.t?.node;return n&&cdSec(n)==='ev'&&(ND[n].civ||0)>=.3&&comOf(p)!=null});
+// one line for an item's page: what civilian buyers take and how their market stands
+function cdLine(id){const n=ND[id],k=cdSec(id),x=S.cd?.[k],t=cdT(id),f=cdF(id),d=x?x.d-1:0,w=cdWhy(k);
+  return `Take about ${pct(n.civ)} of the output · demand ${Math.abs(d)<.005?'as in 2027':`${d>0?'+':'−'}${pct(Math.abs(d))} since 2027`} · ${t>=1.04?`market tight${w?` (${w})`:''}: defense gets ${pct(1-f)} less`:t<=.96?`market slack${w?` (${w})`:''}: defense gets ${pct(f-1)} more`:'market steady'}`}
 function nodeSupply(id){
   const s=S.nodes[id],c=NO_PRC?0:cutOf(id),mob=MOB[S.mob];
   const nm=tm('node',id);
   const onsh=S.fac==='US'&&DRONE_PARTS.includes(id)?1+.2*(S.icOnshore||0):1; // onshored drone supply chain: more US motors, cells, boards
-  let dom=s.base*tm('cap',id)*nm*mob.dom*onsh*nshiftF(id),domPrc=0,name=s.base,ramp=0;
+  const cdf=cdF(id);let dom=s.base*tm('cap',id)*nm*mob.dom*onsh*nshiftF(id)*cdf,domPrc=0,name=s.base,ramp=0;
   for(const pl of plantsFor('node',id)){const raw=pl.gain*pl.yield*plantMult(pl)*mob.dom*nm;dom+=raw*(1-pl.adv*(1-c));domPrc+=raw*pl.adv*c;name+=pl.gain;if(!pl.full)ramp+=pl.gain*(1-pl.yield)}
   const lf=labF(id,nodeStaff(id)),domF=dom;dom*=lf;domPrc*=lf;
   let allyMult=tm('ally',id);if(id==='shipyard'&&carveOn('cvJones'))allyMult*=1;
   let allyAmt=s.ally.amt+(id==='shipyard'&&carveOn('cvJones')?s.scale*.25:0);
-  const bar=icBars(id),allyRaw=allyAmt*allyMult,ally=allyRaw*(1-s.ally.adv*(bar?1:1-c)),allyPrc=bar?0:allyRaw*s.ally.adv*c;
-  const neutRaw=s.neut.amt*tm('neut',id)*(NEUT_MIRROR?allyMult:1),neut=neutRaw*(1-s.neut.adv*(bar?1:1-c)),neutPrc=bar?0:neutRaw*s.neut.adv*c;
+  const bar=icBars(id),allyRaw=allyAmt*allyMult*cdf,ally=allyRaw*(1-s.ally.adv*(bar?1:1-c)),allyPrc=bar?0:allyRaw*s.ally.adv*c;
+  const neutRaw=s.neut.amt*tm('neut',id)*(NEUT_MIRROR?allyMult:1)*cdf,neut=neutRaw*(1-s.neut.adv*(bar?1:1-c)),neutPrc=bar?0:neutRaw*s.neut.adv*c;
   const prcRaw=s.prc.amt*tm('prc',id),prc=prcRaw*c;
   let spot=0;for(const x of S.spot)if(x.id===id)spot+=x.amt;
   // what civilian buyers take from the same US and allied plants: defense can claim it when short (allies honor about half such requests; neutrals and China none)
-  const civ=ND[id].civ||0,alc=S.fac==='US'&&passed('cotsAlloc')&&COTS_N.includes(id),aP=alc?.8:ALLY_PRIO,civFull=civ>0&&civ<1&&!(S.noPrio?.[id]>S.w)?(dom+ally*aP)*civ/(1-civ):0,civPool=Math.min(civFull,(dom+ally*aP)*(alc?3:1.5));
+  const civ=ND[id].civ||0,alc=S.fac==='US'&&passed('cotsAlloc')&&COTS_N.includes(id),aP=alc?.8:ALLY_PRIO,civFull=civ>0&&civ<1&&!(S.noPrio?.[id]>S.w)?(dom+ally*aP)*civ/(1-civ)*cdT(id):0,civPool=Math.min(civFull,(dom+ally*aP)*(alc?3:1.5));
   // US makers of civilian drones buy the same cells, motors, boards, fiber and thermal cores. As that supply chain comes onshore,
   // defense orders can claim up to half of its flow (counted in drones a year, converted to this item’s units)
   const drFlow=DRONE_PARTS.includes(id)&&!(S.noPrio?.[id]>S.w)?civM()*civS().share*(S.icOnshore||0)/LINES.drones.k:0;
@@ -4591,7 +4633,7 @@ function production(commit){
   // rated defense orders come first: where an item is short, defense takes what civilian buyers would have had, up to the pool, before any stockpile is touched
   let need=needCalc(P),divLoad=0;
   {let any=false;for(const id of ORDER){const p=P[id];if(p.civPool<=1e-12)continue;const short=need[id]-(avail(id,{})-p.stockRem);
-     if(short>1e-9){const d=Math.min(p.civPool,short);p.div=d;p.ext+=d;p.extRem+=d;stale(id);any=true;divLoad+=d/Math.max(p.civFull,1e-9)*(ND[id].civ||0)}}
+     if(short>1e-9){const d=Math.min(p.civPool,short);p.div=d;p.ext+=d;p.extRem+=d;stale(id);any=true;divLoad+=d/Math.max(p.civFull,1e-9)*(ND[id].civ||0)*cdT(id)}}
    if(any)need=needCalc(P)}
   // coverage snapshot before allocation
   const memo0={};const avail0={};for(const id of ORDER)avail0[id]=avail(id,memo0);
@@ -4883,6 +4925,7 @@ function obsChance(o,def){
   if(o.id==='demand'&&def.t?.line&&FMS[def.t.line]&&fdOpen(def.t.line)>=projGain(def)*LINES[def.t.line].k*.5)c*=.5; // foreign buyers waiting for output
   const nf=def.t.node?(S.nflags[def.t.node]||{}):{};if(o.layer==='LABOR'&&nf.know)c*=.6;if(o.layer==='QUAL'&&nf.test)c*=.5;if(o.layer==='GRID'&&nf.power)c*=.3;
   if(o.id==='dump'&&def.tags.includes('smelter')&&passed('tariffExempt'))c*=1.4;
+  if((o.id==='demand'||o.id==='dump')&&def.t?.node)c*=cdObs(def.t.node); // the civilian market for what it makes
   c*=icObsMult(o,def)*ruleChance(o,def)*refLayer(o,def,'c');
   return Math.min(1,c);
 }
@@ -4975,6 +5018,7 @@ function comTick(){if(S.histMode)return;
     else if(p.obs.length){const L=OD[p.obs[0].id].layer;comAdd(p,L==='MARKET'?-.5:-.25,L==='MARKET'?'No firm orders or prices to plan on':'Stalled: '+lcAll(LAYERS[L].n))}
     else{const behind=behindOf(p);
       if(behind>26&&!p.inh)comAdd(p,-.06,'Running late');else if(p.com<p.com0)comAdd(p,.08,'Steady progress')}
+    {const n=def.t?.node,t=n&&(ND[n].civ||0)>=.3?cdT(n):1;if(Math.abs(t-1)>.03)comAdd(p,.6*ND[n].civ*(t-1)*(t<1&&passed('pricefloor')?.5:1),t>1?'Civilian buyers want more':'Civilian demand slumping')}
     {const oc=ordCover(def,p.gm);if(oc!=null){if(oc<.25)comAdd(p,-.12,'No orders for what it will make');else if(oc>.75)comAdd(p,.06,'Orders waiting for its output')}}
     if(p.com<COM_WALK){cancelProject(p,'abandoned: the builder walked away');continue}
     if(p.com<COM_ASK&&!(p.comAsk>S.w-52)&&!S.queue.some(q=>q.ev==='builderOut')){p.comAsk=S.w;S._bo=p.uid;queueEvent('builderOut')}}}
@@ -6609,7 +6653,7 @@ function spotBuy(id){const k=spotKind(id);if(!k)return;const c=spotCost(id);if(S
 const prioOff=id=>S.noPrio?.[id]>S.w;
 const CIV_WHO={auto:'automakers',ev:'EV and battery makers',aero:'airlines and aerospace suppliers',elec:'electronics makers',farm:'farmers',ammo:'hunters and sport shooters',telecom:'broadband builders',metal:'metal buyers',general:'civilian buyers'};
 // strain a year from one item's diversion, as homeTick counts it
-const divStrain=(id,P)=>{const p=P[id];return p&&p.div>1e-9?p.div/Math.max(p.civFull,1e-9)*(ND[id].civ||0)*DIV_STRAIN*52:0};
+const divStrain=(id,P)=>{const p=P[id];return p&&p.div>1e-9?p.div/Math.max(p.civFull,1e-9)*(ND[id].civ||0)*cdT(id)*DIV_STRAIN*52:0};
 // what waiving (or restoring) priority on one item would change: your lines' output and the share of the requirement; once a week
 function prioCost(id){const C=S._prC&&S._prC.w===S.w?S._prC:(S._prC={w:S.w,v:{}});if(C.v[id])return C.v[id];
   const R=S._R||production(false),had=S.noPrio?.[id];S.noPrio=S.noPrio||{};if(prioOff(id))delete S.noPrio[id];else S.noPrio[id]=S.w+52;
@@ -6662,7 +6706,7 @@ function tick0(){
   S.tmods.forEach(m=>m.left--);S.tmods=S.tmods.filter(m=>m.left>0);
   S.gmods.forEach(m=>m.left--);S.gmods=S.gmods.filter(m=>m.left>0);
   S.costMods.forEach(m=>m.left--);S.costMods=S.costMods.filter(m=>m.left>0);
-  labTick();xfTick();invTick();cnWarnTick();const R=production(true);S.lastOut=R.out;ceilRec(R);fdTick(R);slipTick();comTick();credTick();
+  labTick();xfTick();invTick();cnWarnTick();const R=production(true);S.lastOut=R.out;ceilRec(R);fdTick(R);cdTick();slipTick();comTick();credTick();
   if(!S.histMode){let pc=0;for(const c in LINES)pc+=R.out[c].yr/52*UC[c];S.procSp=(S.procSp||0)+pc;S.procY=(S.procY||0)+pc;fyLed('proc',pc);if(S.ordBuy){S.ordBuy.forEach(x=>x.left--);S.ordBuy=S.ordBuy.filter(x=>x.left>0)}}limTick(R.out);
   for(const c in LINES)S.inv[c]=Math.max(0,S.inv[c]+R.out[c].yr/52-S.inv[c]*retRate(c)/52-(aidOn()?(F().aid?.[c]||0)*S.aidLvl/52:0));
   if(S.histMode)histTick();
@@ -7818,6 +7862,7 @@ function dossierHTML(id,P){const T=dtabOf(id),on=t=>T===t;
        <b>Allied</b><span>${pct(p.ally/den)} of need${s.ally.adv>.02?` · <span class="redt">${pct(s.ally.adv)} PRC content upstream</span>`:''}${s.ally.src?' · '+s.ally.src:''}</span>
        ${p.neut/den>.005?`<b>Neutral</b><span>${pct(p.neut/den)} of need${s.neut.src?' · '+s.neut.src:''} · sells to both sides${s.neut.adv>.02?` · <span class="redt">${pct(s.neut.adv)} PRC content upstream</span>`:''}</span>`:''}
        <b>PRC / Russia</b><span>${pct(p.prc/den)} of need${p.lost>.01?` · <span class="redt">${pct(p.lost/den)} currently cut off</span>`:''}${S.fac==='US'&&S.dfars&&DFARS_NODES.includes(id)&&!carveOn('cvDfars')?' · <b>DFARS-restricted</b>':''}</span>
+       ${n.civ>0&&n.civ<1?`<b>Civilian buyers</b><span>${cdLine(id)}</span>`:''}
        ${p.spot+p.div>0?`<b>Spot / diverted</b><span>${pct((p.spot+p.div)/den)} of need</span>`:''}${S.stock[id]>0?`<b>Stockpile</b><span>${fmt(S.stock[id]/Math.max(s.scale,1e-9),1)} weeks of base demand</span>`:''}</div></div>
      <div class="dsec"><h4>How it’s made</h4><div class="steps">${n.in.length?`<div class="step in">${n.in.map(i=>`<span class="linkn" data-a="node" data-n="${i}">${ND[i].n}</span>`).join('<br>')}</div><span class="sarr">→</span>`:''}${(I.chain||[]).map(x=>`<div class="step">${x}</div>`).join('<span class="sarr">→</span>')}<span class="sarr">→</span><div class="step out">${n.n}</div></div></div>`:''}
      ${on('fix')?`<!--AO--><div class="dsec" id="allopts"><h4>All ways to increase supply</h4>${budgetNote(Math.min(spotKind(id)?spotCost(id):Infinity,...levs.filter(d=>!d.req||passed(d.req)).map(projCost)))}
@@ -8140,6 +8185,10 @@ function readyBody(){
    Claims without a marker come from earlier research and were not re-checked in the latest audit. */
 const CITES=[
  // US rulebook
+ {id:'coxev24',g:'Critical minerals',t:'Record 1.3 million electric vehicles sold in 2024',pub:'Cox Automotive',d:'Jan 2025',url:'https://www.coxautoinc.com/insights/record-1-3-million-electric-vehicles-sold-2024/',use:'US EV sales about 1.3 million in 2024, up about 7% after a much faster 2023: the basis for the trend and swings of civilian battery demand (a game estimate).'},
+ {id:'ieaai',g:'Workforce',t:'Energy and AI',pub:'IEA',d:'Apr 2025',url:'https://www.iea.org/reports/energy-and-ai/executive-summary',use:'Data-center electricity use roughly doubles by 2030, growing about 15% a year: the basis for the electronics trend and the AI data-center shock (game estimates).'},
+ {id:'bcgcf',g:'Missiles, motors & engines',t:'Fixing aerospace’s supply chain for casting and forging',pub:'BCG',d:'2024',url:'https://www.bcg.com/publications/2024/fixing-aerospaces-supply-chain-for-casting-and-forging',use:'Castings and forgings are the most acute shortage for both commercial and defense aerospace, on shared foundries and presses: the basis for the airliner ramp squeezing defense supply.'},
+ {id:'albpause',g:'Critical minerals',t:'Major electric vehicle lithium project paused',pub:'SC Daily Gazette',d:'Mar 2024',url:'https://scdailygazette.com/2024/03/18/major-electric-vehicle-lithium-project-paused-other-sc-battery-recycling-investments-continue/',use:'Albemarle paused its $1.3B Richburg, South Carolina lithium hydroxide plant as lithium prices fell about 80% in a year (Benchmark data); in May 2025 its chief executive said the math still did not work. The basis for the EV slump shock.'},
  {id:'fms24',g:'Allies & sabotage',t:'U.S. arms exports reach record $318.7 billion in fiscal year 2024',pub:'European Defence Industry (State Department figures)',d:'Jan 2025',url:'https://defence-industry.eu/u-s-arms-exports-reach-record-usd-318-7-billion-in-fiscal-year-2024/',use:'Foreign Military Sales rose from $80.9B in FY2023 to $117.9B in FY2024 (+45.7%), after about $52B in FY2022: the basis for the size of quarterly swings in foreign demand (a game estimate).'},
  {id:'nato35',g:'Allies & sabotage',t:'The Hague Summit Declaration',pub:'NATO',d:'25 Jun 2025',url:'https://www.nato.int/en/about-us/official-texts-and-resources/official-texts/2025/06/25/the-hague-summit-declaration',use:'Allies commit to 5% of GDP by 2035, at least 3.5% on core defense: the basis for faster European demand growth in the Eastern Flank.'},
  {id:'pac3fms',g:'Allies & sabotage',t:'Foreign military sales drive 94% of new Lockheed Martin’s PAC-3 MSE contract',pub:'AeroTime',d:'Apr 2026',url:'https://www.aerotime.aero/articles/us-army-lockheed-martin-pac-3-mse-contract-4-billion',use:'Of a $4.76B PAC-3 MSE award, $4.50B (94%) came from FY2026 Foreign Military Sales funds; Germany ordered 720 PAC-3 MSE in 2024–25; about half of output goes to allies and partners (CSIS, as reported).'},
@@ -8452,6 +8501,7 @@ const ASSUMPTIONS=[
  ['How laws are made','Laws you pay for pass. Defense provisions and riders become law with the NDAA in December; a stand-alone bill becomes law when its floor time runs out (whipping votes brings the vote 4 weeks closer each time). A law then takes effect once it is implemented: about three to six months for money and authorities, a year for rules and procedures, a year and a half to two years for hiring and for shipyards (game estimates). The primes’ lobbying slows the reforms that cut their leverage, by up to about five months. Political Capital is what limits you: there is not enough to pass them all.'],
  ['How reforms clear delays','Most reforms name the problems they cut (procurement protests, a missing demand signal, energetics qualification, labor shortages, the Environmental Assessment). A few also cut a whole class of problems: more acquisition staff (procurement), the brownfield exclusion (NEPA lawsuits at existing plants), price floors (a missing buyer), new-start authority under a continuing resolution and a recapitalized DPA fund (funding and markets). A reform cuts each problem once. Every size is in the reform’s description, with its source, or marked as a game estimate. The sizes are never set so that the game can be won.'],
  ['Repeat plants and drone parts','Each repeat of the same plant costs 10% more than the last, up to 50% more. Defense orders can claim up to half of the drone parts (cells, motors, boards, fiber, thermal cores) that US civilian drone makers buy from onshore suppliers; that flow grows with the US-made share of the civilian drone market. Both are game estimates.'],
+ ['Civilian markets','Civilian buyers take a share of what US and allied plants make. Their demand moves each quarter in nine sectors (EVs and batteries, airliners, electronics and data centers, broadband, cars, farms, sport shooting, construction, industry) around a trend, and civilian capacity catches up with it over a year or two. While demand runs ahead of capacity the market is tight: defense gets up to a fifth less from those plants, taking from civilians costs more strain, and new plants on those items are less likely to lack buyers or be undercut by Chinese prices, and their builders gain commitment. A slack market does the reverse; Strategic Price Floors halve the loss of commitment. Three shocks can come once each: AI data centers buying up electronics, an EV slump like 2024’s, and an airliner production ramp. Trends and sizes are game estimates.[c:coxev24][c:ieaai][c:bcgcf][c:albpause]'],
  ['Defense priority over civilian buyers','Rated defense orders come first by law (the Defense Priorities and Allocations System), and allies with security-of-supply arrangements honor priority requests. When an item is short, defense automatically takes what civilian buyers of US output would have had, and about half of what they would have had from allied plants; neutral and Chinese suppliers give no priority. The civilian share of each item’s market is an estimate. Civilian Strain rises with the share of civilian supply taken.'],
  ['Build times and what reforms do to them','Planned times by kind of plant are anchored on recent projects: the Mesquite shell plant (award to opening in 18 months, then no usable parts for two years), the Graham TNT plant (under 36 months planned), MP Materials’ magnet plant (3.5 years to commercial output, twice its plan) and the Stibnite mine (8–9 years of permitting, about 3 of construction). Obstacles add the delays real projects meet. An enacted reform shortens the stage it governs (contract awards, permitting, qualification, funding, ramp-up) by 15–65%; those sizes are estimates. Each program office runs about five orders at full speed.'],
  ['Raw-material supply shares','For the raw materials USGS reports, the domestic share is one minus net import reliance (reliance given as “more than 50%” is read as 62.5%, “more than 75%” as 87.5%), and imports are split between allied, neutral and Chinese or Russian sources by USGS import shares for 2021–24. China’s hold on world production appears as Chinese content inside allied and neutral supply: a share of it stops when Beijing cuts supply. That share is an estimate for each material (85% for gallium, because allied refiners purify Chinese primary gallium; 60% for neutral antimony, which is largely re-routed Chinese material).'],
@@ -9353,7 +9403,7 @@ function nodeRow(id,P,trk){
   const domUse=Math.min(p.dom,Math.max(0,p.avail0-p.ext-(S.stock[id]||0)));
   return `<div class="nrow trc" data-a="node" data-n="${id}"><div class="top"><span class="nm">${n.n}</span><span>${trk?trkChip(trkOf(id),id)+' ':''}${n.ss?`<span class="tag ss" data-tip="<b>Sole source</b><br>${tipQ(n.ss)}">Sole source</span> `:''}${p.div>1e-9?`<span class="tag dpa" data-tip="${dpaTip(id,P)}">DPA</span> `:''}${S.fac==='US'&&S.dfars&&DFARS_NODES.includes(id)&&!carveOn('cvDfars')?'<span class="tag ban" data-tip="<b>Barred by the Pentagon’s purchasing rules (DFARS)</b><br>Chinese-linked supply of this item cannot go into US weapons, so it does not count toward cover.">DFARS</span> ':''}${stTag(st)} <span class="tag kh khl" data-a="why" data-k="know" data-c="${id}" data-tip="<b>Know-how</b><br>How practiced US industry is at making it, 0–100. Click for what it changes and what moved it.">Know-how ${Math.round(S.know[id])}</span></span></div>
    <div class="bar"><i style="left:0;width:${W(domUse)}%;background:var(--green)"></i><i style="left:${W(domUse)}%;width:${W(p.ally+p.spot+p.div)}%;background:var(--blue)"></i><i style="left:${W(domUse+p.ally+p.spot+p.div)}%;width:${W(p.neut)}%;background:#c2a04e"></i><i style="left:${W(domUse+p.ally+p.spot+p.div+p.neut)}%;width:${W(p.prc)}%;background:#a03a30"></i><i class="hatch" style="left:${W(domUse+p.ext)}%;width:${W(p.lost)}%"></i><span class="need" style="left:${Math.min(99.5,W(p.need))}%"></span></div>
-   <div class="nums"><span>Cover <b class="${st==='ok'||st==='idle'?'green':st==='tight'?'amber':'red'}">${covTxt(id,P)}</b></span>${p.need>1e-6?[['Dom',domUse],['Ally',p.ally],['Civilian',p.div],['Neut',p.neut],['PRC',p.prc]].filter(x=>x[1]/p.need>.005).map(x=>`<span>${x[0]} ${pct(x[1]/p.need)}</span>`).join(''):''}${p.starvedBy?`<span class="red">Starved by ${lc(ND[p.starvedBy].n)}</span>`:''}${S.stock[id]>0?'<span class="gold">stockpile</span>':''}</div></div>`;
+   <div class="nums"><span>Cover <b class="${st==='ok'||st==='idle'?'green':st==='tight'?'amber':'red'}">${covTxt(id,P)}</b></span>${p.need>1e-6?[['Dom',domUse],['Ally',p.ally],['Civilian',p.div],['Neut',p.neut],['PRC',p.prc]].filter(x=>x[1]/p.need>.005).map(x=>`<span>${x[0]} ${pct(x[1]/p.need)}</span>`).join(''):''}${p.starvedBy?`<span class="red">Starved by ${lc(ND[p.starvedBy].n)}</span>`:''}${S.stock[id]>0?'<span class="gold">stockpile</span>':''}${(()=>{const t=cdT(id);return Math.abs(t-1)>=.08?`<span class="${t>1?'amber':'green'}" data-tip="${tipQ(`<b>Civilian market ${t>1?'tight':'slack'}</b><br>${cdLine(id)}`)}">Market ${t>1?'tight ↑':'slack ↓'}</span>`:''})()}</div></div>`;
 }
 /* ---------- defense needs: per end item, what the campaign requires vs what you have and build ---------- */
 function needsProj(R){if(S._np?.w===S.w)return S._np.pj;const prod={};for(const c in LINES)prod[c]=R.out[c].yr;const pj=project(prod,true);S._np={w:S.w,pj};return pj}
@@ -11216,7 +11266,7 @@ function mpageWrap(parts){return `${parts.mast?MP.mast(...parts.mast)+MP.figs(pa
   ${parts.levers?MP.card(parts.leversT||'What You Can Do','',parts.levers):''}`}
 const MPAGE={
  strain:()=>{const v=S.strain,ya=MP.yearAgo('strain'),R=S._R||production(false),P=R.P,ids=S.divIds||[];
-   const per=id=>(P[id]?.div||0)/Math.max(P[id]?.civFull||1e-9,1e-9)*(ND[id].civ||0)*DIV_STRAIN*52,took=id=>(P[id]?.div||0)/Math.max(P[id]?.civFull||1e-9,1e-9);
+   const per=id=>(P[id]?.div||0)/Math.max(P[id]?.civFull||1e-9,1e-9)*(ND[id].civ||0)*cdT(id)*DIV_STRAIN*52,took=id=>(P[id]?.div||0)/Math.max(P[id]?.civFull||1e-9,1e-9);
    const rows=ids.map(id=>[id,per(id)]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]),rec=divOn()?0:v>0||rows.length?-STRAIN_REC*52:0,feed=rows.reduce((a,x)=>a+x[1],0),net=feed+rec;
    const f1=x=>fmt(x,1),sgn=x=>`${x>=0?'+':'−'}${fmt(Math.abs(x),1)}`,cls=v>=50?'stc-r':v>=30?'stc-o':v>=15?'stc-a':'';
    const TH=[[30,'Shortages Make the News','Election odds 5 points lower.',20,'strainNews','shortages make the news'],[50,'Congress Holds a Hearing','Election odds 15 points lower; above 50 on election day also costs 10 PC.',40,'strainHearing','Congress holds a hearing'],[70,'Guns-Versus-Butter Backlash','A political crisis over the defense push.',55,'strainCrisis','a guns-versus-butter backlash']];
