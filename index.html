@@ -5807,9 +5807,9 @@ function srcCmpHTML(){const z=S.src0;if(!z)return '<p class="trnone">The compari
 function ndWorthH(){const L=reqLock();if(!L)return '';const v=L.n?reqWorth():null,room=pkgRoom(),fb=fyBud(S.w);
   const np=plans().length,lock=L.locked?`<span class="ndlock amber" data-tip="${tipQ(`Now ${LATE_T()}. Change it under Planning Ahead.`)}">Locked at committee markup${np?` · ${np} planned`:''}</span>`:`<span class="ndlock" data-tip="${tipQ(`After committee markup, ${LATE_T()}.`)}">Locks at markup ${fmtDate(L.w)} · ${L.wk?`${L.wk} wk`:'this week'}</span>`;
   const how=tipQ('<b>What the request adds</b><br>Its plants inside Congress’s money line: the 2035 projection run with and without them, every new line assumed ordered. Allied deals and order increases: what they add at full rate against today’s output. Reforms and stockpile buys are not counted.');
-  const val=!L.n?`<span data-tip="${tipQ(`Congress has about ${money(room)} for requests this year${room>fb?`, more than your ${money(fb)} yearly budget`:''}. What it funds costs you Political Capital, not budget.`)}"><b class="amber">Nothing requested yet.</b> Congress pays; you spend Political Capital.</span>`
-    :!v||v.tot<.05?`<span data-tip="${how}">Your request adds nothing measurable to the 2035 outlook.</span>`
-    :`<span data-tip="${how}">Your request adds <b class="okt">+${fmt(v.tot,1)} pt</b> to the 2035 outlook${v.pl>=.05&&v.st>=.05?`: plants +${fmt(v.pl,1)}, deals and orders +${fmt(v.st,1)}`:''}.</span>`;
+  const val=!L.n?`<span data-tip="${tipQ(`Congress has about ${money(room)} for requests this year${room>fb?`, more than your ${money(fb)} yearly budget`:''}. What it funds costs you Political Capital, not budget.`)}">Nothing requested yet · Congress pays, you spend Political Capital</span>`
+    :!v||v.tot<.05?`<span data-tip="${how}">Your request adds nothing measurable to the 2035 outlook</span>`
+    :`<span data-tip="${how}">Your request adds <b class="okt">+${fmt(v.tot,1)} pt</b> to the 2035 outlook${v.pl>=.05&&v.st>=.05?`: plants +${fmt(v.pl,1)}, deals and orders +${fmt(v.st,1)}`:''}</span>`;
   return `<div class="ndworth">${val}${lock}</div>`}
 function ndaaBody(){if(S.fac!=='US')return `<div class="ndaav"><div class="billv">${billBody()}</div><div class="ndaaref">${agendaHTML('ndaa')}</div></div>`;
   {const k=ndTabFor();if(k)S.ndTab=k}const B=billBody(true),wk=Math.max(0,Math.round(pkgWhen()-S.w));if(S.ndTab==='cod')S.ndTab='ref';const t=S.ndTab||'cong';
