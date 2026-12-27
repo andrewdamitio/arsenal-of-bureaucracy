@@ -8143,7 +8143,7 @@ const opKeep=(r,f)=>f==='trouble'?r.sev>=2:f==='ramp'?r.mine&&!r.full:f==='mine'
 const opPermits=r=>{const o=(r.ops||[]).slice().sort((a,b)=>a.next-b.next)[0];return o?`${r.ops.length} · next renewal ${fmtDate(o.next)}`:'—'};
 // the plants on the map that make an item, each opening its plant page as its pin does; the description moves to the hover
 const opWho=r=>{if(r.mine)return r.who;const t=whoShort(r.who),xs=S.fac==='US'?MAP_EX.map((x,j)=>[x,j]).filter(([x])=>x[4].includes(r.k)):[];if(!xs.length)return t;
-  return `<span${t?` data-tip="${tipQ(t)}"`:''}>${xs.slice(0,3).map(([x,j])=>`<span class="linkn" data-a="site" data-s="${j}">${x[0]}</span>`).join(', ')}${xs.length>3?` and ${xs.length-3} more`:xs.length===1?' · the only US plant':''}</span>`};
+  return `<span${t?` data-tip="${tipQ(t)}"`:''}>${xs.slice(0,3).map(([x,j])=>`<span class="linkn" data-a="site" data-s="${j}">${x[0]}</span>`).join(', ')}${xs.length>3?` and ${xs.length-3} more`:xs.length===1&&(r.k.startsWith('L:')||SOLE_US.has(r.k))?' · the only US plant':''}</span>`};
 const opName=r=>r.mine?`<span class="linkn" data-a="site" data-s="u${r.uid}">${r.n}</span>${r.k?`<div class="sub">makes <span class="linkn" data-a="node" data-n="${r.k}">${opItemN(r.k)}</span></div>`:''}`:`<span class="linkn" data-a="node" data-n="${r.k}">${r.n}</span>`;
 // the side panel: what needs a decision, then the list
 function opHTML(P,R){const rows=opRows(P,R),bad=rows.filter(r=>r.sev>=2).length,all=!!S.baseAll,f=all?'all':'trouble',G=opGroups(rows);
@@ -8885,7 +8885,14 @@ const MAP_EX=[
  ['Philadelphia Gear','King of Prussia, PA',40.09,-75.38,['propulsion'],'Naval reduction gears'],
  ['GlobalFoundries Fab 8','Malta, NY',42.97,-73.79,['micro'],'Trusted chip foundry'],
  ['Vacuumschmelze eVAC','Sumter, SC',33.92,-80.34,['magnets'],'Rare-earth magnets'],
- ['Noveon Magnetics','San Marcos, TX',29.88,-97.94,['magnets'],'Rare-earth magnets']];
+ ['Noveon Magnetics','San Marcos, TX',29.88,-97.94,['magnets'],'Rare-earth magnets'],
+ ['L3Harris Fuzing and Ordnance Systems','Cincinnati, OH',39.08,-84.25,['fuzes'],'Fuzes for bombs, missiles and artillery'],
+ ['PacSci Energetic Materials','Chandler, AZ',33.28,-111.93,['fuzes'],'Initiators, detonators and other energetic devices'],
+ ['Ensign-Bickford Aerospace & Defense','Simsbury, CT',41.88,-72.80,['fuzes'],'Detonators, initiators and explosive trains'],
+ ['Curtiss-Wright Electro-Mechanical','Cheswick, PA',40.54,-79.80,['sub_parts'],'Reactor coolant pumps and motors for Navy submarines and carriers'],
+ ['Curtiss-Wright Target Rock','East Farmingdale, NY',40.73,-73.42,['sub_parts'],'Valves for naval nuclear plants']];
+// single mapped sites that the sources call the only US source; elsewhere the map shows the major plant, not all of them
+const SOLE_US=new Set(['ap','rdx','nc','propchem','antimony']);
 // programs under way when you take office, at their real sites (by name; frameworks expand the incumbent's plant)
 const MAP_INH=[[/^Graham, KY/,['Graham, KY',37.23,-87.30]],[/^MP Materials 10X/,['Northlake, TX',33.08,-97.26]],[/^Stibnite/,['Stibnite, ID',44.91,-115.33]],
  [/^New-Entrant SRM/,['McHenry, MS (Anduril); also Avio USA in Hurt, VA',30.71,-89.13]],[/^Williams Crestview/,['Crestview, FL',30.76,-86.57]],[/^Anduril Baltimore/,['Sparrows Point, MD',39.22,-76.48]],
