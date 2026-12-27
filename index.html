@@ -1003,7 +1003,7 @@ svg.cch{cursor:crosshair}
 span.trk.trk{display:inline-block;font:700 10px/1.5 "Segoe UI",system-ui,sans-serif;letter-spacing:.01em;text-transform:none;padding:0 6px;border-radius:3px;margin-left:6px;white-space:nowrap;vertical-align:middle}
 span.trk.met{background:#1f3a1a;color:#a8d48e;border:1px solid #4c7a3a}span.trk.on{background:#14263a;color:#a9cdf0;border:1px solid #3f6e9c}span.trk.no{background:#2a1512;color:#e9a091;border:1px solid #7a3a30}
 span.trk.new{animation:trknew 1.6s ease-in-out 3;box-shadow:0 0 0 2px #ffd27a}@keyframes trknew{50%{box-shadow:0 0 0 2px #ffd27a,0 0 14px rgba(255,210,122,.8)}}
-.rc-gapw{display:inline-flex;align-items:baseline;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+.rc-gapw{display:inline-flex;align-items:baseline;gap:4px;flex-wrap:wrap;justify-content:flex-end;margin-left:auto}
 .trk-n{font-style:normal;color:#9cc4ec}
 .sc-st{display:inline-block;width:14px;text-align:center;font-weight:700}.sc-st.met{color:#8fd16a}.sc-st.on{color:#7fb2e6}.sc-st.half{color:#e2b04f}.sc-st.no{color:#b8ad8a}
 span.trk.t-met{background:#1f3a1a;color:#a8d48e;border:1px solid #4c7a3a}span.trk.t-track{background:#14263a;color:#a9cdf0;border:1px solid #3f6e9c}
@@ -4590,7 +4590,8 @@ function poTick(){if(S.fac!=='US'||S.histMode||S.sim||S.w%13||poQ().length)retur
     for(const n of ns){const defs=PROJECTS.filter(d=>d.t.node===n&&!d.ally&&!d.nt&&d.gain>0&&facOk(d)&&(!d.req||passed(d.req))&&!S.projects.some(p=>p.def===d.id)).sort((a,b)=>projGain(b)-projGain(a));
       if(defs.length){poQ().push({n,def:defs[0].id,firm:PO_FIRM[k]||'An industrial firm',why:'civ'});queueEvent('privOffer');return}}}}
 const PO_FIRM={ev:'A US battery-materials firm',aero:'An aerospace supplier',elec:'An electronics maker',telecom:'A fiber maker',auto:'An auto-parts maker',farm:'A chemical maker',ammo:'An ammunition maker',metal:'A metals firm',general:'An industrial firm'};
-const PRIV_LM={PROCURE:0,PRIME:0,FISCAL:0};
+// with no federal money, a federal environmental review comes only with a federal permit (wetlands, federal land): half as likely (a game estimate)
+const PRIV_LM={PROCURE:0,PRIME:0,FISCAL:0,ea:.5,eis:.5};
 function poAccept(){const o=poQ().shift();if(!o)return;const d=PD[o.def];const p={uid:uidN++,def:d.id,nm:`${d.n.replace(/ \(new entrant\)$/,'')} (privately funded)`,stage:0,prog:0,dur:planDur(d).slice(),sched:[],obs:[],gm:1,adv:0,started:S.w,spent:0,priv:1,pw:o.why||(o.n?'civ':'my'),lm:{...PRIV_LM}};
   p.dur[0]=0;S.projects.push(p);S.built[d.id]=(S.built[d.id]||0)+1;enterStage(p);actRec('poa',{c:o.c,n:o.n,def:o.def});
   log(o.n?`🏭 ${o.firm} will build ${d.n} with its own money, counting on civilian buyers of ${lc(ND[o.n].n)}.`:`🏭 ${o.firm} will build ${d.n} with its own money, counting on ${o.why==='fd'?'the foreign orders waiting':'the orders committed'} for ${lc(LINES[o.c].n)}.`,'good')}
@@ -5103,9 +5104,10 @@ const pledgeDue=p=>pkgWhen()+Math.round((p.dur[1]+p.dur[2])*2)+12;
 function pledge(uid){const p=S.projects.find(x=>x.uid===+uid);if(!p||!p.pkg||p.pledge)return;p.pledge={due:pledgeDue(p),made:S.w};log(`🤝 Pledged to the committees: ${projName(p)} under construction by ${fmtDate(p.pledge.due)}.`,'ev')}
 
 // ---- which environmental review a program faces, and how likely the long one is
-function reviewRoute(def){if(!permitsFor(def,'b').length)return null;const brown=def.tags.includes('brownfield')||def.kind==='mod';
+const lmOf=(lm,o)=>(lm?.[o.layer]??1)*(lm?.[o.id]??1);
+function reviewRoute(def,lm){if(!permitsFor(def,'b').length)return null;const brown=def.tags.includes('brownfield')||def.kind==='mod';
   if(brown&&passed('ceDefense'))return {n:'Categorical exclusion',d:'inside an existing defense plant: no Environmental Assessment needed',cls:'okt'};
-  const eis=OD.eis&&facOk(OD.eis)?obsChance(OD.eis,def):0,ea=OD.ea&&facOk(OD.ea)?obsChance(OD.ea,def):0;
+  const eis=OD.eis&&facOk(OD.eis)?obsChance(OD.eis,def)*lmOf(lm,OD.eis):0,ea=OD.ea&&facOk(OD.ea)?obsChance(OD.ea,def)*lmOf(lm,OD.ea):0;
   if(def.tags.includes('mine'))return {n:passed('dpaMin')?'Emergency mine-permitting track':'Full mine permitting',d:passed('dpaMin')?'critical-minerals emergency in force':'federal and state mine plans, the slowest route',cls:passed('dpaMin')?'st-t-tight':'redt'};
   if(eis>=.4)return {n:'Environmental Impact Statement likely',d:`${pct(eis)} chance of a full Environmental Impact Statement (up to two years, and the main target of lawsuits)`,cls:'redt'};
   if(ea>=.2||eis>0)return {n:'Environmental Assessment',d:`${pct(Math.max(ea,.01))} chance it needs an Environmental Assessment${eis>0?`, ${pct(eis)} an Environmental Impact Statement`:''}`,cls:'st-t-tight'};
@@ -5122,7 +5124,7 @@ function progDocket(p,live){const def=PD[p.def],h=p.h||[],stEv=h.filter(e=>e.st!
   const obs=[];for(const e of h)if(e.ob){const c=h.find(x=>x.clr===e.ob&&x.w>=e.w&&!x._u);if(c)c._u=1;obs.push({id:e.ob,w0:e.w,w1:c?c.w:(live?S.w:endW??S.w),open:!c&&live,how:c?.how})}for(const e of h)delete e._u;
   const stageOf=w=>{let r=idx[0];for(const i of idx)if(start[i]!=null&&start[i]<=w&&(live?i<=p.stage:true))r=i;return r};
   const office={approp:p.cong||p.pkg?'Congress: the defense committees, then the comptroller':'Comptroller: funds obligated from your budget',contract:p.priv?'The firm, with its own suppliers and builders':`${OFFICES[officeOf(def)].n} acquisition office`,permit:'Lead federal agency and state regulators',build:def.ally?'Allied partner':p.ct?BUILDERS[p.ct.b].n:'Builder',qual:'Service qualification authority and test ranges',ramp:'Program office, the services and suppliers'};
-  const rr=reviewRoute(def);let planT=0,actT=0;
+  const rr=reviewRoute(def,p.lm);let planT=0,actT=0;
   const rows=idx.map((i,k)=>{const st=STAGES[i],done=live?i<p.stage:true,cur=live&&i===p.stage,s0=start[i],s1=nextStart(i),act=done&&s0!=null&&s1!=null?s1-s0:cur&&s0!=null?S.w-s0:null,pl=p.dur[i];planT+=pl;if(act!=null)actT+=act;
     const mine=obs.filter(o=>stageOf(o.w0)===i),over=act!=null&&(done?act-pl:Math.max(0,act-pl));
     const sub=[...(st==='permit'&&rr?[`<div class="dks"><span>Review route</span><b class="${rr.cls}">${rr.n}</b><em>${rr.d}</em></div>`]:[]),
@@ -6028,7 +6030,7 @@ function enterStage(p){
   p.prog=0;p.sched=[];
   if(STAGES[p.stage]==='qual'&&!S.histMode&&!p.qAdj){const def0=PD[p.def],m=qualJointM(def0),ov=qualOverlap(def0,p.dur);p.qAdj=1;const q0=typeof p.qPlan==='object'?p.qPlan:{m:1,o:false},mm=m/q0.m,oo=q0.o?0:ov;if(mm<1||oo){const q0=p.dur[4];p.dur[4]=Math.max(1,Math.round(p.dur[4]*Math.min(1,mm))-oo);if(q0>p.dur[4])(p.rw=p.rw||{})['x:qual']=(p.rw['x:qual']||0)+q0-p.dur[4];pmark(p,{note:'qualification shortened by policy'})}}
   const st=STAGES[p.stage],D=p.dur[p.stage],def=PD[p.def];
-  if(!S.histMode)for(const o of OBSTACLES){if(o.stage!==st)continue;let c=gfFor(p,()=>obsChance(o,def));if(o.ent&&!entB(p,def))c=0;if(p.inh)c*=.6;if(p.lm?.[o.layer]!=null)c*=p.lm[o.layer];if(o.mods)cvObs(o,def,c);if(c>0&&rand('r38'+p.uid+o.id)<c)p.sched.push({id:o.id,at:Math.floor(rand('r39'+p.uid+o.id)*D)})}
+  if(!S.histMode)for(const o of OBSTACLES){if(o.stage!==st)continue;let c=gfFor(p,()=>obsChance(o,def));if(o.ent&&!entB(p,def))c=0;if(p.inh)c*=.6;c*=lmOf(p.lm,o);if(o.mods)cvObs(o,def,c);if(c>0&&rand('r38'+p.uid+o.id)<c)p.sched.push({id:o.id,at:Math.floor(rand('r39'+p.uid+o.id)*D)})}
   p.sched.sort((a,b)=>a.at-b.at);
 }
 function notify(html,cls,act){if(S.autoPause&&!S.sim)S.speed=0} // decisions show in the decisions bar, not as toasts
@@ -7283,10 +7285,10 @@ function stageDetail(p,live,i,inner){const def=PD[p.def],st=STAGES[i],h=p.h||[],
   const pol=[...rf.map(x=>`<div class="qlv ${passed(x.r)?'on':''}"><b>${passed(x.r)?'✓':'○'} ${go(x.r)}</b><span>${x.t}</span></div>`),...lyr.map(x=>`<div class="qlv ${passed(x.r)?'on':''}"><b>${passed(x.r)?'✓':'○'} ${go(x.r)}</b><span>makes ${x.o?`“${x.n}”`:x.L.map(l=>LAYERS[l].n.replace(/\b([A-Z])([a-z])/g,(m,p,q)=>p.toLowerCase()+q)).join(' and ')+' problems'} ${[x.c<1?pct(1-x.c)+' rarer':'',x.w<1?pct(1-x.w)+' shorter':''].filter(Boolean).join(' and ')}</span></div>`)];
   if(st==='qual'){if(RD2?.rJETO)pol.push(`<div class="qlv ${ruleOn('rJETO')?'on':''}"><b>${ruleOn('rJETO')?'✓':'○'} Joint qualification</b><span>one sign-off for every service: 25% shorter for energetics and motors (Rules & Policy)</span></div>`);if(RD2?.rConcQual)pol.push(`<div class="qlv ${ruleOn('rConcQual')?'on':''}"><b>${ruleOn('rConcQual')?'✓':'○'} Qualify from pilot lots</b><span>up to half of qualification overlaps the end of construction (Rules & Policy)</span></div>`)}
   const extra=st==='approp'?(p.apw?`Authorized by the FY${p.apw} NDAA: it waits for the appropriations act, expected about ${fmtDate(apWhen())}, which pays for it. Appropriators can still leave it out, or it can fall below their money line.`:p.cong||p.pkg?`Requested in the NDAA: it waits for the December vote${p.pkg?`, ~${fmtDate(pkgWhen())}`:''}. A continuing resolution freezes new starts until full-year funding passes.`:'Paid from your budget: the comptroller obligates the money before the contract can be signed.')
-    :st==='permit'?(()=>{const rr=reviewRoute(def),pb=permitsFor(def,'b');return `${rr?`Review route: <b>${rr.n}</b>; ${rr.d}. `:''}${pb.length?`${pb.length} permits to build${pre?', all issued before 2027':''}: ${pb.map(x=>x.n).join(', ')}.`:''}`})()
+    :st==='permit'?(()=>{const rr=reviewRoute(def,p.lm),pb=permitsFor(def,'b');return `${rr?`Review route: <b>${rr.n}</b>; ${rr.d}. `:''}${pb.length?`${pb.length} permits to build${pre?', all issued before 2027':''}: ${pb.map(x=>x.n).join(', ')}.`:''}`})()
     :st==='build'?(p.xf?`Large power transformer: ${p.xf.res?'from the strategic reserve':`ordered ${fmtDate(p.xf.ord)}`}, due ${fmtDate(p.xf.due)}.`:xfNeeds(def)?`Needs a large power transformer: about ${xfLead()} weeks at today’s lead time.`:'')
     :st==='qual'?`Test ranges are shared: ${poolState().ranges?.d??0} of ${fmt(poolState().ranges?.cap??0,0)} places taken now.`:'';
-  const risk=!done?ods.map(o=>[o,obsChance(o,def)*(p.lm?.[o.layer]??1)*(o.ent&&!entB(p,def)?0:1)]).filter(x=>x[1]>.02).sort((a,b)=>b[1]-a[1]).slice(0,5):[];
+  const risk=!done?ods.map(o=>[o,obsChance(o,def)*lmOf(p.lm,o)*(o.ent&&!entB(p,def)?0:1)]).filter(x=>x[1]>.02).sort((a,b)=>b[1]-a[1]).slice(0,5):[];
   if(inner)return `<div class="stdet stin">
     <div class="stdg"><div><span class="trlab">Who handles it</span><p>${office}</p>${planLine?`<span class="trlab">How the plan was set</span><p>${planLine}</p>`:''}${extra?`<p class="mini">${extra}</p>`:''}</div>
      <div><span class="trlab">What happened</span>${obs.length?obs.map(o=>`<div class="dks ${o.open?'open':''}"><span>${o.open?'⛔':'↳'} ${V(OD[o.id].n)}</span><b>${fmtDate(o.w0)} · ${Math.max(0,Math.round(o.w1-o.w0))} wk${o.open?' and counting':''}</b>${o.how?`<em>${o.how}</em>`:''}</div>`).join(''):`<p class="mini">No problems so far.</p>`}
@@ -7342,7 +7344,7 @@ function progHTML(uid){
   if(live&&ucaOK(p)){const rem=Math.round(p.dur[1]-p.prog);h=h.replace('<!--STUCK-->',`<div class="dsec"><h4>Speed up contracting</h4><div class="ucab"><div><b>⚡ Undefinitized contract action</b><div class="mini">Let the contractor start now and settle the price later, as the Army did to replenish GMLRS and NASAMS. Contracting ends in about 4 weeks instead of ${rem}. Until the price is set the government carries the cost risk: the DoD Inspector General found $1.2 billion in profit never adjusted down.[c:ucaig]</div><div class="mini" style="margin-top:3px">Costs 10% of the price now, with a 1-in-4 chance of a cost overrun when construction starts.</div></div><button class="pbtn primary" data-a="uca" data-u="${p.uid}">Issue · ${money(ucaCost(p))}</button></div></div>`+'<!--STUCK-->')}
   if(live&&p.obs.length&&!D){const o=p.obs[0];h=h.replace('<!--STUCK-->',`<div class="dsec stucksec${o.wait?'':' due'}" id="stuck"><h4>Why it’s stuck${o.wait?'':' <span class="stuckdue">Your decision</span>'}</h4>${obsBlock(OD[o.id],o,'opt',p.uid)}${p.obs.length>1?`<p class="mini">${p.obs.length-1} more waiting behind it: ${p.obs.slice(1).map(x=>V(OD[x.id].n)).join(', ')}</p>`:''}</div>`+'<!--STUCK-->')}
   else if(live&&p.qf<1&&!D){const st=poolState()[p.qk];h+=`<div class="dsec"><h4>Why it’s slow</h4><p>${POOLS[p.qk].ic} <b>${POOLS[p.qk].n}</b>: ${st.d} projects in ${STAGE_L[POOLS[p.qk].stage].toLowerCase()} want room for ${fmt(st.cap,1)}. Everyone in the queue moves at ×${fmt(st.f,2)}.</p></div>`}
-  if(live&&D){const ahead=OBSTACLES.filter(o=>facOk(o)&&STAGES.indexOf(o.stage)>p.stage&&p.dur[STAGES.indexOf(o.stage)]).map(o=>[o,Math.min(1,obsChance(o,def)*(p.lm?.[o.layer]??1)*(o.ent&&!entB(p,def)?0:1))]).filter(x=>x[1]>=.1).sort((a,b)=>STAGES.indexOf(a[0].stage)-STAGES.indexOf(b[0].stage)||b[1]-a[1]).slice(0,8);
+  if(live&&D){const ahead=OBSTACLES.filter(o=>facOk(o)&&STAGES.indexOf(o.stage)>p.stage&&p.dur[STAGES.indexOf(o.stage)]).map(o=>[o,Math.min(1,obsChance(o,def)*lmOf(p.lm,o)*(o.ent&&!entB(p,def)?0:1))]).filter(x=>x[1]>=.1).sort((a,b)=>STAGES.indexOf(a[0].stage)-STAGES.indexOf(b[0].stage)||b[1]-a[1]).slice(0,8);
     if(ahead.length)h+=`<div class="dsec"><h4>What could go wrong in later stages</h4><p class="mini" style="margin:0 0 4px">Problems that often hit programs like this one, and the odds this one meets each. Any that happens stops the program until you choose a way past it.</p>${ahead.map(([o,c])=>`<div class="dks dkif" data-tip="${obsTip(o)}"><span><i class="mini">${STAGE_L[o.stage]}</i> · ${V(o.n)}</span><b>${pct(c)} odds</b><em>If it happens, ${obsIfT(o)}.</em></div>`).join('')}</div>`}
   if(D)h+=`<div class="dsec"><h4>Where the time went</h4>${lost.length?`<div class="bigbar" style="display:flex">${lost.map(([l,v])=>`<i style="position:static;flex:${v};background:${LAYERS[l].c}" title="${LAYERS[l].n}: ${fmt(v,0)} wk"></i>`).join('')}</div><div class="kv">${lost.map(([l,v])=>`<b><span class="sw" style="background:${LAYERS[l].c}"></span>${LAYERS[l].n}</b><span>${fmt(v,0)} wk · ${pct(v/lostT)}${LAYER_DOM(l)&&S.fac==='US'?` · <span class="linkn" data-a="rbgo" data-d="${LAYER_DOM(l).id}">⚖ ${LAYER_DOM(l).n} →</span>`:''}</span>`).join('')}</div>`:'<p class="mini">No time lost to barriers yet</p>'}</div>`;
   {const will=live&&!D?`<div class="dsec"><h4>What it will do</h4>${previewHTML(def,p.ct,Math.round(S.w+remW(p)*slipF().f),p.uid)}</div>`:'';h=h.includes('<!--WILL-->')?h.replace('<!--WILL-->',will):h+will}
@@ -7537,7 +7539,7 @@ const NEED_P=['nepa','cgp','s404','npdes','esa','npdesR','msgp'];
 function permitsFor(def,ph,raw){if(def.ally||['know','power'].includes(def.kind)||def.tags.includes('program')&&def.kind!=='test'||(def.kind==='test'&&['shipyard','sub_yard'].includes(def.t.node)))return [];
   const brown=def.tags.includes('brownfield')||def.kind==='mod',fac=S?.fac||'US';
   return PERMITS.filter(x=>(x.f||'US')===fac&&x.ph===ph&&(x.all||x.tags.some(t=>def.tags.includes(t)))&&!(ph==='b'&&brown&&['s404','esa','nhpa','mine','naturaP','mineEU'].includes(x.id))&&(raw||!(fac==='US'&&S&&active('needAct')&&NEED_P.includes(x.id)))).map(x=>x.id==='s404'&&S&&active('baaja')?{...x,w:12,n:'Clean Water Act §404 permit (nationwide permit, under 2 acres)'}:x)}
-const permitOdds=(x,def,lm)=>Math.max(0,...x.ob.map(o=>OD[o]&&facOk(OD[o])?obsChance(OD[o],def)*(lm?.[OD[o].layer]??1):0));
+const permitOdds=(x,def,lm)=>Math.max(0,...x.ob.map(o=>OD[o]&&facOk(OD[o])?obsChance(OD[o],def)*lmOf(lm,OD[o]):0));
 const renewRisk=(x,kn)=>x.risk*(1.3-(kn??40)/100);
 const pYrs=x=>x.yrs*(active('baaja')&&/CWA §402/.test(x.law)?2:1);
 // every permit a program needs, with its live status; shared by the program page and the Permits view
