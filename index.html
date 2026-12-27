@@ -3621,6 +3621,20 @@ const SHIFT_M=1.15,SHIFT_C=.15;
 // overtime and another shift at existing supplier plants: +15% of existing domestic capacity, phased in over ~13 weeks of hiring
 const NSHIFT_M=.15,NSHIFT_C=.08,NSHIFT_RAMP=13;
 const nshiftOn=id=>!!S.nshift?.[id],nshiftF=id=>nshiftOn(id)?1+NSHIFT_M*Math.min(1,(S.w-S.nshift[id].since)/NSHIFT_RAMP):1;
+// a year of extra shifts at the forging, foundry and mill items airliner makers also buy
+const CD_SHIFT=['castings','ti_mill','superalloy','blades','al_plate','cfiber','airframe','fengine'];
+// strain a year from what defense takes of civilian supply, as the Strain page adds it up
+const strainOf=P=>{let v=0;for(const id of ORDER){const p=P[id],t=(p.div||0)+(p.heldU||0);if(t>1e-12)v+=t/Math.max(p.civFull,1e-9)*(ND[id].civ||0)*cdT(id)}return v*DIV_STRAIN*52};
+// only where shifts lower strain overall: at items defense is taking from civilians, and only if their own inputs can feed the extra output
+// (more titanium mill products need more titanium sponge, which is short too, so the squeeze would just move upstream)
+let CDSH=null;
+function cdShiftIds(){if(CDSH&&CDSH.S===S&&CDSH.w===S.w)return CDSH.ids;const P0=cdP(),keep=[],sv=S.nshift,s0=strainOf(P0);let best=s0;
+  try{for(const id of CD_SHIFT){if(!ND[id]||!(S.nodes[id]?.base>1e-9)||nshiftOn(id)||!(P0[id]?.div>1e-9))continue;
+    S.nshift={...(sv||{}),...Object.fromEntries([...keep,id].map(i=>[i,{since:S.w-NSHIFT_RAMP}]))};const v=strainOf(production(false).P);if(v<best-.02){best=v;keep.push(id)}}}
+  finally{S.nshift=sv}
+  CDSH={S,w:S.w,ids:keep,save:s0-best};return keep}
+function cdShifts(){const ids=cdShiftIds();if(!ids.length)return;S.nshift=S.nshift||{};for(const id of ids)S.nshift[id]={since:S.w,until:S.w+52};
+  log(`⏩ Extra shifts funded for a year at ${lst2(ids.map(id=>lc(ND[id].n)))} suppliers (${money(NSHIFT_C*ids.length)} over the year).`,'ev')}
 function toggleNShift(id){S.nshift=S.nshift||{};actRec('nshift',{id});if(S.nshift[id]){delete S.nshift[id];log(`⏩ Extra shifts end at ${lc(ND[id].n)} suppliers.`);toast(`⏩ <b>Supplier shifts ended</b><br><span class="dim">${ND[id].n}</span>`);return}
   if(!(S.nodes[id].base>0)){toast(`⏩ <b>No supplier shifts possible</b><br><span class="dim">No US plant makes ${lc(ND[id].n)} yet: there is nothing to run longer.</span>`,'bad');return}
   if(S.budget<NSHIFT_C/4){toast(`⏩ <b>Supplier shifts not started</b><br><span class="dim">They need ${money(NSHIFT_C/4)} up front; the budget holds ${money(S.budget)}. More arrives ${fmtDate(nextFunds?.()?.w??billW())}.</span>`,'bad');return}
@@ -3876,7 +3890,7 @@ EVENTS.push(
    return ps.length?[{dflt:1,l:'Let the market sort it (builders keep the loss)'},{l:`Guarantee to buy part of their output (${money(c)}; their commitment comes back)`,$:c,fx:()=>{for(const u of S._cdEv||[]){const q=S.projects.find(p=>p.uid===u);if(q)comAdd(q,passed('pricefloor')?6:12,'Offtake guarantee')}}}]:[{dflt:1,l:'Noted'}]}},
  {id:'cdAir',manual:true,ic:'✈',t:'Airliner production ramps up',pre:'2023–24: nearly three in four aerospace suppliers named castings their largest shortage, and the same forging presses, foundries and crews serve both airliners and weapons.[c:bcgcf]',
   body:'Airbus and Boeing push narrowbody rates up. Civilian demand for castings, forgings, titanium, superalloys, turbine blades, carbon fiber and aluminum plate jumps about 12%, and suppliers favor long commercial orders. Defense gets less from those plants until capacity catches up.',
-  o:[{dflt:1,l:'Let the market allocate'},{l:'Ask suppliers to hold defense slots (5 PC; under the Defense Production Act, the squeeze on defense is halved for a year, and what defense keeps adds Civilian Strain as airliner deliveries slip)',pc:5,fx:()=>{S.cdHold=S.w+52}}]},
+  o:()=>{const ids=cdShiftIds(),c=ids.length*NSHIFT_C;return ids.length?[{dflt:1,l:'Let the market allocate'},{l:`Pay for extra shifts at ${lst2(ids.map(id=>lc(ND[id].n)))} suppliers (${money(c)} over the year; +15% of their US capacity after about three months, about ${fmt(Math.max(.1,CDSH.save),1)} less Civilian Strain a year; tired crews break down more)`,fx:()=>cdShifts()}]:[{dflt:1,l:'Let the market allocate (extra shifts would only move the shortage to their inputs)'}]}},
  {id:'gulfInt',pre:"April 2026: the 39-day Iran war may have spent more than half of US stocks of several key munitions, and interceptor lead times passed 36 months.[c:csislast]",p:.0025,once:false,cond:()=>S.w>=PLAY0&&S.fac==='US',ic:'🛡',t:'Gulf buyers reorder interceptors',
   body:"Middle East partners place large new orders for Patriot and other interceptors after another round of missile attacks. Foreign orders on the interceptor line jump about 40%, and on air-to-air missiles about 15%.",
   o:[{l:'Noted',fx:()=>{fdS('interceptors').d*=1.4;fdS('a2a').d*=1.15}}]},
@@ -6705,7 +6719,7 @@ function homeTick(lastOut,R0){
   S.strainUp=S.strainUp||{};for(const [e,hi,lo] of STRAIN_EV){if(S.strain>=hi&&!S.strainUp[e]){S.strainUp[e]=1;if(e==='strainNews'||e==='strainHearing')S._sdiv=topDiv();queueEvent(e)}else if(S.strain<lo)S.strainUp[e]=0}
   icTick();
   if(S.ne&&(S.w-S.ne.since)%52===0&&S.w>S.ne.since){if(S.pc>=NE_RENEW){S.pc-=NE_RENEW;log(`🚨 National emergency continued for another year (${NE_RENEW} PC).`)}else endNE('lapses: no political capital to continue it')}
-  for(const id in S.nshift||{}){if(S.budget>=NSHIFT_C/52)spendB(NSHIFT_C/52,'Extra shifts');else{delete S.nshift[id];log(`⏩ Extra shifts at ${lc(ND[id].n)} suppliers end: the budget ran out.`,'bad');toast(`⏩ <b>Supplier shifts ended</b><br><span class="dim">${ND[id].n}: the budget ran out.</span>`,'bad',{a:'node',n:id})}}
+  for(const id in S.nshift||{}){if(S.nshift[id].until&&S.w>=S.nshift[id].until){delete S.nshift[id];log(`⏩ The year of extra shifts at ${lc(ND[id].n)} suppliers ends.`);continue}if(S.budget>=NSHIFT_C/52)spendB(NSHIFT_C/52,'Extra shifts');else{delete S.nshift[id];log(`⏩ Extra shifts at ${lc(ND[id].n)} suppliers end: the budget ran out.`,'bad');toast(`⏩ <b>Supplier shifts ended</b><br><span class="dim">${ND[id].n}: the budget ran out.</span>`,'bad',{a:'node',n:id})}}
   shiftRisk();
   for(const lid in S.shifts)if(S.shifts[lid]){if(S.budget>=SHIFT_C/52)spendB(SHIFT_C/52,'Extra shifts');else{S.shifts[lid]=false;log(`⏩ Extra shifts at the ${lc(LINES[lid].n)} lines end: the budget ran out.`,'bad')}}
   for(const x of S.spot)if(spotKind(x.id)==='ally'){S.allyGrow=S.allyGrow||{};S.allyGrow[x.id]=Math.min(ALLY_GROW_WK,(S.allyGrow[x.id]||0)+1/Math.max(1,S.spot.filter(y=>y.id===x.id).length))}
@@ -7380,7 +7394,7 @@ function nshiftAdd(id,p){const base=(p.domF||0)/Math.max(nshiftF(id),1e-9);retur
 function nshiftRow(id,p){const add=nshiftAdd(id,p),gap=Math.max(0,1-Math.min(1,p.cover)),tip=tipQ(`<b>Supplier shifts</b><br>Overtime and extra shifts at the US plants that already make it: +15% of their capacity, phased in over about three months of hiring, for ${money(NSHIFT_C)} a year while it runs.<br>Running plants harder breaks things: injuries, worn machines and, for explosives, fires. The odds grow as the crews and machines wear, over the first year.`);
   if(!nshiftOn(id))return `<div class="bnc bnp nsh" data-tip="${tip}"><div class="bnph"><span class="bncn">⏩ Supplier shifts</span></div><div class="bnpay"><button class="pbtn sm" data-a="nshift" data-n="${id}" ${S.budget<NSHIFT_C/4?'disabled':''}>Start · ${money(NSHIFT_C)}/yr</button><span class="mini bnrdy">+${pct(add)} of demand within ~3 months${gap>.005?(add>=gap?', enough to close the gap':`, ${pct(Math.min(1,add/gap))} of the gap`):''} · raises breakdown risk</span></div></div>`;
   const st=S.nshift[id],staff=Math.min(1,(S.w-st.since)/NSHIFT_RAMP),wear=shiftWear(st.since);
-  return `<div class="bnc nsh on" data-tip="${tip}"><span class="nshon">⏩ Supplier shifts running</span><button class="pbtn sm nshstop" data-a="nshift" data-n="${id}">Stop</button><div class="mini nshd">${staff<1?`${pct(staff)} staffed: +${pct(add*staff)} of demand now, +${pct(add)} at full strength`:`Fully staffed: +${pct(add)} of demand`} · ${money(NSHIFT_C)}/yr · crews ${pct(wear)} worn${wear>.25?': breakdowns now more likely':''}</div></div>`}
+  return `<div class="bnc nsh on" data-tip="${tip}"><span class="nshon">⏩ Supplier shifts running</span><button class="pbtn sm nshstop" data-a="nshift" data-n="${id}">Stop</button><div class="mini nshd">${staff<1?`${pct(staff)} staffed: +${pct(add*staff)} of demand now, +${pct(add)} at full strength`:`Fully staffed: +${pct(add)} of demand`} · ${money(NSHIFT_C)}/yr${st.until?` until ${fmtDate(st.until)}`:''} · crews ${pct(wear)} worn${wear>.25?': breakdowns now more likely':''}</div></div>`}
 function bnCovLine(c,yr){const g=Math.max(1,Math.round(c.gapP)),pend=c.pend?` (${c.pend===1?'one is':c.pend+' are'} still in the NDAA request)`:'';
   if(!c.n)return `<div class="bncov none">No fix under way · ${g}-point gap open</div>`;
   if(c.remP<.5)return c.inLim?.length?`<div class="bncov part">Adds enough capacity for the whole ${g}-point gap by ~${yr(c.byW)}${pend}, but its materials cannot feed that much output: <b>through 2035 they hold it short of need.</b> <span class="linkn" data-a="node" data-n="${c.inLim[0]}">What it is made from →</span></div>`:`<div class="bncov ok">✓ Closes the ${g}-point gap by ~${yr(c.byW)}${pend}</div>`;
