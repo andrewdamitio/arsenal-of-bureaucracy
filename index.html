@@ -8528,7 +8528,12 @@ const CITES=[
  {id:'grosswald',g:'Munitions & energetics',t:'European ammunition and energetics capacity tracker',pub:'Großwald',d:'2026',url:'https://www.grosswald.org/european-ammunition-and-energetics-tracker/',use:'First Ukraine-bound RH1412 rounds left Unterlüß on 14 July 2026, a low five-figure batch; Rheinmetall targets ~1.5M shells/yr by 2027–30.'},
  {id:'alixchips',g:'Policy & trade',t:'Shortages related to semiconductors to cost the auto industry $210 billion in revenues this year',pub:'AlixPartners',d:'23 Sep 2021',url:'https://www.alixpartners.com/media-center/press-releases/press-release-shortages-related-to-semiconductors-to-cost-the-auto-industry-210-billion-in-revenues-this-year-says-new-alixpartners-forecast/',use:'The 2021 chip shortage: $210 billion in lost auto revenue worldwide, 7.7 million vehicles not built.'},
  {id:'wikichips',g:'Policy & trade',t:'2020–2023 global chip shortage',pub:'Wikipedia',d:'accessed Nov 2026',url:'https://en.wikipedia.org/wiki/2020%E2%80%932023_global_chip_shortage',use:'General Motors halted almost all car production at its North American plants for one to two weeks in September 2021.'},
- {id:'mp10x',g:'Critical minerals',t:'MP Materials selects Northlake, Texas, as the site of 10X',pub:'MP Materials',d:'Feb 2026',url:'https://investors.mpmaterials.com/investor-news/news-details/2026/MP-Materials-Selects-Northlake-Texas-as-the-Site-of-10X-a-New-U-S--Rare-Earth-Magnet-Manufacturing-Campus/default.aspx',use:'Partnership with DoD from July 2025; commissioning set to begin in 2028.'}
+ {id:'mp10x',g:'Critical minerals',t:'MP Materials selects Northlake, Texas, as the site of 10X',pub:'MP Materials',d:'Feb 2026',url:'https://investors.mpmaterials.com/investor-news/news-details/2026/MP-Materials-Selects-Northlake-Texas-as-the-Site-of-10X-a-New-U-S--Rare-Earth-Magnet-Manufacturing-Campus/default.aspx',use:'Partnership with DoD from July 2025; commissioning set to begin in 2028.'},
+ {id:'l3hfos',g:'Munitions & energetics',t:'Fuzing and ordnance systems',pub:'L3Harris',d:'2026',url:'https://www.l3harris.com/all-capabilities/fuzing-and-ordnance-systems',use:'Cincinnati-area site that designs, tests and builds fuzes: electronic safe-and-arm fuzes, proximity and height-of-burst sensors.'},
+ {id:'pacsci',g:'Munitions & energetics',t:'Detonators',pub:'PacSci EMC',d:'2026',url:'https://psemc.com/products/detonators/',use:'Chandler, AZ maker of detonators, initiators and other energetic devices for missiles, munitions and space.'},
+ {id:'ebad',g:'Munitions & energetics',t:'Locations',pub:'Ensign-Bickford Aerospace & Defense',d:'2026',url:'https://www.ebad.com/locations/',use:'Simsbury, CT: warhead production and shock-tube detonators. Electric initiators come from Moorpark, CA.'},
+ {id:'cwchesw',g:'Ships, submarines & readiness',t:'Curtiss-Wright announces $80 million multi-year investment to expand its operations in Cheswick, Pennsylvania',pub:'Curtiss-Wright (Business Wire)',d:'Jul 2026',url:'https://www.businesswire.com/news/home/20260701336661/en/',use:'Cheswick makes canned-motor pumps, motors and control rod drive mechanisms for naval and commercial nuclear customers; two new buildings and ~150 jobs.'},
+ {id:'trock',g:'Ships, submarines & readiness',t:'Curtiss-Wright awarded $66 million contract for U.S. Navy Virginia-class submarine program',pub:'Curtiss-Wright',d:'Mar 2011',url:'https://curtisswright.com/news/press-releases/news-release-details/2011/Curtiss-Wright-Awarded-66-Million-Contract-for-US-Navy-Virginia-Class-Submarine-Program',use:'Reactor plant valves for six Virginia-class boats, through Bechtel Plant Machinery, made at the Target Rock unit in East Farmingdale, NY.'},
 ];
 const CITE_IX=Object.fromEntries(CITES.map((c,i)=>[c.id,i]));
 const ASSUMPTIONS=[
@@ -8886,11 +8891,11 @@ const MAP_EX=[
  ['GlobalFoundries Fab 8','Malta, NY',42.97,-73.79,['micro'],'Trusted chip foundry'],
  ['Vacuumschmelze eVAC','Sumter, SC',33.92,-80.34,['magnets'],'Rare-earth magnets'],
  ['Noveon Magnetics','San Marcos, TX',29.88,-97.94,['magnets'],'Rare-earth magnets'],
- ['L3Harris Fuzing and Ordnance Systems','Cincinnati, OH',39.08,-84.25,['fuzes'],'Electronic safe-and-arm fuzes, proximity sensors and mortar fuzes'],
- ['PacSci Energetic Materials','Chandler, AZ',33.28,-111.93,['fuzes'],'Initiators, detonators and other energetic devices'],
- ['Ensign-Bickford Aerospace & Defense','Simsbury, CT',41.88,-72.80,['fuzes'],'Detonators and warhead production; its electric initiators are made in Moorpark, CA'],
- ['Curtiss-Wright Electro-Mechanical','Cheswick, PA',40.54,-79.80,['sub_parts'],'Canned-motor reactor coolant pumps for Navy submarines and carriers'],
- ['Curtiss-Wright Target Rock','East Farmingdale, NY',40.73,-73.42,['sub_parts'],'Valves for naval nuclear plants']];
+ ['L3Harris Fuzing and Ordnance Systems','Cincinnati, OH',39.08,-84.25,['fuzes'],'Electronic safe-and-arm fuzes and proximity sensors','l3hfos'],
+ ['PacSci Energetic Materials','Chandler, AZ',33.28,-111.93,['fuzes'],'Initiators, detonators and other energetic devices','pacsci'],
+ ['Ensign-Bickford Aerospace & Defense','Simsbury, CT',41.88,-72.80,['fuzes'],'Detonators and warhead production; its electric initiators are made in Moorpark, CA','ebad'],
+ ['Curtiss-Wright Electro-Mechanical','Cheswick, PA',40.54,-79.80,['sub_parts'],'Canned-motor reactor coolant pumps for Navy submarines and carriers','cwchesw'],
+ ['Curtiss-Wright Target Rock','East Farmingdale, NY',40.73,-73.42,['sub_parts'],'Valves for naval nuclear plants','trock']];
 // single mapped sites that the sources call the only US source; elsewhere the map shows the major plant, not all of them
 const SOLE_US=new Set(['ap','rdx','nc','propchem','antimony']);
 // programs under way when you take office, at their real sites (by name; frameworks expand the incumbent's plant)
@@ -8974,7 +8979,7 @@ function siteHTML(i){if(String(i)[0]==='u')return mySiteHTML(+String(i).slice(1)
   const exH=S.fac!=='US'?'':ex.length?ex.map(([d,k])=>{const L=k.startsWith('L:')?LINES[k.slice(2)]:null,eff=L?`+${fmtN(projGain(d)*L.k)} ${L.u} a year of capacity, once ramped up`:leverEffect(d,R0.P).replace(' from a new domestic plant',', built at this plant'),dn=leverDone(d);
       return `<div class="sitex"><div><b>${d.n}</b> <span class="mini">· ${nmOf(k)}</span><div class="mini">${eff} · ${money(listCost(d))} · about ${yrs(planDur(d).reduce((a,b)=>a+b,0))}</div></div>${dn?'<span class="okt">✓ Done</span>':launchBtn(d)}</div>`}).join(''):`<p class="mini">The game has no upgrade for existing plants of this kind; new capacity is built as new plants. ${e[4].map(k=>`<span class="linkn" data-a="node" data-n="${k}">Ways to add ${lc(nmOf(k))} →</span>`).join(' ')}</p>`;
   const h=`${crumb()}<div class="dhead"><span class="dic dvic">${vic('fac',30)}</span><div><h3>${e[0]}</h3><div class="sub2">${e[1]} · running when you took office · <span class="linkn" data-a="view" data-v="map">On the map →</span></div></div></div>
-   <div class="pstat">${e[5]}.</div>
+   <div class="pstat">${e[5]}.${e[6]?cz(`[c:${e[6]}]`):''}</div>
    <div class="dsec"><h4>What It Makes</h4>${rows}
     <p class="mini">The game counts US output by item, not plant by plant, so a plant’s own figure shows only where it is the sole US maker.</p></div>
    ${exH?`<div class="dsec"><h4>Expand This Plant</h4>${exH}</div>`:''}
