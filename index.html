@@ -11758,7 +11758,6 @@ function saveHTML(){const ok=S._svAt,ago=ok?Math.max(0,Math.round((Date.now()-S.
    <button class="ti-btn primary" data-a="close">Resume ›</button>${S.gameNo?`<button class="ti-btn" data-a="share" data-tip="${tipQ('Copies a one-line summary and a link that opens this same world on the new-game screen, so someone else can play it.')}">Share this game</button>`:''}
    <div class="gm-row"><button class="ti-btn" data-a="savedl" ${can?'':'disabled'}>Download save file</button><button class="ti-btn" data-a="saveul">Load a save file</button></div>
    <button class="ti-btn" data-a="brtog" data-tip="The three moves worth most every quarter, shown at the top of Command and in each quarterly report.">${UIP.nobrief?'Show recommended moves on Command':'Hide recommended moves on Command'}</button>
-   <button class="ti-btn" data-a="popgo" data-tip="${UIP.popGo?'Now: when you close a pop-up, the game plays on to the end of the quarter.':'Now: when you close a pop-up, the clock stays stopped until you press Next or Space.'}">${UIP.popGo?'Stay paused after pop-ups':'Keep playing after pop-ups'}</button>
    <div class="gm-row"><button class="ti-btn" data-a="tmenu" data-tip="Saves this game and returns to the title screen.">Main menu</button><button class="ti-btn gm-danger" data-a="savenew" data-tip="Starts over from the title screen. This game’s browser save is replaced; download a file first to keep it.">New game</button></div>
    <p class="ti-note">The game saves itself in this browser every four game weeks and when you close the tab. Clearing site data erases it, so download a file to keep a copy or move the game to another computer.</p>
    ${S._svErr?`<p class="gm-err">The browser refused the last save (${S._svErr}). Download a file to keep your game.</p>`:''}${S._svMsg?`<p class="gm-err">${S._svMsg}</p>`:''}</div></div>`}
@@ -11910,7 +11909,6 @@ if(a==='tguide'&&!S){TGUIDE=b.dataset.m==='on';renderTitle();return}
     case 'mvall':S.mvAll=!S.mvAll;S._vdirty=true;break;
     case 'tnote':UIP.tnote=!UIP.tnote;S._vdirty=true;break;
     case 'trnnow':if(S.trnRep){S._trnDue=0;S.modal='turn'}break;
-    case 'popgo':UIP.popGo=!UIP.popGo;uiSave();break;
     case 'brtog':UIP.nobrief=!UIP.nobrief;uiSave();S._vdirty=true;break;
     case 'bnfo':(S.bnO=S.bnO||{})[b.dataset.n]=b.dataset.o!=='1';S._vdirty=true;break;
     case 'bnmore':(S.bnMore=S.bnMore||{})[b.dataset.n]=!(S.bnMore[b.dataset.n]);S._vdirty=true;break;
@@ -12046,7 +12044,7 @@ function loop(now){
     requestAnimationFrame(loop);return}
   if(S&&TURN()&&S.speed>0&&(S.turnEnd==null||decisionsPending()))S.speed=0;
   // anything that opens over the game stops the clock, and it stays stopped once closed (the Menu can turn this off)
-  if(S&&TURN()&&!S.over&&S.speed>0&&!UIP.popGo&&(S.queue.length||S.modal||S.moments?.length)){S.speed=0;acc=0;render()}
+  if(S&&TURN()&&!S.over&&S.speed>0&&(S.queue.length||S.modal||S.moments?.length)){S.speed=0;acc=0;render()}
   // a turn that stopped for a decision opens it, once per stop
   if(S&&TURN()&&S.turnEnd!=null&&!S.speed&&decisionsPending()&&!S.modal&&!S.queue.length&&S._decAuto!==S.w){S._decAuto=S.w;decOpenFirst();render()}
   if(S&&!S.over&&S.speed>0&&!S.queue.length&&(!S.modal||LIVE_M.has(S.modal))){acc+=Math.min(dt,500);let ticked=false;
