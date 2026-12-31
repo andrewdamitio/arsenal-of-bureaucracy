@@ -3102,7 +3102,7 @@ function civPanel(){const c=civS(),t=civTarget(),o=S.icOnshore||0,v=civM()*c.sha
   return `<div class="sect"><span>US civilian drone market</span><span>game estimate</span></div><div class="civp">
    <div class="civt"><div><b>${fmtN(civM())}</b><span>civilian drones sold a year</span></div><div><b>${pct(c.share)}</b><span>made by US firms, heading to ${pct(t)}</span></div><div><b>${fmtN(v)}</b><span>US-made a year</span></div></div>
    <div class="mini"><b>What sets the US share</b></div>${civParts().map(([n,x])=>`<div class="civr"><span>${n}</span><b class="${x>=0?'green':'red'}">${x>=0?'+':'−'}${Math.round(Math.abs(x)*100)} pts</b></div>`).join('')}
-   <div class="mini" style="margin-top:6px"><b>What it does for the military.</b> US makers’ civilian lines can be converted to military work: about <b>${fmtN(Math.max(0,civConvRoom()-civConvUsed())*LINES.drones.k)}</b> drones a year left to convert, through Convert Civilian Drone Lines on the Drones page, after six months of qualification. US makers are at <b>${pct(o)}</b> of the scale that makes military drones cheap: existing drone lines +${pct(.25*o)} capacity, drone and drone-part plants −${pct(.2*o)} in cost, fewer “no demand signal” stalls, and faster know-how. Defense orders can also claim up to half of the cells, motors, boards, fiber and thermal cores that US civilian drone makers buy onshore: enough for about <b>${fmtN(DRONE_CLAIM*v*o)}</b> military drones a year now. Bans that raise the share cost Civilian Strain and, at first, drone output while barred parts are replaced.</div>
+   <div class="mini" style="margin-top:6px"><b>What it does for the military.</b> US makers’ civilian lines can be converted to military work: about <b>${fmtN(Math.max(0,civConvRoom()-civConvUsed())*LINES.drones.k)}</b> drones a year left to convert, through Convert Civilian Drone Lines on the Drones page, after six months of qualification. Each finished conversion adds Civilian Strain +${CONV_HIT}, and strain keeps rising, without recovering, while conversions take a quarter or more of US makers’ civilian output. US makers are at <b>${pct(o)}</b> of the scale that makes military drones cheap: existing drone lines +${pct(.25*o)} capacity, drone and drone-part plants −${pct(.2*o)} in cost, fewer “no demand signal” stalls, and faster know-how. Defense orders can also claim up to half of the cells, motors, boards, fiber and thermal cores that US civilian drone makers buy onshore: enough for about <b>${fmtN(DRONE_CLAIM*v*o)}</b> military drones a year now. Bans that raise the share cost Civilian Strain and, at first, drone output while barred parts are replaced.</div>
    <div class="mini" style="margin-top:4px">In 2021 DJI made about 54% of US commercial drones and 94% of consumer ones.[c:djishare] Market size and shares are game estimates.</div></div>`}
 function icPanel(){if(S.fac!=='US')return '';
   return civPanel()+`<div class="sect"><span>Import controls · FCC & trade powers</span><span>${IC.filter(c=>icOn(c.id)).length} of ${IC.length} in force</span></div>`+IC.map(c=>{const on=icOn(c.id),cost=c.pc[on?1:0];
@@ -3351,7 +3351,7 @@ PROJECTS.push(
  {id:'l_a2a_jatm',n:'JATM Production Line',d:'The next long-range air-to-air missile, built alongside AMRAAM.',t:{line:'a2a'},gain:.4,cost:1.5,dur:[16,26,8,104,60,0],tags:['line','prime']},
  {id:'l_fires',n:'GMLRS to 19,000/yr',d:'The Army plans for 19,002 rockets a year from FY2028: more load lines and motor-case capacity.',t:{line:'fires'},gain:.36,cost:1.2,dur:[12,20,8,78,26,0],tags:['line','prime','energetic']},
  {id:'l_fires_new',n:'Second-Source Rocket Artillery (New Entrant)',d:'A second GMLRS-class rocket from a new entrant with its own motor supplier.',t:{line:'fires'},gain:.3,cost:1,dur:[8,20,8,78,52,0],tags:['line','entrant','energetic','tdp']},
- {id:'l_drone_mass',n:'Hyperscale Drone Plant (Arsenal-1 class)',d:'A $1B, 5-million-square-foot autonomous-systems factory like Anduril’s Arsenal-1 in Ohio: +80,000 small drones a year once ramped. Its appetite for cells, boards and motors is mostly Chinese.',t:{line:'drones'},gain:4,cost:1,dur:[8,16,26,78,20,0],tags:['line','entrant','greenfield']},
+ {id:'l_drone_mass',n:'Hyperscale Drone Plant (Arsenal-1 class)',d:'A $1B campus like Anduril’s Arsenal-1 in Ohio, built to make tens of thousands of larger autonomous systems a year;[c:arsenalcca] set to small drones here: +80,000 a year once ramped (game estimate). Its appetite for cells, boards and motors is mostly Chinese.',t:{line:'drones'},gain:1.6,cost:1,dur:[8,16,26,78,20,0],tags:['line','entrant','greenfield']},
  {id:'l_int_new',n:'Interceptor Second Source (New Entrant)',d:'A cheaper interceptor from a new entrant.',t:{line:'interceptors'},gain:.4,cost:1.2,dur:[8,20,8,78,60,0],tags:['line','entrant']},
  {id:'l_str_prime',n:'Strike Missile Line (Incumbent)',d:'Tomahawk/JASSM-class rate increase. Each needs a small turbofan.',t:{line:'strike'},gain:.5,cost:2,dur:[16,26,8,104,52,0],tags:['line','prime']},
  {id:'l_str_new',n:'Low-Cost Cruise Missile (New Entrant)',d:'Mass-producible cruise missiles with commercial-grade parts.',t:{line:'strike'},gain:.6,cost:1,dur:[8,20,8,60,40,0],tags:['line','entrant']},
@@ -3362,7 +3362,7 @@ PROJECTS.push(
  {id:'d2_sub_parts',fac:['US'],n:'Automated Component Factories',d:'Robotic machining and welding cells for valves, fittings and hull parts, so output does not wait on scarce machinists. In March 2026 the Navy committed $900M to automated factories for the submarine base.[c:autofab]',t:{node:'sub_parts'},gain:.25,cost:.9,dur:[8,16,8,78,26,0],tags:['heavy','entrant','brownfield','sub_parts']},
  {id:'l_sub',n:'Submarine Rate Increase',d:'Push the two builders toward 2+ boats a year. The Pentagon has spent more than $5.8B on the shipbuilding base since FY2014 and plans $12.6B more through FY2028, without a strategy or measures of what it bought (GAO).[c:gaosib]',t:{line:'subs'},gain:.35,cost:4,dur:[26,40,8,208,52,0],tags:['line','prime','labor','heavy']},
  {id:'l_drone',n:'Drone Mass-Production Plant',d:'Cheap, fast — and dependent on cells, magnets, boards, fiber, and IR sensors.',t:{line:'drones'},gain:1,cost:.5,dur:[6,12,8,40,16,0],tags:['line','entrant']},
- {id:'l_drone_conv',fac:['US'],civConv:1,n:'Convert Civilian Drone Lines',d:'Retool a US maker’s civilian lines for military work: approved parts, hardened radios, six months of qualification. Limited to what US makers build for civilians; costs and timing are game estimates.',t:{line:'drones'},gain:1,cost:.15,dur:[4,8,0,0,26,12],tags:['line','assembly']},
+ {id:'l_drone_conv',fac:['US'],civConv:1,n:'Convert Civilian Drone Lines',d:'Retool a US maker’s civilian lines for military work: approved parts, hardened radios, six months of qualification. Police, farmers and utilities go short: Civilian Strain +8, and it keeps rising while they do.',t:{line:'drones'},gain:1,cost:.15,dur:[4,8,0,0,26,12],tags:['line','assembly']},
 );
 const PD=Object.fromEntries(PROJECTS.map(x=>[x.id,x]));
 
@@ -4492,7 +4492,7 @@ function labRate(k){let r=labP(k)[1];if(passed('saws')&&SAWS_K.includes(k))r*=1.
 function labTick(){if(S.histMode||!S.lab)return;for(const k of labKeys()){const T=staffOf(k,true),L=S.lab[k]??T;
   if(L<T)S.lab[k]=L+(T-L)*Math.min(1,labRate(k)/52);else if(L>T*1.8)S.lab[k]=L-(L-T*1.8)*.01}}
 // strain recovers 0.35 a week, but not while defense orders are taking civilian supply (at least half a point of strain a year from it)
-const STRAIN_REC=.35,divOn=()=>(S.divLoad||0)*DIV_STRAIN*52>=.5,strainRec=()=>divOn()?0:STRAIN_REC;
+const STRAIN_REC=.35,divOn=()=>(S.divLoad||0)*DIV_STRAIN*52>=.5,strainRec=()=>divOn()||convOn()?0:STRAIN_REC;
 const ALLY_PRIO=.5,DRONE_CLAIM=.5,DIV_STRAIN=.12,COTS_N=['pcb','micro','li_cells','fiber','tantcap']; // strain per week for each item whose whole civilian supply defense takes, weighted by the civilian share of its market; strain recovers 0.35 a week
 // ---- civilian markets: what non-defense buyers want from the same US and allied plants. Each sector's demand takes a random
 // step each quarter around a trend; civilian capacity follows it, closing a fifth of the gap a quarter, so a boom leaves the market
@@ -4554,6 +4554,8 @@ const spLev=c=>S.spares?.[c]===true?1:(+S.spares?.[c]||0),spF=c=>({1:.85,'-1':1.
 function lineMultOf(lid){return S.shifts?.[lid]?SHIFT_M:1}
 // civilian drone lines converted to military work: never more than US makers build for civilian buyers (in line units)
 const civConvRoom=()=>S.fac==='US'?civM()*civS().share/LINES.drones.k:0;
+// share of US makers' civilian output taken by finished conversions; strain grows with it, and recovery pauses above a quarter
+const CONV_STRAIN=.3,CONV_HIT=8,convLoad=()=>{const r=civConvRoom();if(!(r>0))return 0;return Math.min(1,S.plants.filter(p=>PD[p.def]?.civConv).reduce((a,p)=>a+p.gain,0)/r)},convOn=()=>convLoad()>=.25;
 const civConvUsed=()=>[...S.plants.filter(p=>PD[p.def]?.civConv).map(p=>p.gain),...S.projects.filter(p=>PD[p.def]?.civConv).map(p=>projGain(PD[p.def]))].reduce((a,x)=>a+x,0);
 function lineCap(lid,noLab){let c=S.lines[lid].base,cv=0;for(const pl of plantsFor('line',lid)){const v=pl.gain*pl.yield*plantMult(pl);if(PD[pl.def]?.civConv)cv+=v;else c+=v}if(!noLab)c*=labF('L:'+lid,c);const cvc=Math.min(cv,civConvRoom()); // converted lines bring their own workers and compliant parts
   return c*lineMultOf(lid)*tm('line',lid)*spF(lid)*icLineMult(lid)*ruleLine(lid)+cvc*tm('line',lid)*ruleLine(lid)}
@@ -6074,6 +6076,7 @@ function complete(p){credDone(p);pcResult(p);cbDone(p);
     const tm=ctTerms(def,p.ct),y0=Math.min(.55,.05+kn*.003+tm.y0);
     labCrew(kind==='line'?'L:'+target:target,g);S.plants.push({uid:p.uid,def:p.def,nm:projName(p),inh:p.inh?1:0,b:p.ct?.b||null,kind,target,gain:g,yield:y0,adv:p.adv,issue:null,full:false,start:S.w,rampM:tm.rampM,ops:permitsFor(def,'o').map((x,i)=>({id:x.id,next:S.w+Math.round(x.yrs*52*(.5+((p.uid*7+i*13)%10)/20)),last:null}))});
     log(`🎗 Ribbon cutting: ${projName(p)}${p.inh?'':' after '+yrs(S.w-p.started)}. Output starts at ${pct(y0)} of full capacity.`,'good');
+    if(PD[p.def]?.civConv&&!S.histMode){S.strain=clamp(S.strain+CONV_HIT,0,100);log(`Civilian drone lines switch to military work, and police, farmers and utilities go short: Civilian Strain +${CONV_HIT}.`,'bad')}
     toast(`🎗 <b>${projName(p)}</b> built<br><span class="dim">Ramping from ${pct(y0)} of full capacity</span>`,'good',{a:'prog',u:p.uid});
   }
 }
@@ -6721,7 +6724,7 @@ const STRAIN_EV=[['strainNews',30,20],['strainHearing',50,40],['strainCrisis',70
 function topDiv(){const P=(S._R||production(false)).P,ids=(S.divIds||[]).filter(id=>P[id]);return ids.sort((a,b)=>P[b].div/Math.max(P[b].civFull||1e-9,1e-9)*(ND[b].civ||0)-P[a].div/Math.max(P[a].civFull||1e-9,1e-9)*(ND[a].civ||0))[0]||null}
 function homeTick(lastOut,R0){
   const nPrio=S.divIds||[]; // items where defense orders are taking civilian supply
-  {const a=S.strain;S.strain=clamp(S.strain+MOB[S.mob].strain+(S.divLoad||0)*DIV_STRAIN-strainRec(),0,100);S._sflow=S.strain-a}
+  {const a=S.strain;S.strain=clamp(S.strain+MOB[S.mob].strain+(S.divLoad||0)*DIV_STRAIN+convLoad()*CONV_STRAIN-strainRec(),0,100);S._sflow=S.strain-a}
   {const a=S.pc;S.pc=Math.min(250,Math.max(0,S.pc+pcRate()));S._pcInc=S.pc-a}
   {const fresh=nPrio.filter(id=>S.w-(S.divLast?.[id]??-999)>=78);if(fresh.length&&S.w-(S.divW??-999)>=26&&rand('r51')<.006*nPrio.length*(.5+S.strain/50)&&!S.queue.some(q=>q.ev==='diversion')){{// the complaint comes from the buyers losing the most: pick in proportion to the strain each item's diversion causes
    const wt=fresh.map(id=>R0?.P?Math.max(divStrain(id,R0.P),1e-6):1),tot=wt.reduce((a,b)=>a+b,0);let r=rand('r52')*tot,k=0;while(k<fresh.length-1&&(r-=wt[k])>0)k++;S._div=fresh[k]}(S.divLast=S.divLast||{})[S._div]=S.w;S.divW=S.w;queueEvent('diversion')}}
@@ -8539,6 +8542,7 @@ const CITES=[
  {id:'ebad',g:'Munitions & energetics',t:'Locations',pub:'Ensign-Bickford Aerospace & Defense',d:'2026',url:'https://www.ebad.com/locations/',use:'Simsbury, CT: warhead production and shock-tube detonators. Electric initiators come from Moorpark, CA.'},
  {id:'cwchesw',g:'Ships, submarines & readiness',t:'Curtiss-Wright announces $80 million multi-year investment to expand its operations in Cheswick, Pennsylvania',pub:'Curtiss-Wright (Business Wire)',d:'Jul 2026',url:'https://www.businesswire.com/news/home/20260701336661/en/',use:'Cheswick makes canned-motor pumps, motors and control rod drive mechanisms for naval and commercial nuclear customers; two new buildings and ~150 jobs.'},
  {id:'trock',g:'Ships, submarines & readiness',t:'Curtiss-Wright awarded $66 million contract for U.S. Navy Virginia-class submarine program',pub:'Curtiss-Wright',d:'Mar 2011',url:'https://curtisswright.com/news/press-releases/news-release-details/2011/Curtiss-Wright-Awarded-66-Million-Contract-for-US-Navy-Virginia-Class-Submarine-Program',use:'Reactor plant valves for six Virginia-class boats, through Bechtel Plant Machinery, made at the Target Rock unit in East Farmingdale, NY.'},
+ {id:'arsenalcca',g:'Missiles, motors & engines',t:'Anduril unveils plans for huge ‘Arsenal’ factory to build autonomous weapons like CCA',pub:'Air & Space Forces Magazine',d:'Aug 2024',url:'https://www.airandspaceforces.com/anduril-arsenal-factory-autonomous-weapons-ccas/',use:'Chief strategy officer Chris Brose: Arsenal-1 must be able to produce “tens of thousands” of larger systems, such as collaborative combat aircraft and large undersea drones.'},
 ];
 const CITE_IX=Object.fromEntries(CITES.map((c,i)=>[c.id,i]));
 const ASSUMPTIONS=[
@@ -10114,7 +10118,7 @@ function sitFindings(R){R=R||S._R||production(false);const lst=a=>a.length>1?a.s
   const mo=cn&&isFinite(cn.yrsTo)?(cn.yrsTo<.25?'under 3':String(Math.max(1,Math.round(cn.yrsTo*12)))):null,nm=id=>lc(ND[id].n).replace(/ \([^)]*\)/,''),fs=[];
   fs.push(`<b>Production.</b> ${short.length?`${lst(short.map(c=>lc(LINES[c].n))).replace(/^./,x=>x.toUpperCase())} ${short.length>1?'are':'is'} held below capacity by a shortage of parts.`:'Every weapon line runs at the capacity it has.'}`);
   if(S.fac==='US')fs.push(`<b>China.</b> ${S.truce?'The trade truce holds':'There is no truce, and Beijing’s export bans are in force'}${cuts.length?`, but its export controls already withhold ${lst(cuts.map(id=>`${pct(1-cutOf(id))} of ${nm(id)}`))}${lost.length?`, leaving ${lst(lost.slice(0,3).map(nm))} short`:''}`:''}.${mo?` Its next step, ${cn.nx.s.toLowerCase()}, is expected in ${mo==='under 3'?'under three months':'about '+mo+' months'}.`:''}`);
-  if(S.strain>=5)fs.push(`<b>Home front.</b> Civilian Strain stands at ${Math.round(S.strain)} of 100${divOn()?', and does not recover while defense orders take civilian supply':''}.`);
+  if(S.strain>=5)fs.push(`<b>Home front.</b> Civilian Strain stands at ${Math.round(S.strain)} of 100${divOn()||convOn()?', and does not recover while defense takes civilian supply':''}.`);
   if(dp)fs.push(`<b>Waiting on you.</b> ${dp} decision${dp>1?'s':''} on Command.`);
   return `<ol class="sr-f">${fs.map(x=>`<li>${x}</li>`).join('')}</ol>`}
 // the situation report at the head of the brief: key figures, then numbered findings, then the dated calendar for the turn
@@ -10127,7 +10131,7 @@ function tbSitHTML(){const R=S._R||production(false),start=S.w<=PLAY0+1,lst=a=>a
   const fs=[];
   fs.push(`<b>Production.</b> ${short.length?`${lst(short.map(c=>lc(LINES[c].n))).replace(/^./,x=>x.toUpperCase())} ${short.length>1?'are':'is'} held below capacity by a shortage of parts.`:'Every weapon line runs at the capacity it has.'}`);
   if(S.fac==='US')fs.push(`<b>China.</b> ${S.truce?'The trade truce holds':'There is no truce, and Beijing’s export bans are in force'}${cuts.length?`, but its export controls already withhold ${lst(cuts.map(id=>`${pct(1-cutOf(id))} of ${lc(ND[id].n).replace(/ \([^)]*\)/,'')}`))}${lost.length?`, leaving ${lst(lost.slice(0,3).map(id=>lc(ND[id].n).replace(/ \([^)]*\)/,'')))} short`:''}`:''}.${mo?` Its next step, ${cn.nx.s.toLowerCase()}, is expected in ${mo==='under 3'?'under three months':'about '+mo+' months'}.`:''}`);
-  if(S.strain>=5)fs.push(`<b>Home front.</b> Civilian Strain stands at ${Math.round(S.strain)} of 100${divOn()?', and does not recover while defense orders take civilian supply':''}.`);
+  if(S.strain>=5)fs.push(`<b>Home front.</b> Civilian Strain stands at ${Math.round(S.strain)} of 100${divOn()||convOn()?', and does not recover while defense takes civilian supply':''}.`);
   if(dp)fs.push(`<b>Waiting on you.</b> ${dp} decision${dp>1?'s':''} on Command.`);
   // what happened
   const w0=S.trnRep?.a?.w??S.w-13,news=start?[]:S.log.filter(l=>l.w>=w0&&['good','bad','ev'].includes(l.cls)&&!/you take over|^🎯 Scenario/.test(l.m)&&!(/^\s*→ /.test(l.m))).slice(0,8);
@@ -10915,7 +10919,7 @@ function renderGame(){
   // home front
   const nPrio=S.divIds||[];
   const pY=S.pcY||{inc:0,sp:0,ev:0},ew=nextElec(),eo=elecOdds(),nPr=S.divIds||[];
-  const sParts=[...nPr.length?[[`Defense orders taking civilian supply (${nPr.length} item${nPr.length>1?'s':''})`,nPr.reduce((a,k)=>a+divStrain(k,P),0)/52]]:[],...(icOn('icRevoke')&&S.w-(S.icSince?.icRevokeW||0)<26?[['Grounded drone fleets',.6]]:[]),divOn()?['Recovery: paused while defense orders take civilian supply',0]:['Recovery as supply returns to normal',-STRAIN_REC]];
+  const sParts=[...nPr.length?[[`Defense orders taking civilian supply (${nPr.length} item${nPr.length>1?'s':''})`,nPr.reduce((a,k)=>a+divStrain(k,P),0)/52]]:[],...(icOn('icRevoke')&&S.w-(S.icSince?.icRevokeW||0)<26?[['Grounded drone fleets',.6]]:[]),...(convLoad()>0?[[`Civilian drone lines converted to military work (${pct(convLoad())} of US makers’ civilian output)`,convLoad()*CONV_STRAIN]]:[]),divOn()||convOn()?['Recovery: paused while defense takes civilian supply',0]:['Recovery as supply returns to normal',-STRAIN_REC]];
   const soon=[...(S.ne?[[`National emergency renewal (${NE_RENEW} PC)`,S.ne.since+52*Math.ceil((S.w-S.ne.since+1)/52)]]:[]),...CARVES.filter(C=>carveOn(C.id)&&S.carve[C.id].left<=13).map(C=>[autoRenew(C.id)?`Renews: ${cname(C)} (${carveCost(C)} PC)`:`Carve-out expires: ${cname(C)}`,S.w+S.carve[C.id].left])].sort((x,y)=>x[1]-y[1]);
   const hNd=S.fac!=='US'?'':(()=>{const w=billW(),wk=Math.max(0,Math.round(w-S.w)),np=pkgItems().length,nr=refReqs().length,ns=ndsReqs().length,nc=(typeof codReqs==='function'?codReqs().length:0),pcIn=reqPC();
     const its=[np&&`${np} new plant${np>1?'s':''}`,nr&&`${nr} reform${nr>1?'s':''}`,nc&&`${nc} executive action${nc>1?'s':''} into law`,ns&&`${ns} stockpile buy${ns>1?'s':''}`,...[[alReqs().length,'allied deal'],[ivReqs().length,'investment'],[ordReqs().length,'order increase'],[myReqs().length,'five-year order']].map(([k,l])=>k&&`${k} ${l}${k>1?'s':''}`)].filter(Boolean);
@@ -11323,7 +11327,7 @@ function mpageWrap(parts){return `${parts.mast?MP.mast(...parts.mast)+MP.figs(pa
 const MPAGE={
  strain:()=>{const v=S.strain,ya=MP.yearAgo('strain'),R=S._R||production(false),P=R.P,ids=[...new Set([...(S.divIds||[]),...(S.heldIds||[])])];
    const tk=id=>(P[id]?.div||0)+(P[id]?.heldU||0),per=id=>tk(id)/Math.max(P[id]?.civFull||1e-9,1e-9)*(ND[id].civ||0)*cdT(id)*DIV_STRAIN*52,took=id=>tk(id)/Math.max(P[id]?.civFull||1e-9,1e-9);
-   const rows=ids.map(id=>[id,per(id)]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]),rec=divOn()?0:v>0||rows.length?-STRAIN_REC*52:0,feed=rows.reduce((a,x)=>a+x[1],0),net=feed+rec;
+   const rows=ids.map(id=>[id,per(id)]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]),rec=divOn()||convOn()?0:v>0||rows.length?-STRAIN_REC*52:0,feed=rows.reduce((a,x)=>a+x[1],0),net=feed+rec;
    const f1=x=>fmt(x,1),sgn=x=>`${x>=0?'+':'−'}${fmt(Math.abs(x),1)}`,cls=v>=50?'stc-r':v>=30?'stc-o':v>=15?'stc-a':'';
    const TH=[[30,'Shortages Make the News','Election odds 5 points lower.',20,'strainNews','shortages make the news'],[50,'Congress Holds a Hearing','Election odds 15 points lower; above 50 on election day also costs 10 PC.',40,'strainHearing','Congress holds a hearing'],[70,'Guns-Versus-Butter Backlash','A political crisis over the defense push.',55,'strainCrisis','a guns-versus-butter backlash']];
    const nxt=TH.find(t=>v<t[0]),eta=t=>net>0?Math.ceil((t-v)/net*12):null;
