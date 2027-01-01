@@ -833,7 +833,7 @@ svg.cch{cursor:crosshair}
 .evp .hd{position:relative}
 .pjbox{margin:10px 0 2px;padding:8px 10px;background:#f7f1e1;border:1px solid #d6c79f;border-radius:4px}.pjh{font:700 10.5px "Segoe UI",system-ui,sans-serif;letter-spacing:.01em;text-transform:none;color:#6b5a35;margin-bottom:4px}.pjh span{display:block;font:400 11px "Segoe UI",system-ui,sans-serif;letter-spacing:0;text-transform:none;color:#8a7850}
 .pjsvg{display:block;width:100%;height:auto}.pjsvg text{font:10px "Segoe UI",system-ui,sans-serif;fill:#7a6a48}.pjsvg text.ax{font-weight:700;font-size:9.5px;letter-spacing:.04em;fill:#6b5a35}.pjsvg text.pjend{font-weight:700;font-size:10.5px}.evk{display:inline-block;font:700 11px "Segoe UI",system-ui,sans-serif;font-style:normal;color:#fff;border-radius:3px;padding:1px 6px;margin-right:8px;vertical-align:2px}.pjl.pjhd{font:700 9.5px "Segoe UI",system-ui,sans-serif;letter-spacing:.01em;text-transform:none;color:#8a7850;border-bottom:1px solid #ddd0ad;padding-bottom:2px;margin-bottom:2px}.pjk{margin-right:3px}
-.pjlg{display:flex;flex-direction:column;gap:2px;font:12px "Segoe UI",system-ui,sans-serif;color:#3a3020;margin-top:4px}.pjl.pjhd span:nth-child(n+3),.pjl>b,.pjl>em{text-align:right}.pjflat{margin:4px 0 2px;padding:5px 8px;background:#fbf3dc;border-left:3px solid #b8860b;font:12px/1.4 "Segoe UI",system-ui,sans-serif;color:#4a3f2a}.pjn{text-align:right;min-width:34px}
+.pjlg{display:flex;flex-direction:column;gap:2px;font:12px "Segoe UI",system-ui,sans-serif;color:#3a3020;margin-top:4px}.pjl.pjhd span:nth-child(n+3),.pjl>b,.pjl>em{text-align:right}.pjspan{float:right;display:inline-flex;gap:0;margin:-2px 0 4px 8px}.pjspan button{font:600 11px "Segoe UI",system-ui,sans-serif;padding:2px 8px;border:1px solid #9c8a5c;background:#f6eed6;color:#4a3f2a;cursor:pointer}.pjspan button+button{border-left:none}.pjspan button.on{background:#4a3f2a;color:#f6eed6}.pjspan button:disabled{opacity:.6;cursor:wait}.pjflat{margin:4px 0 2px;padding:5px 8px;background:#fbf3dc;border-left:3px solid #b8860b;font:12px/1.4 "Segoe UI",system-ui,sans-serif;color:#4a3f2a}.pjn{text-align:right;min-width:34px}
 .pjl{display:grid;grid-template-columns:26px minmax(0,1fr) 52px 58px 42px;align-items:center;gap:0 8px}.pjl small{grid-column:2/-1;color:#7a6a48;font-size:11px;margin-top:-2px}.pjl em{font-style:normal;font-weight:600;font-size:11.5px}.pjl.on span{font-weight:700}.evq{margin-left:auto;white-space:nowrap;flex:none;align-self:center;font:600 11px var(--disp);letter-spacing:.01em;text-transform:none;color:#f0dfae;background:#1a1610;border:1px solid #a8925a;padding:2px 8px}
 .evp .ft .pbtn.evo{display:flex;flex-direction:column;gap:2px;padding:9px 12px;border-radius:3px;background:#f1e8d0;border:1px solid #cdb98a;transition:background .12s,border-color .12s}.evp .ft .pbtn.evo:hover:not(:disabled){background:#fffbf0;border-color:#8a7440;box-shadow:inset 4px 0 0 #c9a227}
 .evp .ft .pbtn.evo b{font:600 15px Georgia,serif;color:#2b241a}.evp .ft .pbtn.evo span{font:12.5px "Segoe UI",system-ui,sans-serif;color:#5a4e38}
@@ -9583,29 +9583,51 @@ function mulb(a){return ()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a)
 // in a projection, every other decision takes its default, as an unattended game would
 function pjResolve(){for(const x of S.queue){if(!x.ev||x.read)continue;const e2=ED[x.ev];if(!e2)continue;if(!x.fxDone&&e2.fx){e2.fx();x.fxDone=1}const os=V(e2.o)||[],o2=os.find(o=>o.dflt&&(!o.pc||o.pc<=S.pc)&&(!o.$||o.$<=S.budget))||os.find(o=>!o.pc&&!o.$)||os[0];if(o2){if(o2.pc)S.pc-=o2.pc;if(o2.$)S.budget-=o2.$;o2.fx?.();S.pc=Math.max(0,S.pc)}}S.queue=[];S.inbox=[]}
 function evProject(q){if(q._pj&&q._pj.w===S.w)return q._pj;const e=ED[q.ev],opts=V(e.o)||[];if(!opts.length||S.histMode||S.replay)return null;
-  const save=S,u=uidN,R0=RNG,snap=JSON.stringify(S,(k,v)=>SAVE_SKIP.has(k)?undefined:v),seed=(S.w*7919+String(q.ev).length*104729)|0,res=[];
+  const save=S,u=uidN,R0=RNG,snap=JSON.stringify(S,(k,v)=>SAVE_SKIP.has(k)?undefined:v),seed=(S.w*7919+String(q.ev).length*104729)|0,res=[],sims=[];
   const qi=save.queue.indexOf(q);
   try{for(let k=0;k<opts.length;k++){const o=opts[k];S=JSON.parse(snap);S.sim=1;S.speed=0;if(qi>=0)S.queue.splice(qi,1);S.modal=null;uidN=u;RNG=mulb(seed);PJC.clear();
-      if((o.pc>0&&o.pc>S.pc)||(o.$>0&&o.$>S.budget)){res.push(null);continue}
+      if((o.pc>0&&o.pc>S.pc)||(o.$>0&&o.$>S.budget)){res.push(null);sims.push(null);continue}
       if(o.pc)S.pc-=o.pc;if(o.$)S.budget-=o.$;o.fx?.();S.pc=Math.max(0,S.pc);pjResolve();
       const pts=[raceIdx(production(false).out)],acc={},ser={pc:[S.pc],st:[S.strain],cr:[credOf()],b:[S.budget]};let ex=0;
       for(let i=1;i<=PJ_WK&&S.w<END_W;i++){RNG=mulb(seed+S.w*7919);tick();pjResolve();if(i%PJ_STEP===0){const R=production(false);pts.push(raceIdx(R.out));ser.pc.push(S.pc);ser.st.push(S.strain);ser.cr.push(credOf());ser.b.push(S.budget);ex=R.exposure;for(const c in R.out)acc[c]=(acc[c]||0)+R.out[c].yr}}
-      res.push({pts,ex,end:pts[pts.length-1],avg:pts.reduce((a,b)=>a+b,0)/pts.length,acc,pc:S.pc,st:S.strain,ser})}}
-  catch(err){console.error(err);res.length=0}
+      res.push({pts,ex,end:pts[pts.length-1],avg:pts.reduce((a,b)=>a+b,0)/pts.length,acc,pc:S.pc,st:S.strain,ser});sims.push(S.w<END_W&&!S.over?{S,u:uidN}:null)}}
+  catch(err){console.error(err);res.length=0;sims.length=0}
   finally{S=save;uidN=u;RNG=R0;PJC.clear()}
   {const ok=res.filter(Boolean);for(const r of ok){let worst=null,wv=0;for(const c in r.acc){const best=Math.max(...ok.map(x=>x.acc[c]||0));if(best>1e-9){const d=(best-r.acc[c])/best;if(d>wv){wv=d;worst=c}}}r.worst=wv>=.005?{c:worst,d:wv}:null}}
-  const R1=S._R||production(false);q._pj={w:S.w,now:raceIdx(R1.out),ex0:R1.exposure,res,labs:opts.map(o=>optSplit(V(o.l))[0])};return q._pj}
-// the measures a choice can move over the next year; the chart shows the one where the choices differ most, scaled by what counts as a real difference
+  const R1=S._R||production(false);q._pj={w:S.w,now:raceIdx(R1.out),ex0:R1.exposure,res,labs:opts.map(o=>optSplit(V(o.l))[0]),dflt:(i=>i<0?null:i)(opts.findIndex(o=>o.dflt))};if(res.filter(Boolean).length>1)pjLongStart(q._pj,sims,seed,q);return q._pj}
+// the rest of the run to 2035, played in the background a few weeks at a time so the pop-up stays live; kept off the save
+const PJL=new WeakMap();
+function pjLongStart(pj,sims,seed,q){if(!sims.some(Boolean))return;PJL.set(pj,{live:S,q,sims,seed,w0:pj.w,k:0,res:sims.map(()=>({pts:[],ser:{pc:[],st:[],cr:[],b:[]}})),done:false});setTimeout(()=>pjLongStep(pj),40)}
+function pjLongStep(pj){const L=PJL.get(pj);if(!L||L.done)return;if(S!==L.live||!S.queue.includes(L.q)){PJL.delete(pj);return}
+  while(L.k<L.sims.length&&!L.sims[L.k])L.k++;
+  if(L.k>=L.sims.length){L.done=true;if(document.querySelector('.pjbox'))render();return}
+  const live=S,u0=uidN,R0=RNG,k=L.k,sm=L.sims[k];
+  try{S=sm.S;uidN=sm.u;PJC.clear();for(let i=0;i<8&&S.w<END_W&&!S.over;i++){RNG=mulb(L.seed+S.w*7919);tick();pjResolve();S.modal=null;
+      if((S.w-L.w0)%PJ_STEP===0){const R=production(false),r=L.res[k];r.pts.push(raceIdx(R.out));r.ser.pc.push(S.pc);r.ser.st.push(S.strain);r.ser.cr.push(credOf());r.ser.b.push(S.budget)}}
+    sm.u=uidN;if(S.w>=END_W||S.over){L.sims[k]=null;L.k++}}
+  catch(e){console.error(e);L.sims[k]=null;L.res[k]=null;L.k++}
+  finally{S=live;uidN=u0;RNG=R0;PJC.clear()}
+  const tot=L.sims.length,wk=Math.max(1,END_W-L.w0-PJ_WK),f=Math.min(1,(L.k+(L.sims[L.k]?Math.max(0,L.sims[L.k].S.w-L.w0-PJ_WK)/wk:0))/tot),btn=document.querySelector('[data-a="pjspan"][data-v="long"]');if(btn)btn.textContent=`To 2035 · ${Math.round(f*100)}%`;
+  setTimeout(()=>pjLongStep(pj),15)}
+// the series a chart or table reads: the next year alone, or joined to the run to 2035
+function pjView(pj,span){const L=span==='long'?PJL.get(pj):null;if(!L?.done)return pj.res;
+  return pj.res.map((r,k)=>r&&L.res[k]?{...r,pts:[...r.pts,...L.res[k].pts],ser:Object.fromEntries(Object.keys(L.res[k].ser).map(m=>[m,[...(pjSer(r,m)||[]),...L.res[k].ser[m]]]))}:null)}
+// the measures a choice can move; the chart shows the one where the choices differ most, scaled by what counts as a real difference
 const PJ_M=[
- {k:'pts',t:'Share of the requirement',tip:'Share of the requirement met',f:v=>pct(v),ax:(v,stp)=>fmt(v*100,stp>=.01?0:stp>=.001?1:2)+'%',sig:.005,st:[.001,.002,.0025,.005,.01,.02,.025,.05,.1,.2,.25,.5],up:1},
- {k:'pc',t:'Political Capital',tip:'Political Capital you would hold',f:v=>String(Math.floor(v)),ax:v=>fmt(v,0),sig:5,st:[1,2,5,10,20,25,50,100],up:1},
- {k:'st',t:'Civilian Strain',tip:'Civilian Strain (0–100): above 30 it hurts elections and costs capital',f:v=>String(Math.round(v)),ax:v=>fmt(v,0),sig:3,st:[1,2,5,10,20,25,50],up:0},
- {k:'cr',t:'Standing with the defense committees',tip:'Standing with the defense committees (0–100): lower means Congress cuts your requests more often',f:v=>String(Math.round(v)),ax:v=>fmt(v,0),sig:3,st:[1,2,5,10,20,25,50],up:1},
- {k:'b',t:'Budget on hand',tip:'Money left in your budget',f:v=>money(v),ax:v=>'$'+fmt(v,v<1?2:1)+'B',sig:.1,st:[.01,.02,.05,.1,.2,.25,.5,1,2,5,10],up:1}];
+ {k:'pts',t:'Share of the requirement',tip:'Share of the requirement met',f:v=>pct(v),d:(v,stp)=>`${v>=0?'+':'−'}${fmt(Math.abs(v)*100,(stp!=null?stp<.01:Math.abs(v)<.1)?1:0)} pt`,sig:.005,st:[.001,.002,.0025,.005,.01,.02,.025,.05,.1,.2,.25,.5],up:1},
+ {k:'pc',t:'Political Capital',tip:'Political Capital you would hold',f:v=>String(Math.floor(v)),d:v=>`${v>=0?'+':'−'}${fmt(Math.abs(v),0)} PC`,sig:5,st:[1,2,5,10,20,25,50,100],up:1},
+ {k:'st',t:'Civilian Strain',tip:'Civilian Strain (0–100): above 30 it hurts elections and costs capital',f:v=>String(Math.round(v)),d:v=>`${v>=0?'+':'−'}${fmt(Math.abs(v),0)}`,sig:3,st:[1,2,5,10,20,25,50],up:0},
+ {k:'cr',t:'Standing with the defense committees',tip:'Standing with the defense committees (0–100): lower means Congress cuts your requests more often',f:v=>String(Math.round(v)),d:v=>`${v>=0?'+':'−'}${fmt(Math.abs(v),0)}`,sig:3,st:[1,2,5,10,20,25,50],up:1},
+ {k:'b',t:'Budget on hand',tip:'Money left in your budget',f:v=>money(v),d:v=>`${v>=0?'+':'−'}${money(Math.abs(v))}`,sig:.1,st:[.01,.02,.05,.1,.2,.25,.5,1,2,5,10],up:1}];
 const pjSer=(r,k)=>k==='pts'?r.pts:r.ser?.[k]||(k==='pc'?[r.pc]:k==='st'?[r.st]:null);
-function pjPick(pj){const ok=pj.res.filter(Boolean);if(ok.length<2)return null;let best=null,bv=0;
-  for(const m of PJ_M){if(!ok.every(r=>pjSer(r,m.k)))continue;let sp=0;const n=pjSer(ok[0],m.k).length;for(let i=0;i<n;i++){const vs=ok.map(r=>pjSer(r,m.k)[i]);sp=Math.max(sp,Math.max(...vs)-Math.min(...vs))}const v=sp/m.sig;if(v>bv){bv=v;best=m}}
+function pjPick(res){const ok=res.filter(Boolean);if(ok.length<2)return null;let best=null,bv=0;
+  for(const m of PJ_M){if(!ok.every(r=>pjSer(r,m.k)))continue;let sp=0;const n=Math.min(...ok.map(r=>pjSer(r,m.k).length));for(let i=0;i<n;i++){const vs=ok.map(r=>pjSer(r,m.k)[i]);sp=Math.max(sp,Math.max(...vs)-Math.min(...vs))}const v=sp/m.sig;if(v>bv){bv=v;best=m}}
   return bv>=1?best:null}
+// the choice every other one is measured against: the one the game takes if you do not choose, else the first you can afford
+const pjBase=pj=>{const d=pj.dflt??0;return pj.res[d]?d:pj.res.findIndex(Boolean)};
+// change in your score (points of the requirement, averaged over 2027–2035) against the base choice, from the run to 2035
+function pjScore(pj){const L=PJL.get(pj);if(!L?.done)return null;const V=pjView(pj,'long'),b=pjBase(pj),B=V[b];if(!B)return null;
+  return V.map(r=>{if(!r)return null;const n=Math.min(r.pts.length,B.pts.length);let s=0;for(let i=1;i<n;i++)s+=(r.pts[i]-B.pts[i])*PJ_STEP;return s/SCW()})}
 // effects that land after the year the chart covers, in their own units: lower standing means Congress cuts more of your requests in markup
 function pjLater(pj){const out=pj.res.map(()=>''),ok=pj.res.filter(Boolean);if(ok.length<2||S.fac!=='US')return out;const crs=pj.res.map(r=>r?pjSer(r,'cr')?.at(-1):null);
   const vs=crs.filter(c=>c!=null);if(!vs.length||Math.max(...vs)-Math.min(...vs)<1.5)return out;const top=Math.max(...vs),fOf=c=>1.25-.5*c/100,f0=credF();
@@ -9613,30 +9635,36 @@ function pjLater(pj){const out=pj.res.map(()=>''),ok=pj.res.filter(Boolean);if(o
   return crs.map(c=>{if(c==null||top-c<1.5)return '';const m=fOf(c)/fOf(top);
     if(its.length){const d=its.reduce((a,x)=>a+x.cost*Math.min(.75,x.q*fOf(c)/f0)-x.cost*Math.min(.75,x.q*fOf(top)/f0),0);if(d>=.01)return `about ${money(d)} more of your FY${fy} request likely cut in markup`}
     return `Congress cuts your requests about ${Math.round((m-1)*100)}% more often`})}
-function pjChart(pj,pick){if(!pj||!pj.res.some(Boolean))return '';const ok=pj.res.filter(Boolean);
-  const M=ok.length<2?PJ_M[0]:pjPick(pj),same=ok.length>=2&&!M;
-  // columns of the table: always output, capital and strain; standing and money only when the choices differ on them
-  const cols=PJ_M.filter(m=>['pts','pc','st'].includes(m.k)||(m.k!=='pts'&&ok.every(r=>pjSer(r,m.k))&&Math.max(...ok.map(r=>pjSer(r,m.k).at(-1)))-Math.min(...ok.map(r=>pjSer(r,m.k).at(-1)))>=m.sig*.5));
-  const later=pjLater(pj),colL={pts:'Year avg.',pc:'PC',st:'Strain',cr:'Standing',b:'Budget'},gt=`grid-template-columns:26px minmax(0,1fr)${cols.map(m=>m.k==='b'?' 58px':m.k==='pts'?' 52px':' 46px').join('')}`;
-  const cell=(r,m)=>{const v=m.k==='pts'?r.avg:pjSer(r,m.k).at(-1),vs=ok.map(x=>m.k==='pts'?x.avg:pjSer(x,m.k).at(-1)),bestV=m.up?Math.max(...vs):Math.min(...vs),diff=Math.max(...vs)-Math.min(...vs)>=m.sig*.5;return `<b class="pjn ${diff&&v===bestV?'okt':''}${m.k==='st'&&v>=30?' redt':''}">${m.f(v)}</b>`};
-  const lg=pj.res.map((r,k)=>r?`<div class="pjl ${pick===k?'on':''}" style="${gt}"><svg width="22" height="8"><line x1="0" x2="22" y1="4" y2="4" stroke="${PJ_COL[k%PJ_COL.length]}" stroke-width="2.4" stroke-dasharray="${['','7 4','2 3','10 3 2 3','4 4'][k%5]}"/></svg><span><b class="pjk" style="color:${PJ_COL[k%PJ_COL.length]}">${String.fromCharCode(65+k)}</b> ${pj.labs[k]}</span>${cols.map(m=>cell(r,m)).join('')}${r.worst&&(!M||M.k==='pts')?`<small>costs most: ${lc(LINES[r.worst.c].n)}, −${pct(r.worst.d)} of the year’s output</small>`:''}${later[k]?`<small class="redt">Later: ${later[k]}</small>`:''}</div>`:'').join('');
-  const table=`<div class="pjlg"><div class="pjl pjhd" style="${gt}"><span></span><span>Choice · in 12 months</span>${cols.map(m=>`<span data-tip="${tipQ(m.k==='pts'?'Share of the requirement met, averaged over the next 12 months':m.tip+', in 12 months')}">${colL[m.k]}</span>`).join('')}</div>${lg}</div>`;
-  if(same)return `<div class="pjbox"><p class="pjflat"><b>About the same either way over the next year</b> on output, capital, strain, standing and money. The choices differ in what each one says it does.</p>${table}</div>`;
-  const W=Math.min(420,PHW()||420),H=150,L=44,Rr=78,T=12,B=34,ser=ok.map(r=>pjSer(r,M.k)),all=ser.flat();
-  let lo=Math.min(...all),hi=Math.max(...all);const pad=Math.max(M.sig*2,(hi-lo)*.25);lo=M.k==='b'?lo-pad:Math.max(0,lo-pad);hi=hi+pad;
-  const stp=M.st.find(v=>(hi-lo)/v<=3.0001)||M.st.at(-1);lo=Math.floor(lo/stp+1e-9)*stp;if(M.k!=='b')lo=Math.max(0,lo);hi=lo+3*stp;while(hi<Math.max(...all))hi+=stp;const nT=Math.round((hi-lo)/stp);
-  const n=ser[0].length,x=i=>L+(W-L-Rr)*i/(n-1),y=v=>T+(H-T-B)*(1-(v-lo)/(hi-lo));
-  let g='';for(let k=0;k<=nT;k++){const v=lo+stp*k;g+=`<line x1="${L}" x2="${W-Rr}" y1="${y(v)}" y2="${y(v)}" stroke="#d6c9a4" stroke-width=".6"/><text x="${L-5}" y="${y(v)+3}" text-anchor="end">${M.ax(v,stp)}</text>`}
-  const xw=wk=>L+(W-L-Rr)*wk/((n-1)*PJ_STEP),bY=H-B;
-  g+=`<line x1="${L}" x2="${W-Rr}" y1="${bY}" y2="${bY}" stroke="#9c8a5c"/><line x1="${L}" x2="${L}" y1="${T}" y2="${bY}" stroke="#9c8a5c"/>`;
-  [0,13,26,39,52].forEach((wk,i)=>{const xx=xw(wk);g+=`<line x1="${xx}" x2="${xx}" y1="${bY}" y2="${bY+4}" stroke="#9c8a5c"/><text x="${xx}" y="${bY+14}" text-anchor="${i===0?'start':'middle'}">${i===0?'Today':(i*3)+' mo'}</text>`});
-  g+=`<text class="ax" x="${(L+W-Rr)/2}" y="${H-3}" text-anchor="middle">Months from today</text>`;
-  {const ends=pj.res.map((r,k)=>r?{k,v:pjSer(r,M.k).at(-1),yy:y(pjSer(r,M.k).at(-1))}:null).filter(Boolean).sort((a,b)=>a.yy-b.yy);let prev=-99;for(const e of ends){if(e.yy<prev+12)e.yy=prev+12;prev=e.yy}
-   for(const e of ends)g+=`<text class="pjend" x="${W-Rr+6}" y="${e.yy+3.5}" fill="${PJ_COL[e.k%PJ_COL.length]}">${String.fromCharCode(65+e.k)} · ${M.f(e.v)}</text>`;
-   g+=`<text class="ax" x="${W-Rr+6}" y="${T-2}">In 12 months</text>`}
-  const ln=pj.res.map((r,k)=>r?`<path d="${pjSer(r,M.k).map((v,i)=>(i?'L':'M')+x(i).toFixed(1)+','+y(v).toFixed(1)).join('')}" fill="none" stroke="${PJ_COL[k%PJ_COL.length]}" stroke-width="${pick==null||pick===k?2.4:1.3}" opacity="${pick==null||pick===k?1:.5}" stroke-dasharray="${['','7 4','2 3','10 3 2 3','4 4'][k%5]}"/>`:'').join('');
-  const oSp=(a=>Math.max(...a)-Math.min(...a))(ok.map(r=>r.avg)),note=M.k==='pts'?'':`<p class="pjflat">${oSp<PJ_M[0].sig*.5?'Output is about the same under every choice for the next year. ':''}${M.t} is where the choices differ most${oSp>=PJ_M[0].sig*.5?'; output and the rest are in the table':''}.</p>`;
-  return `<div class="pjbox"><div class="pjh">${M.t} over the next year, by choice <span>Each line is one choice, played a year ahead on a copy of your game with the same luck for every choice. ${M.up?'Higher':'Lower'} is better.</span></div><svg class="pjsvg" viewBox="0 0 ${W} ${H}">${g}${ln}</svg>${note}${table}</div>`}
+function pjChart(pj,pick){if(!pj||!pj.res.some(Boolean))return '';const L=PJL.get(pj),span=S.pjSpan==='long'&&L?.done?'long':'yr',res=pjView(pj,span),ok=res.filter(Boolean),b=pjBase(pj),bL=String.fromCharCode(65+b);
+  const M=ok.length<2?PJ_M[0]:pjPick(res),same=ok.length>=2&&!M,sc=pjScore(pj);
+  // columns of the table: output, capital and strain always; standing and money when the choices differ on them; the score once the run to 2035 is in
+  const endOf=(r,m)=>m.k==='pts'?r.avg:pjSer(r,m.k).at(-1),r1=pj.res.filter(Boolean);
+  const cols=PJ_M.filter(m=>['pts','pc','st'].includes(m.k)||(r1.every(r=>pjSer(r,m.k))&&Math.max(...r1.map(r=>endOf(r,m)))-Math.min(...r1.map(r=>endOf(r,m)))>=m.sig*.5));
+  const later=pjLater(pj),colL={pts:'Year avg.',pc:'PC',st:'Strain',cr:'Standing',b:'Budget'},gt=`grid-template-columns:26px minmax(0,1fr)${cols.map(m=>m.k==='b'?' 58px':m.k==='pts'?' 52px':' 46px').join('')}${sc?' 64px':''}`;
+  const cell=(r,m)=>{const v=endOf(r,m),vs=r1.map(x=>endOf(x,m)),bestV=m.up?Math.max(...vs):Math.min(...vs),diff=Math.max(...vs)-Math.min(...vs)>=m.sig*.5;return `<b class="pjn ${diff&&v===bestV?'okt':''}${m.k==='st'&&v>=30?' redt':''}">${m.f(v)}</b>`};
+  const scC=k=>{if(!sc)return '';const v=sc[k];if(v==null)return '<b class="pjn">–</b>';const top=Math.max(...sc.filter(x=>x!=null));return `<b class="pjn ${Math.abs(v-top)<1e-9&&Math.max(...sc.filter(x=>x!=null))-Math.min(...sc.filter(x=>x!=null))>=.0005?'okt':''}">${k===b?'base':mgnF(v)}</b>`};
+  const lg=pj.res.map((r,k)=>r?`<div class="pjl ${pick===k?'on':''}" style="${gt}"><svg width="22" height="8"><line x1="0" x2="22" y1="4" y2="4" stroke="${PJ_COL[k%PJ_COL.length]}" stroke-width="2.4" stroke-dasharray="${['','7 4','2 3','10 3 2 3','4 4'][k%5]}"/></svg><span><b class="pjk" style="color:${PJ_COL[k%PJ_COL.length]}">${String.fromCharCode(65+k)}</b> ${pj.labs[k]}</span>${cols.map(m=>cell(r,m)).join('')}${scC(k)}${r.worst&&(!M||M.k==='pts')?`<small>costs most: ${lc(LINES[r.worst.c].n)}, −${pct(r.worst.d)} of the year’s output</small>`:''}${later[k]?`<small class="redt">Later: ${later[k]}</small>`:''}</div>`:'').join('');
+  const table=`<div class="pjlg"><div class="pjl pjhd" style="${gt}"><span></span><span>Choice · in 12 months</span>${cols.map(m=>`<span data-tip="${tipQ(m.k==='pts'?'Share of the requirement met, averaged over the next 12 months':m.tip+', in 12 months')}">${colL[m.k]}</span>`).join('')}${sc?`<span data-tip="${tipQ(`Change in your score against ${bL}: points of the requirement your choice adds or loses, averaged over 2027–2035, from playing each choice to 2035 with the same luck`)}">Score</span>`:''}</div>${lg}</div>`;
+  const tog=ok.length>=2?`<span class="pjspan"><button class="${span==='yr'?'on':''}" data-a="pjspan" data-v="yr">Next year</button><button class="${span==='long'?'on':''}" data-a="pjspan" data-v="long" ${L?.done?'':'disabled'}>${L?.done?'To 2035':L?'To 2035 · 0%':'To 2035'}</button></span>`:'';
+  if(same)return `<div class="pjbox"><div class="pjh">${tog}</div><p class="pjflat"><b>About the same either way ${span==='long'?'through 2035':'over the next year'}</b> on output, capital, strain, standing and money. The choices differ in what each one says it does.</p>${table}</div>`;
+  // the chart: each choice's gap from the base choice, which is the zero line
+  const W=Math.min(420,PHW()||420),H=150,Lf=48,Rr=84,T=12,B=34,n=Math.min(...ok.map(r=>pjSer(r,M.k).length)),base=pjSer(res[b],M.k);
+  const dif=res.map(r=>r?pjSer(r,M.k).slice(0,n).map((v,i)=>v-base[i]):null),all=[0,...dif.filter(Boolean).flat()];
+  let lo=Math.min(...all),hi=Math.max(...all);const pad=Math.max(M.sig*.5,(hi-lo)*.15);lo-=pad;hi+=pad;
+  const stp=M.st.find(v=>(hi-lo)/v<=4.0001)||M.st.at(-1);lo=Math.floor(lo/stp+1e-9)*stp;hi=Math.ceil(hi/stp-1e-9)*stp;if(hi-lo<stp)hi=lo+stp;const nT=Math.round((hi-lo)/stp);
+  const x=i=>Lf+(W-Lf-Rr)*i/(n-1),y=v=>T+(H-T-B)*(1-(v-lo)/(hi-lo));
+  let g='';for(let k=0;k<=nT;k++){const v=lo+stp*k,z=Math.abs(v)<stp*1e-6;g+=`<line x1="${Lf}" x2="${W-Rr}" y1="${y(v)}" y2="${y(v)}" stroke="${z?'#9c8a5c':'#d6c9a4'}" stroke-width="${z?1:.6}"/><text x="${Lf-5}" y="${y(v)+3}" text-anchor="end">${z?'0':M.d(v,stp).replace(/ (pt|PC)$/,'')}</text>`}
+  const wks=(n-1)*PJ_STEP,xw=wk=>Lf+(W-Lf-Rr)*wk/wks,bY=H-B;
+  g+=`<line x1="${Lf}" x2="${W-Rr}" y1="${bY}" y2="${bY}" stroke="#9c8a5c"/><line x1="${Lf}" x2="${Lf}" y1="${T}" y2="${bY}" stroke="#9c8a5c"/>`;
+  if(span==='yr')[0,13,26,39,52].forEach((wk,i)=>{const xx=xw(wk);g+=`<line x1="${xx}" x2="${xx}" y1="${bY}" y2="${bY+4}" stroke="#9c8a5c"/><text x="${xx}" y="${bY+14}" text-anchor="${i===0?'start':'middle'}">${i===0?'Today':(i*3)+' mo'}</text>`});
+  else{const y0=dateOf(pj.w).getFullYear();for(let Y=y0+1;Y<=END_Y;Y++){const wk=weekOf(Y,0,1)-pj.w;if(wk<0||wk>wks)continue;const xx=xw(wk);g+=`<line x1="${xx}" x2="${xx}" y1="${bY}" y2="${bY+4}" stroke="#9c8a5c"/><text x="${xx}" y="${bY+14}" text-anchor="middle">${(END_Y-y0>5&&Y%2)?'':Y}</text>`}}
+  g+=`<text class="ax" x="${(Lf+W-Rr)/2}" y="${H-3}" text-anchor="middle">${span==='yr'?'Months from today':'Year'}</text>`;
+  {const ends=dif.map((d,k)=>d?{k,v:d.at(-1),yy:y(d.at(-1))}:null).filter(Boolean).sort((a,b)=>a.yy-b.yy);let prev=-99;for(const e of ends){if(e.yy<prev+12)e.yy=prev+12;prev=e.yy}
+   for(const e of ends)g+=`<text class="pjend" x="${W-Rr+6}" y="${e.yy+3.5}" fill="${PJ_COL[e.k%PJ_COL.length]}">${String.fromCharCode(65+e.k)} · ${e.k===b?'base':M.d(e.v)}</text>`;
+   g+=`<text class="ax" x="${W-Rr+6}" y="${T-2}">${span==='yr'?'In 12 months':'In 2035'}</text>`}
+  const ln=dif.map((d,k)=>d?`<path d="${d.map((v,i)=>(i?'L':'M')+x(i).toFixed(1)+','+y(v).toFixed(1)).join('')}" fill="none" stroke="${PJ_COL[k%PJ_COL.length]}" stroke-width="${pick==null||pick===k?2.4:1.3}" opacity="${pick==null||pick===k?1:.5}" stroke-dasharray="${['','7 4','2 3','10 3 2 3','4 4'][k%5]}"/>`:'').join('');
+  const oSp=(a=>Math.max(...a)-Math.min(...a))(r1.map(r=>r.avg)),note=M.k==='pts'?'':`<p class="pjflat">${oSp<PJ_M[0].sig*.5&&span==='yr'?'Output is about the same under every choice for the next year. ':''}${M.t} is where the choices differ most${oSp>=PJ_M[0].sig*.5||span==='long'?'; output and the rest are in the table':''}.</p>`;
+  return `<div class="pjbox"><div class="pjh">${tog}${M.t}: each choice against ${bL}${pj.dflt===b&&pj.dflt!=null?', the default':''} <span>Each line is how far a choice lands above or below ${bL}, played ${span==='yr'?'a year':'to 2035'} ahead on a copy of your game with the same luck for every choice. ${M.up?'Above zero is better.':'Below zero is better.'}</span></div><svg class="pjsvg" viewBox="0 0 ${W} ${H}">${g}${ln}</svg>${note}${table}</div>`}
 function outHTML(q){const e=ED[q.ev];return `<div class="paper evp"><div class="hd"><span class="ic">${e.ic||'📰'}</span>${V(e.t)}</div><div class="bd">
   <div class="evch">You chose: <b>${q.ch}</b></div><div class="evsm">What it set in motion</div>
   ${q.rows.map(r=>`<div class="eor ${r.good===true?'g':r.good===false?'b':'n'}${r.lk?' eorl':''}" ${r.lk||''}><span>${r.n}${r.lk?' <em>→</em>':''}</span><i>${r.tag}</i><b>${String(r.v).startsWith('+')?'▲':String(r.v).startsWith('−')?'▼':'●'} ${r.v}</b></div>`).join('')}
@@ -11936,6 +11964,7 @@ if(a==='tguide'&&!S){TGUIDE=b.dataset.m==='on';renderTitle();return}
     case 'bnow':billAct('now',b.dataset.u);S._vdirty=true;break;
     case 'pcan':S._canU=+b.dataset.u;break;
     case 'pcanno':S._canU=null;break;
+    case 'pjspan':S.pjSpan=b.dataset.v;break;
     case 'pcanok':cancelMine(b.dataset.u);S._vdirty=true;break;
     case 'aotog':S.aoOpen=!S.aoOpen;break;
     case 'facg':(S.facG=S.facG||{})[b.dataset.g]=!(S.facG||{})[b.dataset.g];S._vdirty=true;break;
