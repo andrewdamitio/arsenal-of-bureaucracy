@@ -1,8 +1,8 @@
 // Decision audit: which pop-up decisions actually change the outcome?
-// Plays a game in which every decision takes its default. Each time a decision pop-up with two or more affordable choices comes up,
-// it plays every choice to January 2035 on a copy of the game, with the same random stream for every choice, and records how far
-// each lands from the default on the score (points of the requirement, averaged over 2027–2035), the January 2035 war test, targets met,
-// Political Capital, strain and standing.
+// Plays a game as the builder bot (tools/botpolicy.js; AOB_BOT=none plays a game of defaults), every pop-up taking its default, and records
+// the bot's moves. Then, for each decision pop-up with two or more affordable choices, it plays every choice to January 2035 from a copy of the game
+// at that point, replaying the bot's later moves, with the same random stream for every choice, and records how far each lands from the default
+// on the score (points of the requirement, averaged over 2027–2035), the January 2035 war test, targets met, Political Capital, strain and standing.
 //   node audit.js [scenario] [seed] [max per event] [html]
 // Results land in out/audit/<scenario>-<seed>.json; `node audit.js report` pools every file there into one table.
 const {DEFAULT_HTML,CHROME,OUT}=require('./_env');
@@ -26,32 +26,41 @@ if(process.argv[2]==='report'){
   process.exit(0)}
 
 const {chromium}=require('playwright-core');
-(async()=>{const scen=process.argv[2]||'taiwan',seed=+(process.argv[3]||1),maxPer=+(process.argv[4]||2),file=(process.argv[5]||DEFAULT_HTML).replace(/\\/g,'/');
+(async()=>{const scen=process.argv[2]||'taiwan',seed=+(process.argv[3]||1),maxPer=+(process.argv[4]||2),who=process.env.AOB_BOT||'builder',file=(process.argv[5]||DEFAULT_HTML).replace(/\\/g,'/');
 const b=await chromium.launch({executablePath:CHROME});const p=await b.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
 await p.addInitScript(seed=>{let a=seed>>>0;Math.random=function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};try{localStorage.clear()}catch(e){}},seed);
 await p.goto('file:///'+file);await p.waitForTimeout(700);const t0=Date.now();
-const res=await p.evaluate(({scen,maxPer})=>{
+const res=await p.evaluate(({scen,maxPer,POLICY,who})=>{
   newGame('US');S.modal=null;chooseScen(scen);S.modal=null;S.queue=[];S.sim=1;
-  const seen={},samples=[],SK=new Set([...SAVE_SKIP]);
-  // every choice of one decision, each played to 2035 from the same copy of the game with the same random stream
-  const audit=(q,e,os)=>{const snap=JSON.stringify(S,(k,v)=>SK.has(k)?undefined:v),live=S,u0=uidN,R0=RNG,qi=S.queue.indexOf(q),sd=(S.w*7919+String(q.ev).length*104729)|0,runs=[];
-    for(let k=0;k<os.length;k++){const o=os[k];S=JSON.parse(snap);S.sim=1;if(qi>=0)S.queue.splice(qi,1);uidN=u0;RNG=mulb(sd);PJC.clear();
-      if((o.pc>0&&o.pc>S.pc)||(o.$>0&&o.$>S.budget)||(o.req&&!passed(o.req))){runs.push(null);continue}
-      try{const pb=S.pc,bb=S.budget;evApply(o);const upc=pb-S.pc,um=bb-S.budget;pjResolve();let sum=0;const w0=S.w;while(S.w<END_W&&!S.over){RNG=mulb(sd+S.w*7919);tick();pjResolve();for(const x of S.projects){const ob=x.obs[0];if(ob&&!ob.wait){const j=defOpt(OD[ob.id]);if(j>=0)chooseOpt(x.uid,j)}}
-          if((S.w-w0)%4===0)sum+=raceIdx(production(false).out)*4}
-        runs.push({upc,um,sum,pc:S.pc,st:S.strain,cr:credOf(),tv:S.scenRes?.test?.v??null,met:S.scenRes?.met??null})}catch(err){runs.push(null)}}
-    S=live;uidN=u0;RNG=R0;PJC.clear();
-    const d0=Math.max(0,os.findIndex(o=>o.dflt)),base=runs[d0]||runs.find(Boolean),ok=runs.filter(Boolean);if(!base||ok.length<2)return;
-    const sc=r=>(r.sum-base.sum)/SCW()*100,vals=ok.map(sc);
-    const tvs=ok.map(r=>r.tv).filter(x=>x!=null),mets=ok.map(r=>r.met).filter(x=>x!=null);
-    samples.push({id:q.ev,t:String(V(e.t)).slice(0,80),w:S.w,spread:Math.max(...vals)-Math.min(...vals),tspread:tvs.length>1?(Math.max(...tvs)-Math.min(...tvs))*100:0,mspread:mets.length>1?Math.max(...mets)-Math.min(...mets):0,
-      opts:os.map((o,k)=>runs[k]?{l:optSplit(V(o.l))[0],dflt:k===d0,pc0:Math.round(runs[k].upc),m0:+runs[k].um.toFixed(2),d:sc(runs[k]),pc:runs[k].pc-base.pc,st:runs[k].st-base.st,cr:runs[k].cr-base.cr,tv:runs[k].tv!=null&&base.tv!=null?(runs[k].tv-base.tv)*100:null,met:runs[k].met!=null&&base.met!=null?runs[k].met-base.met:null}:null).filter(Boolean)})};
+  (0,eval)(POLICY);const BOT=aobBot(who,scen);
+  const seen={},pts=[],samples=[],SK=new Set([...SAVE_SKIP]);
+  const dflObs=()=>{for(const x of S.projects){const ob=x.obs[0];if(ob&&!ob.wait){const j=defOpt(OD[ob.id]);if(j>=0)chooseOpt(x.uid,j)}}};
+  // pass 1: the bot's own game, its moves recorded (they are recorded only outside simulation, so it moves with S.sim off);
+  // at each decision with two or more choices, a copy of the game to branch from. The game itself goes on with the default.
+  let i=0;
   while(S.w<END_W&&!S.over){tick();
     for(const q of [...S.queue]){if(!q.ev||q.read)continue;const e=ED[q.ev];if(!e)continue;if(!q.fxDone&&e.fx){e.fx();q.fxDone=1}const os=V(e.o)||[];
-      if(os.length>=2&&(seen[q.ev]||0)<maxPer&&S.w>=PLAY0){seen[q.ev]=(seen[q.ev]||0)+1;audit(q,e,os)}}
-    pjResolve();S.queue=[];S.modal=null;for(const x of S.projects){const ob=x.obs[0];if(ob&&!ob.wait){const j=defOpt(OD[ob.id]);if(j>=0)chooseOpt(x.uid,j)}}}
-  return {scen,samples}},{scen,maxPer});
+      if(os.length>=2&&(seen[q.ev]||0)<maxPer&&S.w>=PLAY0){seen[q.ev]=(seen[q.ev]||0)+1;pts.push({snap:JSON.stringify(S,(k,v)=>SK.has(k)?undefined:v),u0:uidN,qi:S.queue.indexOf(q),ev:q.ev,w:S.w,sd:(S.w*7919+String(q.ev).length*104729)|0})}}
+    pjResolve();S.queue=[];S.modal=null;
+    S.sim=0;try{BOT.step(i)}finally{S.sim=1}S.queue=[];S.modal=null;dflObs();i++}
+  const acts=(S.acts||[]).slice().sort((a,b)=>a.w-b.w);
+  // pass 2: every choice of each decision, played to 2035 from the same copy with the same random stream, replaying the bot's later moves
+  for(const pt of pts){const runs=[];S=JSON.parse(pt.snap);S.sim=1;const e=ED[pt.ev],os=V(e.o)||[],t=String(V(e.t)).slice(0,80);
+    for(let k=0;k<os.length;k++){S=JSON.parse(pt.snap);S.sim=1;if(pt.qi>=0)S.queue.splice(pt.qi,1);uidN=pt.u0;RNG=mulb(pt.sd);PJC.clear();const o=(V(ED[pt.ev].o)||[])[k];
+      if(!o||(o.pc>0&&o.pc>S.pc)||(o.$>0&&o.$>S.budget)||(o.req&&!passed(o.req))){runs.push(null);continue}
+      try{const pb=S.pc,bb=S.budget;evApply(o);const upc=pb-S.pc,um=bb-S.budget;pjResolve();S.queue=[];
+        const my=acts.filter(a=>a.w>=pt.w).map(a=>({...a,tries:0})),pend=[];let j=0,sum=0;const w0=S.w;
+        while(S.w<END_W&&!S.over){while(j<my.length&&my[j].w<=S.w)pend.push(my[j++]);for(let m=0;m<pend.length;m++){if(cfApply(pend[m])||++pend[m].tries>26)pend.splice(m--,1)}
+          RNG=mulb(pt.sd+S.w*7919);tick();pjResolve();S.queue=[];S.modal=null;dflObs();
+          if((S.w-w0)%4===0)sum+=raceIdx(production(false).out)*4}
+        runs.push({upc,um,sum,pc:S.pc,st:S.strain,cr:credOf(),tv:S.scenRes?.test?.v??null,met:S.scenRes?.met??null})}catch(err){runs.push(null)}}
+    const d0=Math.max(0,os.findIndex(o=>o.dflt)),base=runs[d0]||runs.find(Boolean),ok=runs.filter(Boolean);if(!base||ok.length<2)continue;
+    const sc=r=>(r.sum-base.sum)/SCW()*100,vals=ok.map(sc);
+    const tvs=ok.map(r=>r.tv).filter(x=>x!=null),mets=ok.map(r=>r.met).filter(x=>x!=null);
+    samples.push({id:pt.ev,t,w:pt.w,spread:Math.max(...vals)-Math.min(...vals),tspread:tvs.length>1?(Math.max(...tvs)-Math.min(...tvs))*100:0,mspread:mets.length>1?Math.max(...mets)-Math.min(...mets):0,
+      opts:os.map((o,k)=>runs[k]?{l:optSplit(V(o.l))[0],dflt:k===d0,pc0:Math.round(runs[k].upc),m0:+runs[k].um.toFixed(2),d:sc(runs[k]),pc:runs[k].pc-base.pc,st:runs[k].st-base.st,cr:runs[k].cr-base.cr,tv:runs[k].tv!=null&&base.tv!=null?(runs[k].tv-base.tv)*100:null,met:runs[k].met!=null&&base.met!=null?runs[k].met-base.met:null}:null).filter(Boolean)})}
+  return {scen,who,samples,moves:acts.length}},{scen,maxPer,POLICY:fs.readFileSync(path.join(__dirname,'botpolicy.js'),'utf8'),who});
 res.seed=seed;res.errs=errs.slice(0,5);res.secs=Math.round((Date.now()-t0)/1000);
 fs.writeFileSync(path.join(DIR,`${scen}-${seed}.json`),JSON.stringify(res,null,1));
-console.log(`${scen} seed ${seed}: ${res.samples.length} decisions audited in ${res.secs}s${errs.length?'; errors: '+errs.slice(0,3).join(' | '):''}`);
+console.log(`${scen} seed ${seed} (${res.who}, ${res.moves} moves): ${res.samples.length} decisions audited in ${res.secs}s${errs.length?'; errors: '+errs.slice(0,3).join(' | '):''}`);
 await b.close()})();

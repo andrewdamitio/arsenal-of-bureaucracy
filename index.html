@@ -4673,6 +4673,22 @@ function ordAdd(c,add){add=Math.round(add*1000)/1000;if(add<=0||ordReqs().some(x
 function ordDrop(c){const x=ordReqs().find(y=>y.c===c);if(x){S.pc+=x.pc;spent('pc',-x.pc)}S.ordReq=ordReqs().filter(y=>y.c!==c)}
 function ordBuy(c,add){const cost=add*UC[c];if(add<=0||S.budget<cost)return;actRec('obuy',{c,add});spendB(cost,'Weapons bought now');spent('$',cost);(S.ordBuy=S.ordBuy||[]).push({c,add,left:52});
   log(`Bought from the budget: +${fmtN(add)} ${LINES[c].u} over the next year (${money(cost)}).`)}
+/* Orders already funded beyond what the lines make in January 2027: two Virginia-class boats a year while the yards deliver about 1.2,[c:crsva]
+   and the Army's 100,000 shells a month while output was about 36,000–40,000.[c:dodig] Every other line starts with orders equal to capacity. */
+const ORD0={subs:2,shells:1.2e6};
+/* Congress adds orders on its own each December where orders fall short of the US requirement, more as the rival's pressure climbs and less in tight
+   budget years, filling lines that have capacity but no orders first (appropriators favor money industry can spend; a game assumption). About $3B a year at middling pressure, the pace of the 2025 reconciliation law's $25.4B for munitions and supply chains;[c:hr1mun] the size is a game estimate. */
+const CONG_ADD_B=3;
+const congThreat=()=>(S.rival||'pac')==='eu'?ruS().heat:cnS().heat;
+function congAdds(got,fy){if(S.fac!=='US'||S.histMode||S.sandbox||!S.ord)return;const B=CONG_ADD_B*(.5+congThreat()/100)/moodOf(fy).f;
+  /* money that can be spent comes first: lines with capacity and no orders, then the rest of each shortfall */
+  const R=production(false),gaps=Object.keys(LINES).map(c=>{const o=ordOf(c);if(!isFinite(o))return null;const g=Math.max(0,reqOut(c)-allyOut(c)-o);return g>0?{c,g,idle:Math.min(g,Math.max(0,(R.out[c]?.physYr||0)-o)),add:0}:null}).filter(Boolean);if(!gaps.length)return;
+  let left=B;for(const k of ['idle','g']){const need=gaps.reduce((a,x)=>a+Math.max(0,x[k]-x.add)*UC[x.c],0);if(need<=0||left<=0)continue;const f=Math.min(1,left/need);for(const x of gaps){const a=Math.max(0,x[k]-x.add)*f;x.add+=a;left-=a*UC[x.c]}}
+  const adds=[];let spent=0;for(const x of gaps){const add=+x.add.toFixed(3);if(add*UC[x.c]<.02)continue;S.ord[x.c]+=add;spent+=add*UC[x.c];adds.push([x.c,add,add*UC[x.c]])}
+  if(!adds.length)return;S.congAdd=S.congAdd||[];S.congAdd.push({fy,b:spent});adds.sort((a,b)=>b[2]-a[2]);
+  const txt=adds.slice(0,3).map(([c,a])=>`${lc(LINES[c].n)} +${fmtN(a)}`).join(', ')+(adds.length>3?` and ${adds.length-3} more lines`:'');
+  got.push(`Orders Congress added on its own: ${txt} a year (${money(spent)} a year)`);
+  log(`🏛 FY${fy%100} ${billN()}: with pressure from ${RV().n} at ${Math.round(congThreat())}, Congress adds orders on its own, idle lines first: ${txt} a year (${money(spent)} a year).`,'good')}
 function ordEnact(got,lost,fy,auth,apT){const its=ordReqs().filter(x=>x.pkg<S.w);if(!its.length)return;S.ordReq=ordReqs().filter(x=>!its.includes(x));
   for(const x of its){const nm=`Orders: +${fmtN(x.add)} ${LINES[x.c].u} a year`,mr=mkRes(fy,'o:'+x.c);const ow=`${LINES[x.c].n}: the lines build ${fmtN(x.add)} more a year, about ${money(x.add*UC[x.c])} a year that Congress pays`;if(mr?mr==='cut':rand('r24'+x.c)<ordCut(fy)){lost.push(nm+(mr?' (cut in conference)':' (cut in markup)'));bRow({kind:'Weapons order',n:nm,what:ow,out:mr?'Cut in conference':'Cut in markup',ok:0});continue}if(auth){auth({t:'ord',c:x.c,add:x.add,req:x.add*UC[x.c]},ow);actRec('ord',{c:x.c,add:x.add});got.push(nm+' (authorized)');bRow({kind:'Weapons order',n:nm,what:ow,out:`Authorized · ${apT()}`,ok:1});continue}bRow({kind:'Weapons order',n:nm,what:ow,out:'Funded · ordered from now',ok:1});
     S.ord[x.c]+=x.add;actRec('ord',{c:x.c,add:x.add});got.push(nm);log(`🏛 FY${fy%100} ${billN()}: ${nm} funded (${money(x.add*UC[x.c])} a year).`,'good')}}
@@ -4905,7 +4921,7 @@ function endHistory(quiet){ // quiet: the instant run at game start, no handover
   log(`${X.flag} January 2027: you take over. How close the 2025–26 replay came to the record: 📚 Sources → Model Check.`,'ev');
   S.spendBy={};S.incBy={};S.lawLog=[];S.decN={you:0,auto:0};{const R0=production(false),o=R0.out;S.rec0={budget:S.budget,expo:S.exposure,out:Object.fromEntries(Object.keys(LINES).map(c=>[c,o[c].yr])),inv:{...S.inv},ally:Object.fromEntries(ORDER.map(id=>[id,R0.P[id].ally])),
     need:Object.fromEntries(ORDER.map(id=>[id,R0.P[id].need])),free:Object.fromEntries(ORDER.map(id=>[id,freeSup(id,R0.P)])),req:Object.fromEntries(Object.keys(LINES).map(c=>[c,reqOut(c,PLAY0)]))}}
-  labInit();{const R1=production(false);S.ord=Object.fromEntries(Object.keys(LINES).map(c=>[c,Math.round(lineCap(c)*LINES[c].k*1000)/1000]));S.ordBuy=[];S.procSp=0;S.procY=0}
+  labInit();{const R1=production(false);S.ord=Object.fromEntries(Object.keys(LINES).map(c=>[c,Math.max(ORD0[c]||0,Math.round(lineCap(c)*LINES[c].k*1000)/1000)]));S.ordBuy=[];S.procSp=0;S.procY=0}
   if(S.fac==='US')setTheater(S.rival||'pac');
   if(!S.scen&&S.fac==='US')S.modal='scenPick';
   S.resH=[];S._handT0=quiet?0:performance.now();S._flW=null;for(const k in FL)delete FL[k]; // handover starts from a clean slate, no flashes
@@ -5572,7 +5588,7 @@ function enactPkg(src){
   refEnact(got,lost,fy,{r:Infinity});
   if(mys.length){S.myReq=myReqs().filter(x=>!mys.includes(x));for(const x of mys){const n=`Five-year order: ${LINES[x.c].n}`,mr=mkRes(fy,'y:'+x.c),c1=myCost(x.c),what=`Congress buys whatever the ${lc(LINES[x.c].n)} lines can make for five years from funding (${myCostT(x.c)}); firms can count on the orders and are likelier to build capacity themselves`;
     if(mr?mr==='cut':rand('r24y'+x.c)<ordCut(fy)){lost.push(n+(mr?' (cut in conference)':' (cut in markup)'));bRow({kind:'Multiyear order',n,what,out:mr?'Cut in conference':'Cut in markup',ok:0});log(`✂ FY${fy%100} ${billN()}: ${n} cut.`,'bad');continue}
-    auth({t:'myo',c:x.c,req:c1},what);got.push(n+' (authorized)');bRow({kind:'Multiyear order',n,what,out:`Authorized · ${apT()}`,ok:1})}}ndsEnact(got,lost,fy,room,src?null:auth,apT);alEnact(got,lost,fy,room,src?null:auth,apT);ivEnact(got,lost,fy,room,src?null:auth,apT);ordEnact(got,lost,fy,src?null:auth,apT);
+    auth({t:'myo',c:x.c,req:c1},what);got.push(n+' (authorized)');bRow({kind:'Multiyear order',n,what,out:`Authorized · ${apT()}`,ok:1})}}ndsEnact(got,lost,fy,room,src?null:auth,apT);alEnact(got,lost,fy,room,src?null:auth,apT);ivEnact(got,lost,fy,room,src?null:auth,apT);ordEnact(got,lost,fy,src?null:auth,apT);if(!src)congAdds(got,fy);
   if(!src&&S.fac==='US'&&!mkApplyAdds(fy,added)&&rand('r35')<PLUS_OK){const d=plusUpPick();if(d){const c=projCost(d),p={uid:uidN++,def:d.id,stage:0,prog:0,dur:[...d.dur],sched:[],obs:[],gm:1,adv:0,started:S.w,spent:0,plus:1,req:c,apw:fy};
     S.projects.push(p);S.built[d.id]=(S.built[d.id]||0)+1;apQ().push({t:'plant',uid:p.uid,def:d.id,req:c,cong:1,fy,what:plantWhat(p)});added.push(`${d.n} (a plus-up for a member’s district, ${money(c)} Congress added)`);log(`🏛 FY${fy%100} ${billN()}: Congress adds ${d.n}, unrequested.`,'ev')}}
   S.bills=S.bills||[];S.bills.unshift({fy,src:src||'',w:S.w,got,lost,added,rows:BROWS||[]});BROWS=null;S.bills.length=Math.min(S.bills.length,4);
@@ -8627,6 +8643,7 @@ const CITES=[
  {id:'trock',g:'Ships, submarines & readiness',t:'Curtiss-Wright awarded $66 million contract for U.S. Navy Virginia-class submarine program',pub:'Curtiss-Wright',d:'Mar 2011',url:'https://curtisswright.com/news/press-releases/news-release-details/2011/Curtiss-Wright-Awarded-66-Million-Contract-for-US-Navy-Virginia-Class-Submarine-Program',use:'Reactor plant valves for six Virginia-class boats, through Bechtel Plant Machinery, made at the Target Rock unit in East Farmingdale, NY.'},
  {id:'arsenalcca',g:'Missiles, motors & engines',t:'Anduril unveils plans for huge ‘Arsenal’ factory to build autonomous weapons like CCA',pub:'Air & Space Forces Magazine',d:'Aug 2024',url:'https://www.airandspaceforces.com/anduril-arsenal-factory-autonomous-weapons-ccas/',use:'Chief strategy officer Chris Brose: Arsenal-1 must be able to produce “tens of thousands” of larger systems, such as collaborative combat aircraft and large undersea drones.'},
  {id:'cnjp26',g:'Allies & sabotage',t:'China imposes escalated export controls on dual-use items to Japan',pub:'Greenberg Traurig',d:'Feb 2026',url:'https://www.gtlaw.com/en/insights/2026/2/china-imposes-escalated-export-controls-on-dual-use-items-to-japan',use:'MOFCOM Announcement No. 1 of 2026 (6 Jan 2026) barred dual-use exports to Japanese military users and uses, after Prime Minister Takaichi said Japan could act if China moved on Taiwan; in February 2026 twenty Japanese firms went on a watch list. The basis for Beijing squeezing the ally you lean on most; the size, 10% of that ally’s output for six months, is a game estimate.'},
+ {id:'hr1mun',g:'Policy & trade',t:'Defense funding in the 2025 reconciliation law (H.R. 1; P.L. 119-21, Title II)',pub:'Congressional Research Service',d:'Jul 2025',url:'https://www.everycrsreport.com/files/2025-07-24_IN12580_4e64292443ec5f76ebb345d35f4970da6a16521b.html',use:'Section 20004 provides $25.4 billion for munitions and supply-chain resiliency, up from $20.7 billion in the House bill: the basis for Congress adding orders on its own as the threat grows, at about $3 billion a year (a game estimate).'},
 ];
 const CITE_IX=Object.fromEntries(CITES.map((c,i)=>[c.id,i]));
 const ASSUMPTIONS=[
