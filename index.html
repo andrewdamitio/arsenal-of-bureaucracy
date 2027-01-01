@@ -3713,12 +3713,12 @@ const EVENTS=[
    {l:'Offer Foreign Military Financing (−$0.4B; Taiwan’s output −10% for 26 weeks)',$:.4,fx:()=>alHit('tw','*',.9,26,'budget freeze')},
    {dflt:1,l:'Let Taiwan’s politics run its course (Taiwan’s output −30% for a year)',fx:()=>alHit('tw','*',.7,52,'budget freeze')}]},
  {id:'ruRung',manual:1,once:false,ic:FLAGS.ru,t:()=>RU_RUNGS[S._ruR].n,pre:()=>RU_RUNGS[S._ruR].pre,
-  body:()=>{const r=RU_RUNGS[S._ruR];return `<p>${r.d}</p><p><b>What it hits:</b> ${r.hits.map(([m,c,mm,wk])=>`${m==='*'?'every European ally':ALLY_MEM.eu.find(x=>x.k===m).n}, ${c==='*'?'all lines':lc(LINES[c].n)} −${pct(1-mm)} for ${wk} weeks`).join('; ')}. Less of their output counts toward your requirement while it lasts.</p><p class="mini">Step ${S._ruR+1} of ${RU_RUNGS.length} in Moscow’s campaign; pressure ${Math.round(ruS().heat)}/100. The Allies tab shows it.</p>`},
+  body:()=>{const r=RU_RUNGS[S._ruR];return `<p>${r.d}</p><p><b>What it hits:</b> ${ruHits(r).map(([m,c,mm,wk])=>`${m==='*'?'every European ally':ALLY_MEM.eu.find(x=>x.k===m).n}, ${c==='*'?'all lines':lc(LINES[c].n)} −${pct(1-mm)} for ${wk} weeks`).join('; ')}. Less of their output counts toward your requirement while it lasts.</p>${r.id==='fire'&&ruLean()?'<p>It goes after the plant that fills your German deal, as Moscow went after the arms maker supplying Ukraine.[c:papperger]</p>':''}<p class="mini">Step ${S._ruR+1} of ${RU_RUNGS.length} in Moscow’s campaign; pressure ${Math.round(ruS().heat)}/100. The Allies tab shows it.</p>`},
   o:()=>[{dflt:1,l:'Absorb it',fx:()=>ruApply(S._ruR,1,'absorbed')},
    {l:'Pay to harden plants and rail with the allies (−$0.3B: losses halved, pressure −4)',$:.3,fx:()=>{ruApply(S._ruR,.5,'hardened');ruS().heat=Math.max(0,ruS().heat-4)}},
    {l:'Attribute it publicly and expel diplomats (+6 PC from the hawks; pressure +8)',fx:()=>{ruApply(S._ruR,1,'attributed');S.pc+=6;ruS().heat=Math.min(100,ruS().heat+8)}}]},
  {id:'cnRung',manual:1,once:false,ic:FLAGS.cn,t:()=>'Beijing escalates: '+CN_RUNGS[S._cnR].n,pre:()=>CN_RUNGS[S._cnR].pre,
-  body:()=>{const r=CN_RUNGS[S._cnR],c=cnS(),top=cnDrivers().filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1])[0];return `<p>${r.d}</p><p><b>What it hits:</b> ${cnHits(r)}.</p><p class="mini">Step ${S._cnR+1} of ${CN_RUNGS.length} on Beijing’s ladder. Pressure is ${Math.round(c.heat)}/100${top?`; the biggest push: ${top[0]} (+${top[1]} a year)`:''}. The Allies & Imports tab shows the ladder.</p>`},
+  body:()=>{const r=CN_RUNGS[S._cnR],c=cnS(),top=cnDrivers().filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1])[0],L=cnLean();return `<p>${r.d}</p><p><b>What it hits:</b> ${cnHits(r)}${L?`; and ${L.nm}, where ${L.n} of your deals are: all its lines −${pct(CN_LEAN)} for ${CN_LEAN_W} weeks (a game estimate)`:''}.</p>${S._cnOver!=null||L?`<p>${S._cnOver!=null?`Beijing chose this over ${CN_RUNGS[S._cnOver].s.toLowerCase()}: China supplies more of what it cuts. `:''}${L?`It leans on ${L.nm} because you do.[c:cnjp26]`:''}</p>`:''}<p class="mini">Step ${c.rung+1} of ${CN_RUNGS.length} on Beijing’s ladder. Pressure is ${Math.round(c.heat)}/100${top?`; the biggest push: ${top[0]} (+${top[1]} a year)`:''}. The Allies & Imports tab shows the ladder.</p>`},
   o:()=>[{dflt:1,l:'Absorb it and keep building',fx:()=>cnApply(S._cnR,1,'absorbed')},
    {l:'Negotiate licenses for defense buyers (−12 PC: the cuts are halved, pressure −6)',pc:12,fx:()=>{cnApply(S._cnR,.5,'eased by talks');cnS().heat=Math.max(0,cnS().heat-6)}},
    {l:'Answer with US controls of your own (+8 PC from the hawks; pressure +10)',fx:()=>{cnApply(S._cnR,1,'answered');S.pc+=8;cnS().heat=Math.min(100,cnS().heat+10)}}]},
@@ -4050,8 +4050,20 @@ function mspSet(on){setRule('rMSP',on);for(const id of CN_MIN().concat(['magnets
 function cnReplaced(){const f=S.fac;return [...new Set(S.plants.filter(p=>p.kind==='node'&&p.yield>=.5&&ND[p.target]&&(ND[p.target][f].mix[2]>=.3||AP_CN_FEED.includes(p.target))).map(p=>p.target))]}
 function cnDrivers(){return cnDrvAll().filter(x=>x.on&&x.v).map(x=>[x.k,x.v])}
 const cnRate=()=>cnDrivers().reduce((a,x)=>a+x[1],0);
+/* Beijing aims at what you lean on: of its next two named-material steps it takes the one where China supplies more of what it cuts (a game estimate of its targeting) */
+const CN_FLOAT=['ree','feb','drone','batt','r01'];
+const cnTaken=()=>cnS().hist.filter(h=>h.k>=0).map(h=>h.k);
+function cnShr(id,P){const p=P[id];if(!p)return 0;const x=srcSplit(id,P),d=x.need>1e-6?x.dom:p.dom,t=d+x.ally+x.neut+x.spot+x.prc;return t>1e-9?x.prc/t:0}
+function cnLev(k,P){let L=0;for(const [id,v] of cnNodes(CN_RUNGS[k]))L+=(1-v)*cnShr(id,P);return L}
+function cnPick(P){const t=cnTaken(),left=CN_RUNGS.map((r,i)=>i).filter(i=>!t.includes(i));if(!left.length)return null;const [a,b]=left;
+  if(S.fac!=='US'||b==null||!CN_FLOAT.includes(CN_RUNGS[a].id)||!CN_FLOAT.includes(CN_RUNGS[b].id))return a;P=P||(S._R||production(false)).P;return cnLev(b,P)>cnLev(a,P)*1.15?b:a}
+function cnOrd(P){const t=cnTaken(),left=CN_RUNGS.map((r,i)=>i).filter(i=>!t.includes(i)),p=cnPick(P),rest=left.filter(i=>i!==p);
+  return [...t,...(p!=null?[p]:[]),...rest].map((k,i)=>({...CN_RUNGS[k],th:CN_RUNGS[i].th,k,over:i===t.length&&p!=null&&p!==left[0]?left[0]:null}))}
+/* the Asian ally you lean on most (the most signed deals), which Beijing squeezes when it climbs */
+function cnLean(){if(S.fac!=='US'||(S.rival||'pac')!=='pac')return null;let best=null,n=0;for(const m of ['jp','kr','tw']){const x=Object.keys(S.ally?.[m]?.deals||{}).length;if(x>n){n=x;best=m}}return best?{k:best,n,nm:ALLY_MEM.pac.find(x=>x.k===best).n}:null}
+const CN_LEAN=.1,CN_LEAN_W=26;
 // how close Beijing is to its next step, and what hedges exist for what it would cut
-function cnNext(){const c=cnS(),nx=CN_RUNGS[c.rung];if(!nx)return null;const r=cnRate(),yrsTo=r>0?(nx.th-c.heat)/r:Infinity,mine=cnDrivers().find(x=>x[0].startsWith('Your plants'));return {nx,heat:c.heat,r,yrsTo,mine:mine?mine[1]:0}}
+function cnNext(){const c=cnS(),nx=cnOrd()[c.rung];if(!nx)return null;const r=cnRate(),yrsTo=r>0?(nx.th-c.heat)/r:Infinity,mine=cnDrivers().find(x=>x[0].startsWith('Your plants'));return {nx,heat:c.heat,r,yrsTo,mine:mine?mine[1]:0}}
 function cnWarnTick(){if(S.histMode||S.fac!=='US'||S.truce)return;const n=cnNext();if(!n||n.yrsTo>1||n.yrsTo<0)return;const c=cnS();if(c.warned===n.nx.id)return;c.warned=n.nx.id;
   log(`${FLAGS.cn} Warning: Beijing is within a year of its next step, ${n.nx.s.toLowerCase()} (pressure ${Math.round(n.heat)} of ${n.nx.th}, rising ${fmt(n.r,0)} a year${n.mine?`; your plants replacing Chinese supply add ${n.mine}`:''}). Hedge on Allies & Imports: stockpile buys in the NDAA, the minerals partnership, or open talks.`,'bad');
   toast(`${FLAGS.cn} <b>Beijing nears its next step</b><br><span class="dim">${n.nx.s}: about ${n.yrsTo<.25?'a few months':Math.round(n.yrsTo*12)+' months'} away. Hedge on Allies & Imports.</span>`,'bad',{a:'view',v:'imports'})}
@@ -4060,11 +4072,12 @@ function cnTick(){const c=cnS();cnBase(c);if(!S.yr0)S.yr0=yrSnap();c.heat=clamp(
 function cnReview(){const c=cnS();if(S.queue.some(q=>q.ev==='cnRung')||(S.inbox||[]).some(x=>x.ev==='cnRung'))return;
   if(S.truce){if(S.fac==='US'&&c.heat>=55&&rand('r21')<.15+(c.heat-55)/50){S.truce=false;applyChinaBan();moment({k:`${fmtDate(S.w)} · Beijing’s export controls`,t:'Beijing ends the truce',v:'Gallium, germanium and antimony bans back in force',tone:'bad',x:'The December 2024 bans the Busan truce suspended are back, a year early.'});c.heat=Math.max(0,c.heat-8);c.hist.push({w:S.w,k:-1});
     log(`${FLAGS.cn} Beijing ends the truce early: its December 2024 bans on gallium, germanium and antimony are back in force.`,'bad');for(const id of BAN_NODES)flash(id,'bad')}return}
-  const k=c.rung;if(k>=CN_RUNGS.length)return;const r=CN_RUNGS[k];
-  if(c.heat>=r.th&&rand('r22')<clamp(.2+(c.heat-r.th)/30,0,.8)){S._cnR=k;queueEvent('cnRung');moment({k:`${fmtDate(S.w)} · Beijing’s export controls, step ${k+1} of ${CN_RUNGS.length}`,t:'Beijing escalates',v:r.n,tone:'bad',x:(r.d.match(/^.*?[.!?](\s|$)/)||[r.d])[0].trim()})}}
+  if(c.rung>=CN_RUNGS.length)return;const th=CN_RUNGS[c.rung].th;
+  if(c.heat>=th&&rand('r22')<clamp(.2+(c.heat-th)/30,0,.8)){const o=cnOrd(production(false).P)[c.rung],k=o.k,r=CN_RUNGS[k];S._cnR=k;S._cnOver=o.over;queueEvent('cnRung');moment({k:`${fmtDate(S.w)} · Beijing’s export controls, step ${c.rung+1} of ${CN_RUNGS.length}`,t:'Beijing escalates',v:r.n,tone:'bad',x:(r.d.match(/^.*?[.!?](\s|$)/)||[r.d])[0].trim()})}}
 function cnApply(k,f,how){const r=CN_RUNGS[k],c=cnS();for(const [id,v] of cnNodes(r)){S.cut[id]=Math.min(S.cut[id],1-(1-v)*f);flash(id,'bad')}
   for(const [id,v] of r.ally||[])tmod('ally',id,1-(1-v)*f,99999,'Beijing’s 0.1% rule');
-  c.rung=Math.max(c.rung,k+1);c.heat=Math.max(0,c.heat-8);c.hist.push({w:S.w,k,f,how});log(`${FLAGS.cn} Beijing climbs a step: ${r.s.toLowerCase()} (${how}).`,'bad')}
+  c.heat=Math.max(0,c.heat-8);c.hist.push({w:S.w,k,f,how});c.rung=new Set(cnTaken()).size;log(`${FLAGS.cn} Beijing climbs a step: ${r.s.toLowerCase()} (${how}).`,'bad');
+  const L=cnLean();if(L)alHit(L.k,'*',1-CN_LEAN*f,CN_LEAN_W,'Beijing’s dual-use ban on its military buyers')}
 // a restored truce lifts the suspended bans, not the steps Beijing took outside it
 function cnReapply(){for(const h of cnS().hist)if(h.k>=0)for(const [id,v] of cnNodes(CN_RUNGS[h.k]))S.cut[id]=Math.min(S.cut[id],1-(1-v)*h.f)}
 function cnTalk(){const c=cnS();if(c.talkTo>S.w||S.pc<CN_TALK)return;actRec('cntalk',{});S.pc-=CN_TALK;spent('pc',CN_TALK);c.talkTo=S.w+52;c.heat=Math.max(0,c.heat-8);log(`${FLAGS.cn} Talks open with Beijing on export licenses (${CN_TALK} PC): pressure eases for a year.`,'ev')}
@@ -4096,14 +4109,14 @@ function cnDrvAll(){const U=S.fac==='US',c=cnS();cnBase(c);const icA=U?IC.filter
    S.truce&&{k:'The truce in force',n:'The truce',v:-4,on:1,d:'Beijing keeps its December 2024 bans suspended and takes no new steps.'},
    {k:'Talks under way',n:'Talks on export licenses',v:-10,pot:'−10',on:talk,d:talk?`Under way to ${fmtDate(c.talkTo)}.`:`A year of talks for ${CN_TALK} PC: −8 at once, then −10 a year while they run.`}
   ].filter(Boolean)}
-function cnPanel(){const c=cnS(),rt=cnRate(),dr=cnDrivers(),nx=CN_RUNGS[c.rung],T=x=>`${Math.max(0,Math.min(100,x))}%`;
-  const tip=(r,i)=>tipQ(`<b>Step ${i+1}: ${r.n}</b><br>${r.d}<br>Possible once pressure passes ${r.th}.${i<c.rung?`<br>Taken ${fmtDate(c.hist.find(h=>h.k===i)?.w??S.w)}.`:''}`);
+function cnPanel(){const c=cnS(),rt=cnRate(),dr=cnDrivers(),ord=cnOrd(),nx=ord[c.rung],T=x=>`${Math.max(0,Math.min(100,x))}%`;
+  const tip=(r,i)=>tipQ(`<b>Step ${i+1}: ${r.n}</b><br>${r.d}<br>Possible once pressure passes ${r.th}.${i<c.rung?`<br>Taken ${fmtDate(c.hist.find(h=>h.k===r.k)?.w??S.w)}.`:''}${r.over!=null?`<br>Moved ahead of ${CN_RUNGS[r.over].s.toLowerCase()}: China supplies more of what this one cuts.`:''}`);
   const took=c.hist.map(h=>h.k<0?`<span class="cnh bad">${fmtDate(h.w)} · truce ended early</span>`:`<span class="cnh">${fmtDate(h.w)} · ${CN_RUNGS[h.k].s}${h.f<1?' (eased by talks)':''}</span>`).join('');
   return `<div class="cnp"><div class="cnph"><b>${FLAGS.cn} Beijing’s export controls</b><span>the ladder, what moves it, and how to hedge</span>
     <button class="btn sm" data-a="cntalk" ${c.talkTo>S.w||S.pc<CN_TALK?'disabled':''} data-tip="${tipQ(c.talkTo>S.w?`Talks run to ${fmtDate(c.talkTo)}.`:`Open a year of talks on export licenses: pressure −8 now and −10 a year while they run.`)}">${c.talkTo>S.w?'Talks under way':`Open talks · ${CN_TALK} PC`}</button></div>
-   ${ladBar(CN_RUNGS,c,tip,S.truce?{v:55,l:'truce at risk',tip:'Above 55 Beijing may end the truce early and restore its December 2024 bans.'}:null)}
+   ${ladBar(ord,c,tip,S.truce?{v:55,l:'truce at risk',tip:'Above 55 Beijing may end the truce early and restore its December 2024 bans.'}:null)}
    <div class="cnrow"><div class="mini"><span class="xph" data-tip="${tipQ(`${S.truce?'While the truce holds, Beijing’s December 2024 bans stay suspended and it takes no new steps, but pressure still builds. ':''}At each quarterly review Beijing may climb one step once pressure is past its line, likelier the further past; each step it takes releases 8 points.`)}">${S.truce?'<b>Truce in force:</b> no new steps. ':''}${nx?`Next: <b>${nx.n}</b>, past ${nx.th}.`:'Beijing has nothing left to escalate.'}</span>${took?`<div class="cnhs">${took}</div>`:''}${cnHedge()}</div>
-    ${drvHTML(cnDrvAll(),rt,c,CN_RUNGS,'Beijing',S.truce?'While the truce holds, it takes none.':'')}</div></div>`}
+    ${drvHTML(cnDrvAll(),rt,c,ord,'Beijing',S.truce?'While the truce holds, it takes none.':'')}</div></div>`}
 function doCeasefire(){const E=S.enemy.eu;E.war=false;E.pm*=.85;S.ceasefire=true} // output keeps flowing — into depots
 
 /* =====================================================================
@@ -6942,7 +6955,7 @@ function yrHTML(){const r=S.yrRev;if(!r)return '';const {a,b}=r;
     +kv('Beijing',cnRows)
     +kv('Money',[['Weapons bought by Congress',money(r.procY??S.procY??0)],['Came in',money(inc)],['Spent',money(sp)],['In hand',money(S.budget)],['Political Capital',`${Math.floor(S.pc)}: ${r.pcY.inc>-.5?`+${fmt(Math.max(0,r.pcY.inc),0)} earned`:`−${fmt(-r.pcY.inc,0)} net (${S.pc>PC_FADE?'unused capital fades':'civilian strain'})`}${r.pcY.sp>=.5?`, −${fmt(r.pcY.sp,0)} spent`:', none spent'}${Math.abs(r.pcY.ev)>=.5?`, ${r.pcY.ev>0?'+':'−'}${fmt(Math.abs(r.pcY.ev),0)} from events`:''}`]]);
   // the year ahead
-  const sc=S.scen&&SCD[S.scen],nxW=sc?(S.w<sc.mid?sc.mid:sc.dl):null,dlY=sc&&nxW>S.w?yrs(nxW-S.w):null,nx=CN_RUNGS[cnS().rung];
+  const sc=S.scen&&SCD[S.scen],nxW=sc?(S.w<sc.mid?sc.mid:sc.dl):null,dlY=sc&&nxW>S.w?yrs(nxW-S.w):null,nx=cnOrd()[cnS().rung];
   const lim=r.lim.map(([id,cs])=>`<b>${ND[id].n}</b> hold${/s$/.test(ND[id].n.replace(/\s*\(.*\)$/,''))?'':'s'} back ${cs.map(c=>lc(LINES[c].n)).join(', ')}`);
   const ah=(lab,x)=>`<div class="tra"><span class="trlab">${lab}</span>${x}</div>`;
   const ahead=ah('Next checkpoint',sc&&dlY?`${sc.n}: ${dlY} to ${nxW===sc.mid?(NF(sc)?'Russia’s test of the flank':'the halfway marks'):'the full targets'}, ${fmtDate(nxW)}.`:`The race runs to ${fmtDate(END_W)}.`)
@@ -7885,7 +7898,7 @@ function wmBody(){const d=WMD.find(x=>x.k===S.wmat)||WMD[2],P=S._R?.P||productio
   const body=WM?.err?`<div class="wmload">The map outlines could not load; they need an internet connection. The figures are listed below.</div>`:WM?wmSVG(d,dsh):'<div class="wmload">Loading map…</div>';
   const top=`<div class="dtop"><div class="dhead"><div><h3>${d.n}</h3><div class="sub2">Shares of imports by country, 2021–24 · USGS Mineral Commodity Summaries 2026</div></div></div>
     <div class="wmhd"><div class="wmnir"><b>${d.nir}</b><span>net import reliance, 2025</span></div><div class="wmshare">${bar}</div></div></div>`;
-  const c=cnS(),rt=cnRate(),nx=CN_RUNGS[c.rung],cuts=ORDER.filter(id=>(cutOf(id)??1)<.999),most=WMD.filter(x=>shOf(x,'adv')>=50);
+  const c=cnS(),rt=cnRate(),nx=cnOrd()[c.rung],cuts=ORDER.filter(id=>(cutOf(id)??1)<.999),most=WMD.filter(x=>shOf(x,'adv')>=50);
   const tl=(lab,v,d)=>`<div class="trt"><span>${lab}</span><b>${v}</b><i class="trd">${d}</i></div>`;
   const head=S.fac==='US'?`<div class="trts n4 wmtiles">${tl('Beijing’s export controls',`Step ${c.rung} of ${CN_RUNGS.length}`,nx?`next: ${nx.s.toLowerCase()}`:'nothing left to escalate')}${tl('Beijing’s pressure',`${Math.round(c.heat)}/100`,`${rt>=0?'rising':'falling'} ${fmt(Math.abs(rt),0)} a year · review ${fmtDate(c.next)}`)}${tl('Inputs under export controls',cuts.length,cuts.length?lst3(cuts.map(id=>lc(ND[id].n).replace(/ \([^)]*\)/,''))):'none withheld today')}${tl('Raw materials mostly from China and Russia',`${most.length} of ${WMD.length}`,'half or more of US imports, USGS')}</div>`:'';
   return `<div class="billv wmv">${head}${cnPanel()}<div class="stgh"><b>Where each raw material comes from</b><span>US imports by the country that shipped them</span></div>${top}
@@ -8609,6 +8622,7 @@ const CITES=[
  {id:'cwchesw',g:'Ships, submarines & readiness',t:'Curtiss-Wright announces $80 million multi-year investment to expand its operations in Cheswick, Pennsylvania',pub:'Curtiss-Wright (Business Wire)',d:'Jul 2026',url:'https://www.businesswire.com/news/home/20260701336661/en/',use:'Cheswick makes canned-motor pumps, motors and control rod drive mechanisms for naval and commercial nuclear customers; two new buildings and ~150 jobs.'},
  {id:'trock',g:'Ships, submarines & readiness',t:'Curtiss-Wright awarded $66 million contract for U.S. Navy Virginia-class submarine program',pub:'Curtiss-Wright',d:'Mar 2011',url:'https://curtisswright.com/news/press-releases/news-release-details/2011/Curtiss-Wright-Awarded-66-Million-Contract-for-US-Navy-Virginia-Class-Submarine-Program',use:'Reactor plant valves for six Virginia-class boats, through Bechtel Plant Machinery, made at the Target Rock unit in East Farmingdale, NY.'},
  {id:'arsenalcca',g:'Missiles, motors & engines',t:'Anduril unveils plans for huge ‘Arsenal’ factory to build autonomous weapons like CCA',pub:'Air & Space Forces Magazine',d:'Aug 2024',url:'https://www.airandspaceforces.com/anduril-arsenal-factory-autonomous-weapons-ccas/',use:'Chief strategy officer Chris Brose: Arsenal-1 must be able to produce “tens of thousands” of larger systems, such as collaborative combat aircraft and large undersea drones.'},
+ {id:'cnjp26',g:'Allies & sabotage',t:'China imposes escalated export controls on dual-use items to Japan',pub:'Greenberg Traurig',d:'Feb 2026',url:'https://www.gtlaw.com/en/insights/2026/2/china-imposes-escalated-export-controls-on-dual-use-items-to-japan',use:'MOFCOM Announcement No. 1 of 2026 (6 Jan 2026) barred dual-use exports to Japanese military users and uses, after Prime Minister Takaichi said Japan could act if China moved on Taiwan; in February 2026 twenty Japanese firms went on a watch list. The basis for Beijing squeezing the ally you lean on most; the size, 10% of that ally’s output for six months, is a game estimate.'},
 ];
 const CITE_IX=Object.fromEntries(CITES.map((c,i)=>[c.id,i]));
 const ASSUMPTIONS=[
@@ -10650,7 +10664,10 @@ const ruRate=()=>ruDrivers().reduce((a,x)=>a+x[1],0);
 function ruTick(){if(!ruOn())return;const c=ruS();c.heat=clamp(c.heat+ruRate()/52,0,100);if(S.w>=c.next){c.next=S.w+13;
   if(S.queue.some(q=>q.ev==='ruRung')||(S.inbox||[]).some(x=>x.ev==='ruRung')||c.rung>=RU_RUNGS.length)return;const r=RU_RUNGS[c.rung];
   if(c.heat>=r.th&&rand('r53')<clamp(.2+(c.heat-r.th)/30,0,.8)){S._ruR=c.rung;queueEvent('ruRung');moment({k:`${fmtDate(S.w)} · Russia’s campaign against Europe’s arms makers, step ${c.rung+1} of ${RU_RUNGS.length}`,t:'Moscow escalates',v:r.n,tone:'bad',x:(r.d.match(/^.*?[.!?](\s|$)/)||[r.d])[0].trim()})}}}
-function ruApply(k,f,how){const r=RU_RUNGS[k],c=ruS();for(const [m,cc,mm,wk] of r.hits){const keys=m==='*'?ALLY_MEM.eu.map(x=>x.k):[m];for(const kk of keys)alHit(kk,cc,1-(1-mm)*f,wk,r.s.toLowerCase())}
+/* Moscow's arson goes after the line your newest German deal feeds, the way it went after Ukraine's supplier[c:papperger] */
+function ruLean(){const ids=Object.keys(S.ally?.de?.deals||{}).filter(id=>ADD[id]?.c);return ids.length?ADD[ids.sort((a,b)=>S.ally.de.deals[b].w0-S.ally.de.deals[a].w0)[0]].c:null}
+function ruHits(r){const L=r.id==='fire'&&ruLean();return L?r.hits.map(h=>h[0]==='de'?['de',L,h[2],h[3]]:h):r.hits}
+function ruApply(k,f,how){const r=RU_RUNGS[k],c=ruS();for(const [m,cc,mm,wk] of ruHits(r)){const keys=m==='*'?ALLY_MEM.eu.map(x=>x.k):[m];for(const kk of keys)alHit(kk,cc,1-(1-mm)*f,wk,r.s.toLowerCase())}
   c.rung=Math.max(c.rung,k+1);c.heat=Math.max(0,c.heat-8);c.hist.push({w:S.w,k,f,how})}
 function ruGuard(){const c=ruS();if(c.guardTo>S.w||S.pc<RU_GUARD)return;actRec('ruguard',{});S.pc-=RU_GUARD;spent('pc',RU_GUARD);c.guardTo=S.w+52;c.heat=Math.max(0,c.heat-6);log(`🛡 Joint counter-sabotage with European services (${RU_GUARD} PC): pressure eases for a year.`,'ev')}
 function ruPanel(){const c=ruS(),rt=ruRate(),nx=RU_RUNGS[c.rung],T=x=>`${Math.max(0,Math.min(100,x))}%`;
@@ -11616,14 +11633,14 @@ Object.assign(MPAGE,{
      does:`<div class="mpdo"><b>Each fiscal year</b> the appropriations act pays your industrial-base budget: ${money(fyBud(S.w))} this year, on 1 October if on time, or when a continuing resolution ends. Money must be committed within three fiscal years; what is left after that lapses on 1 October. Prices rise about ${pc1(PX.base)} a year${pxSurge()?`, ${pc1(PX.base+PX.surge)} in this year’s surge`:''}: a dollar now buys <b>${pct(1/pxOf())}</b> of what it bought in January 2027.${(()=>{const x=budExpiring();return x.amt>=.05?` <span class="redt">${money(x.amt)} lapses ${fmtDate(x.w)}</span> unless you spend it.`:''})()}${cliff?` <span class="redt">The reconciliation money ends after FY${IB_RECON_END%100}</span>: without the permanent fund reform it falls to about $5.2B a year.`:''}</div>`,
      levers:`<div class="mpdo"><b>Reprogram</b> $0.5B from other accounts for ${reproCost()} PC (dearer each time in a year), ask for an <b>emergency supplemental</b> after a shock, or pass <b>Make the Industrial Base Fund Permanent</b> to add $3.8B a year, the FY2026 level: all on the <span class="linkn" data-a="view" data-v="ndaa">NDAA tab</span>. Requesting plants in the NDAA instead of building now leaves the budget for what cannot wait.</div>`})}}});
 Object.assign(MPAGE,{
- cn:()=>{const c=cnS(),v=c.heat,dr=cnDrivers(),rate=cnRate(),nx=CN_RUNGS[c.rung],ya=MP.yearAgo('cn'),f0=x=>fmt(x,0),sc=Math.max(1,...dr.map(x=>Math.abs(x[1])));
+ cn:()=>{const c=cnS(),v=c.heat,dr=cnDrivers(),rate=cnRate(),nx=cnOrd()[c.rung],ya=MP.yearAgo('cn'),f0=x=>fmt(x,0),sc=Math.max(1,...dr.map(x=>Math.abs(x[1])));
    const yrsTo=nx&&rate>0?(nx.th-v)/rate:null;
    return {t:'Beijing’s pressure',body:mpageWrap({mast:['The Rival',`Beijing’s pressure stands at ${Math.round(v)} of 100`,'How close China is to tightening its export controls. Each time the pressure passes a threshold, Beijing may take its next step and cut off a mineral or a part. Rivalry pushes it up, and so do your own plants that replace Chinese supply; talks and a truce bring it down.'],
-     figs:[[`${c.rung} of ${CN_RUNGS.length}`,'steps taken',c.rung?`${CN_RUNGS[c.rung-1].s} last`:'none yet'],[nx?String(nx.th):'—',nx?`next step: ${nx.s.toLowerCase()}`:'next step',nx?`possible above it${yrsTo!=null&&yrsTo>=0?`, about ${yrsTo<.25?'a few months':Math.round(yrsTo*12)+' months'} away`:rate<=0?', not getting closer':''}`:'every step taken'],[`${rate>=0?'+':'−'}${fmt(Math.abs(rate),0)}`,'a year, at today’s pace',''],MP.chg(v,ya,f0)],
-     gauge:MP.gauge(v,0,100,CN_RUNGS.map(r=>({v:r.th,l:r.s.toLowerCase()})),c.rung>=4?'#a3261c':'#c9982a'),
+     figs:[[`${c.rung} of ${CN_RUNGS.length}`,'steps taken',c.rung?`${cnOrd()[c.rung-1].s} last`:'none yet'],[nx?String(nx.th):'—',nx?`next step: ${nx.s.toLowerCase()}`:'next step',nx?`possible above it${yrsTo!=null&&yrsTo>=0?`, about ${yrsTo<.25?'a few months':Math.round(yrsTo*12)+' months'} away`:rate<=0?', not getting closer':''}`:'every step taken'],[`${rate>=0?'+':'−'}${fmt(Math.abs(rate),0)}`,'a year, at today’s pace',''],MP.chg(v,ya,f0)],
+     gauge:MP.gauge(v,0,100,cnOrd().map(r=>({v:r.th,l:r.s.toLowerCase()})),c.rung>=4?'#a3261c':'#c9982a'),
      chart:MP.chart(MP.series('cn',v),{lo:0,hi:100,f:f0,marks:CN_RUNGS.map(r=>({v:r.th,l:''})),dots:c.hist.filter(h=>h.k>=0).map(h=>({w:h.w,t:`Step ${h.k+1}: ${CN_RUNGS[h.k].s}`,good:false}))}),dotsNote:1,
      feeds:dr.map(([n,x])=>MP.row(n,x,sc,f0,false)).join('')+`<div class="mpnet">Net: <b class="${rate>0?'redt':'okt'}">${rate>=0?'+':'−'}${fmt(Math.abs(rate),0)} a year</b></div>`,feedsSub:'a year',
-     does:`<div class="mpdo">Each threshold is a step Beijing may take once the pressure passes it:</div>${CN_RUNGS.map((r,i)=>`<div class="mpdo ${i<c.rung?'redt':''}"><b>${r.th}: ${r.s}</b>${i<c.rung?' (taken)':''}. ${r.d}</div>`).join('')}`,
+     does:`<div class="mpdo">Each threshold is a step Beijing may take once the pressure passes it:</div>${cnOrd().map((r,i)=>`<div class="mpdo ${i<c.rung?'redt':''}"><b>${r.th}: ${r.s}</b>${i<c.rung?' (taken)':''}. ${r.d}</div>`).join('')}`,
      levers:`<div class="mplv"><button class="pbtn sm" data-a="cntalk" ${c.talkTo>S.w||S.pc<CN_TALK?'disabled':''}>${c.talkTo>S.w?'Talks under way':`Open a year of talks · ${CN_TALK} PC`}</button></div><div class="mpdo">Talks bring pressure down 8 at once and 10 a year while they run. Stockpile buys on the <span class="linkn" data-a="view" data-v="ndaa">NDAA tab</span> hold a year of supply of each mineral Beijing can cut; the minerals partnership on <span class="linkn" data-a="view" data-v="policy">Rules & Policy</span> adds allied supply. Your own plants that replace Chinese supply raise the pressure: about 2 a year each, up to 12. <span class="linkn" data-a="view" data-v="imports">The Beijing panel on Allies & Imports →</span></div>`})}},
  cred:()=>{const v=credOf(),ya=MP.yearAgo('cred'),L=(S.credLog||[]).map(x=>({w:x.w,d:x.d,why:x.why})),f0=x=>fmt(x,0),cf=credF(),s=credStakes(),sg=x=>`${x>0?'+':'−'}${Math.abs(x)}`;
    const dr=(50-v)*(1-Math.pow(1-CRED.drift,52)),up=s.prog.reduce((a,x)=>a+x.pts,0)+s.pl.filter(x=>x.at<=x.due).length*CRED.kept;
@@ -11659,7 +11676,7 @@ function statsBody(){const R=S._R||production(false),cs=Object.keys(LINES),sc=S.
   const chg=(k,now,good,f)=>{const y=MP.yearAgo(k);return y==null?'':MP.d(now-y,f,good)};
   const card=(k,c,n,v,d,pts,moves,does)=>`<div class="trcol stc"><div class="trh"><b class="stlink" data-a="why" data-k="${k}"${c?` data-c="${c}"`:''}>${ttl(n)}</b></div>
     <div class="stv2"><b>${v}</b>${d||''}${spark(pts)}</div><div class="stk"><span class="trlab">Moving it most now</span><p>${moves}</p><span class="trlab">What it does now</span><p>${does}</p></div></div>`;
-  const dr=cnDrivers().slice().sort((a,b)=>Math.abs(b[1])-Math.abs(a[1]))[0],cn=cnS(),nx=CN_RUNGS[cn.rung];
+  const dr=cnDrivers().slice().sort((a,b)=>Math.abs(b[1])-Math.abs(a[1]))[0],cn=cnS(),nx=cnOrd()[cn.rung];
   const parts=pcParts().slice().sort((a,b)=>Math.abs(b[1])-Math.abs(a[1]))[0],short=S.order.filter(c=>R.out[c].bott);
   const ids=Object.keys(S.know),avgK=ids.reduce((a,id)=>a+S.know[id],0)/Math.max(1,ids.length),lowK=ids.slice().sort((a,b)=>S.know[a]-S.know[b])[0];
   const sh=cs.map(c=>[c,Math.min(1,(R.out[c].yr+allyOut(c))/Math.max(reqOut(c),1e-9))]).sort((a,b)=>a[1]-b[1]);
