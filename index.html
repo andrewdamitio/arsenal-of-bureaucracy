@@ -3692,10 +3692,9 @@ const EVENTS=[
   body:()=>S._tr?"The truce is extended another year. Markets exhale. Your procurement officials do not.":"Talks break down. Beijing reimposes its mineral export bans. Spot prices outside China jump several-fold overnight.",
   o:[{l:'Noted.',fx:()=>{S.pc+=S._tr?0:12}}]},
  {id:'siteRenew',manual:1,once:false,ic:'📋',t:()=>'Permit renewal contested: '+renewItem(S._site.k),pre:'September 2024: EPA and the operator of the Radford Army Ammunition Plant, the Army’s main propellant source, signed a Clean Air Act compliance order on consent.[c:raapepa]',
-  body:()=>{const x=PMD[S._site.permit];return `<p>The <b>${lc(x.n)}</b> for the US plants already running (<b>${renewItem(S._site.k)}</b>) is up for renewal (${x.ag}, ${x.law}). The agency wants new monitoring, a tighter limit or another public hearing before it renews. Until it does, the plants run under restrictions.</p><p class="mini">Existing plants renew their operating permits for as long as they run; the Permit Docket on the Rules & Policy tab lists every one.</p>`},
-  o:()=>[{l:'Accept the new conditions and retrofit (−$0.05B; output −15% for 10 weeks)',$:.05,fx:()=>siteHit(.85,10)},
-   {l:'Negotiate a consent order (−6 PC; output −15% for 4 weeks)',pc:6,fx:()=>siteHit(.85,4)},
-   {dflt:1,l:'Run reduced until the hearing (output −40% for 20 weeks)',fx:()=>siteHit(.6,20)}]},
+  /* a news item: the operator accepts the new conditions and retrofits, which beat waiting for the hearing on every measure */
+  fx:()=>{spendB(.05,'Events');siteHit(.85,10)},
+  nw:()=>{const x=PMD[S._site.permit];return `The agency wants new monitoring or a tighter limit before it renews the ${lc(x.n)} (${x.ag}). The operator accepts and retrofits: −$0.05B, output −15% for 10 weeks.`}},
  {id:'nzBan',p:.003,once:false,cond:()=>!S.tmods.some(m=>m.kind==='neut'&&m.label==='Export ban')&&nzPick(true),ic:'🌐',fx:()=>{S._nz=nzPick()},
   t:()=>`${neutTop(S._nz)||'A supplier country'} halts raw ${lc(ND[S._nz].n)} exports`,
   pre:'January 2020: Indonesia banned nickel ore exports two years ahead of schedule to force smelting at home.[c:idnickel] February 2025: Congo suspended cobalt exports, then replaced the ban with quotas that October.[c:drccobalt]',
@@ -3749,8 +3748,8 @@ const EVENTS=[
   body:"An explosion at the sole US nitrocellulose plant forces a stand-down — as one did in February 2025. Every gun propellant charge waits.",
   fx:()=>{S.pc+=8},o:[{l:'Full investigation (nitrocellulose −70% for 20 weeks)',fx:()=>tmod('cap','nc',.3,20,'Safety stand-down')},{l:'Emergency restart waiver (−12 PC; nitrocellulose −70% for 8 weeks)',pc:12,fx:()=>{tmod('cap','nc',.3,8,'Partial restart');S.waivers++}}]},
  {id:'holston',pre:"January 2019: a roof fire and explosion stood down the Holston plant.[c:holston19]",p:.002,once:false,cond:()=>!S.tmods.some(m=>m.id==='rdx'&&m.kind==='cap'),ic:'💥',t:{US:'Incident at the sole RDX plant'},
-  body:"A nitration incident at the explosives plant halts RDX/HMX production. The equipment is older than anyone working there.",
-  fx:()=>{S.pc+=6},o:[{l:'Full investigation (RDX −60% for 20 weeks)',fx:()=>tmod('cap','rdx',.4,20,'Safety stand-down')},{l:'Emergency restart waiver (−12 PC; RDX −60% for 8 weeks)',pc:12,fx:()=>{tmod('cap','rdx',.4,8,'Partial restart');S.waivers++}}]},
+  fx:()=>{S.pc+=6;tmod('cap','rdx',.4,20,'Safety stand-down')},
+  nw:'A nitration incident halts RDX and HMX production at a plant older than anyone working there. A full investigation follows: RDX −60% for 20 weeks.'},
 
  
  {id:'contingency',pre:()=>"Spring 2026: the Iran campaign drew down most of America’s long-range missiles.[c:jassm]"+(S.ceasefire?'':" 2022–24: the United States sent Ukraine more than 70 drawdown packages from its own stocks.[c:pda24]"),p:.004,once:false,ic:'🔥',t:()=>S.ceasefire?'Middle East contingency':'Other wars draw on your stocks',
@@ -6550,7 +6549,7 @@ function sitesInit(){S.sites={};const keys=[...ORDER.filter(id=>S.nodes[id].base
 function sitesTick(){if(S.histMode)return;if(!S.sites)sitesInit();const busy=S.queue.some(q=>q.ev==='siteRenew')||(S.inbox||[]).some(x=>x.ev==='siteRenew')||S.w-(S.renW??-999)<17;
   for(const k in S.sites){const st=S.sites[k],kn=S.know[k.startsWith('L:')?k.slice(2):k]??40;if(st.contest&&st.contest.until<=S.w)st.contest=null;
     for(const o of st.ops)if(S.w>=o.next){const x=PMD[o.id];if(active('needAct')&&NEED_P.includes(x.id)){o.next=S.w+520;continue}o.next=S.w+pYrs(x)*52;o.last=S.w;
-      if(!busy&&!st.contest&&rand('r43'+k+o.id)<renewRisk(x,kn)*SITE_F){st.contest={permit:x.id,until:S.w+DECIDE_WK+1};S._site={k,permit:x.id};S.renW=S.w;S.ledger.PERMIT.n++;queueEvent('siteRenew');return}}}}
+      if(!busy&&!st.contest&&rand('r43'+k+o.id)<renewRisk(x,kn)*SITE_F){st.contest={permit:x.id,until:S.w+DECIDE_WK+1};S._site={k,permit:x.id};S.renW=S.w;S.ledger.PERMIT.n++;evNews(ED.siteRenew);return}}}}
 function siteHit(m,wk){const {k,permit}=S._site||{};if(!k)return;const st=S.sites?.[k];if(st)st.contest={permit,until:S.w+wk};
   if(k.startsWith('L:'))tmod('line',k.slice(2),m,wk,'Permit renewal contested');else tmod('cap',k,m,wk,'Permit renewal contested');S.ledger.PERMIT.wk+=wk}
 function siteItems(){const out=[];for(const k in S.sites||{}){const st=S.sites[k],kn=S.know[k.startsWith('L:')?k.slice(2):k]??40;
