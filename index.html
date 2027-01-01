@@ -5778,6 +5778,16 @@ function rfHelps(id){if(S.histMode||passed(id)||!S.projects?.length)return [];co
     if(w>=1)rows.push({p,w})}}finally{S.reforms[id]=was;if(was===undefined)delete S.reforms[id]}
   return rows.sort((a,b)=>b.w-a.w)}
 let RFH={k:null,m:{}};
+/* the reverse, on a plant not yet started: reforms not yet passed that would shorten its plan or avoid problem weeks, same measure as rfHelps */
+let PVF={k:'',m:{}};
+function pvFaster(d){if(S.histMode||!d?.dur)return [];const k=JSON.stringify(S.reforms);if(PVF.k!==k)PVF={k,m:{}};if(PVF.m[d.id])return PVF.m[d.id];
+  const p={def:d.id,dur:planDur(d),stage:0,prog:0,ct:needsContract(d)?ctDefault(d):null},rows=[];
+  for(const Rf of REFORMS){const id=Rf.id;if(passed(id))continue;const was=S.reforms[id];let w=0;
+    for(const x of REF_STAGE){if(x.r!==id||!refFits(x,d))continue;const i=STAGES.indexOf(x.st);if(p.dur[i])w+=p.dur[i]*(1-Math.max(.25,x.mf?x.mf(d):x.m))}
+    try{const e0=expAll(p,0);S.reforms[id]='passed';const e1=expAll(p,0);w+=Math.max(0,e0-e1)}finally{S.reforms[id]=was;if(was===undefined)delete S.reforms[id]}
+    if(w>=1)rows.push({id,w})}
+  rows.sort((a,b)=>b.w-a.w);return PVF.m[d.id]=rows}
+function pvFasterHTML(d){const r=pvFaster(d);return r.length?`<span class="rfhelp">Faster with: ${r.slice(0,3).map(x=>`${rname(RD[x.id])} (−${Math.round(x.w)} wk)`).join(', ')}${r.length>3?` and ${r.length-3} more`:''}</span>`:''}
 function rfHelpHTML(id){const k=S.projects.map(p=>p.uid+':'+p.stage).join(',')+'|'+JSON.stringify(S.reforms);if(RFH.k!==k)RFH={k,m:{}};const r=RFH.m[id]||(RFH.m[id]=rfHelps(id));if(!r.length)return '';const tot=r.reduce((a,x)=>a+x.w,0);
   return `<span class="rfhelp">Speeds ${r.length===1?'one of your programs':`${r.length} of your programs`} by about ${Math.round(tot)} weeks: ${r.slice(0,2).map(x=>`${projName(x.p)} −${Math.round(x.w)}`).join(', ')}${r.length>2?'…':''}</span>`}
 const refRowHTML=Rf=>{const ok=reformAvail(Rf),c=reformCost(Rf),fail=S.reforms[Rf.id]==='failed',v=vehOf(Rf),q=refReqs().find(x=>x.id===Rf.id),fy=reqFY(),pl=planOf('ref',Rf.id);
@@ -11203,7 +11213,7 @@ function pvHTML(id){const d=PD[id];if(!d)return '';const c=projCost(d),tgt=d.t.n
   return `<div class="paper wide pvwin"><div class="hd"><span class="ic">🔎</span>${d.n}<span class="cttag">${tgt}</span></div><div class="bd">
    <p class="ctintro"><b>${kind}.</b> ${d.d||''}</p>
    <div class="yrts">${[...(d.ally||d.nt||S.histMode?[]:[(()=>{const v=vfmOf(d),x=VFM.x[d.id],n=pvNdaa(d);return [v==null?'…':v==='late'?'After 2035':scTxt(x?.avg??0),`to your score if paid now${S.fac==='US'?` · in the NDAA: ${n===undefined?'…':!n?'—':n.late?'after 2035':scTxt(n.a)}`:''}`]})()]),[money(c),'cost, from your budget or Congress'],[`~${yrs(tot)}`,'planned time'+(d.ally?'':', before ramp-up')],[why.length||'Few',why.length===1?'kind of delay likely':'kinds of delay likely']].map(([v,l])=>`<div class="yrt"><b>${v}</b><span>${l}</span></div>`).join('')}</div>
-   <div class="dsec"><h4>Planned schedule</h4><p class="mini" style="margin:0">${stp}${why.length?`. Likely to be slowed by: ${why.map(x=>lcAll(x)).join(', ')}.`:'.'}</p></div>${pvOrdHTML(d)}
+   <div class="dsec"><h4>Planned schedule</h4><p class="mini" style="margin:0">${stp}${why.length?`. Likely to be slowed by: ${why.map(x=>lcAll(x)).join(', ')}.`:'.'}${pvFasterHTML(d)}</p></div>${pvOrdHTML(d)}
    <div class="dsec"><h4>What it would do</h4>${previewHTML(d,needsContract(d)?ctDefault(d):null)}</div></div>
    <div class="ft ctft"><button class="pbtn ctback" data-a="pvback">← Back</button>${lk?`<span class="mini redt">🔒 Needs ${rname(RD[d.req])} first</span>`:`${`<button class="pbtn primary" data-a="launch" data-p="${d.id}" data-m="now" ${canStart(d,c,'now')?'':'disabled'}><b>${d.ally||d.nt?'Sign now':'Pay now'} →</b><span class="mini">${money(c)} from your budget; it starts today${needsContract(d)?'. Next: choose the builder':''}.</span></button>${S.fac==='US'?`<button class="pbtn ctpkg" data-a="launch" data-p="${d.id}" data-m="pkg" ${canStart(d,c,'pkg')?'':'disabled'}><b>Request in the NDAA</b><span class="mini">${REQ_PC(c)} PC; Congress pays if it funds it, ~${fmtDate(pkgWhen())}${needsContract(d)?'. Next: choose the builder':''}.</span></button>`:''}`}`}</div></div>`}
 const CSEG=[['plant','🏗','New plants','Built at home: from your budget now, or requested in the NDAA with Political Capital. Then contract, permits and construction.'],
