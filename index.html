@@ -9606,13 +9606,20 @@ const pjSer=(r,k)=>k==='pts'?r.pts:r.ser?.[k]||(k==='pc'?[r.pc]:k==='st'?[r.st]:
 function pjPick(pj){const ok=pj.res.filter(Boolean);if(ok.length<2)return null;let best=null,bv=0;
   for(const m of PJ_M){if(!ok.every(r=>pjSer(r,m.k)))continue;let sp=0;const n=pjSer(ok[0],m.k).length;for(let i=0;i<n;i++){const vs=ok.map(r=>pjSer(r,m.k)[i]);sp=Math.max(sp,Math.max(...vs)-Math.min(...vs))}const v=sp/m.sig;if(v>bv){bv=v;best=m}}
   return bv>=1?best:null}
+// effects that land after the year the chart covers, in their own units: lower standing means Congress cuts more of your requests in markup
+function pjLater(pj){const out=pj.res.map(()=>''),ok=pj.res.filter(Boolean);if(ok.length<2||S.fac!=='US')return out;const crs=pj.res.map(r=>r?pjSer(r,'cr')?.at(-1):null);
+  const vs=crs.filter(c=>c!=null);if(!vs.length||Math.max(...vs)-Math.min(...vs)<1.5)return out;const top=Math.max(...vs),fOf=c=>1.25-.5*c/100,f0=credF();
+  const its=(()=>{try{return mkItems(pkgW())}catch(e){return []}})(),fy=pkgFY();
+  return crs.map(c=>{if(c==null||top-c<1.5)return '';const m=fOf(c)/fOf(top);
+    if(its.length){const d=its.reduce((a,x)=>a+x.cost*Math.min(.75,x.q*fOf(c)/f0)-x.cost*Math.min(.75,x.q*fOf(top)/f0),0);if(d>=.01)return `about ${money(d)} more of your FY${fy} request likely cut in markup`}
+    return `Congress cuts your requests about ${Math.round((m-1)*100)}% more often`})}
 function pjChart(pj,pick){if(!pj||!pj.res.some(Boolean))return '';const ok=pj.res.filter(Boolean);
   const M=ok.length<2?PJ_M[0]:pjPick(pj),same=ok.length>=2&&!M;
   // columns of the table: always output, capital and strain; standing and money only when the choices differ on them
   const cols=PJ_M.filter(m=>['pts','pc','st'].includes(m.k)||(m.k!=='pts'&&ok.every(r=>pjSer(r,m.k))&&Math.max(...ok.map(r=>pjSer(r,m.k).at(-1)))-Math.min(...ok.map(r=>pjSer(r,m.k).at(-1)))>=m.sig*.5));
-  const colL={pts:'Year avg.',pc:'PC',st:'Strain',cr:'Standing',b:'Budget'},gt=`grid-template-columns:26px minmax(0,1fr)${cols.map(m=>m.k==='b'?' 58px':m.k==='pts'?' 52px':' 46px').join('')}`;
+  const later=pjLater(pj),colL={pts:'Year avg.',pc:'PC',st:'Strain',cr:'Standing',b:'Budget'},gt=`grid-template-columns:26px minmax(0,1fr)${cols.map(m=>m.k==='b'?' 58px':m.k==='pts'?' 52px':' 46px').join('')}`;
   const cell=(r,m)=>{const v=m.k==='pts'?r.avg:pjSer(r,m.k).at(-1),vs=ok.map(x=>m.k==='pts'?x.avg:pjSer(x,m.k).at(-1)),bestV=m.up?Math.max(...vs):Math.min(...vs),diff=Math.max(...vs)-Math.min(...vs)>=m.sig*.5;return `<b class="pjn ${diff&&v===bestV?'okt':''}${m.k==='st'&&v>=30?' redt':''}">${m.f(v)}</b>`};
-  const lg=pj.res.map((r,k)=>r?`<div class="pjl ${pick===k?'on':''}" style="${gt}"><svg width="22" height="8"><line x1="0" x2="22" y1="4" y2="4" stroke="${PJ_COL[k%PJ_COL.length]}" stroke-width="2.4" stroke-dasharray="${['','7 4','2 3','10 3 2 3','4 4'][k%5]}"/></svg><span><b class="pjk" style="color:${PJ_COL[k%PJ_COL.length]}">${String.fromCharCode(65+k)}</b> ${pj.labs[k]}</span>${cols.map(m=>cell(r,m)).join('')}${r.worst&&(!M||M.k==='pts')?`<small>costs most: ${lc(LINES[r.worst.c].n)}, −${pct(r.worst.d)} of the year’s output</small>`:''}</div>`:'').join('');
+  const lg=pj.res.map((r,k)=>r?`<div class="pjl ${pick===k?'on':''}" style="${gt}"><svg width="22" height="8"><line x1="0" x2="22" y1="4" y2="4" stroke="${PJ_COL[k%PJ_COL.length]}" stroke-width="2.4" stroke-dasharray="${['','7 4','2 3','10 3 2 3','4 4'][k%5]}"/></svg><span><b class="pjk" style="color:${PJ_COL[k%PJ_COL.length]}">${String.fromCharCode(65+k)}</b> ${pj.labs[k]}</span>${cols.map(m=>cell(r,m)).join('')}${r.worst&&(!M||M.k==='pts')?`<small>costs most: ${lc(LINES[r.worst.c].n)}, −${pct(r.worst.d)} of the year’s output</small>`:''}${later[k]?`<small class="redt">Later: ${later[k]}</small>`:''}</div>`:'').join('');
   const table=`<div class="pjlg"><div class="pjl pjhd" style="${gt}"><span></span><span>Choice · in 12 months</span>${cols.map(m=>`<span data-tip="${tipQ(m.k==='pts'?'Share of the requirement met, averaged over the next 12 months':m.tip+', in 12 months')}">${colL[m.k]}</span>`).join('')}</div>${lg}</div>`;
   if(same)return `<div class="pjbox"><p class="pjflat"><b>About the same either way over the next year</b> on output, capital, strain, standing and money. The choices differ in what each one says it does.</p>${table}</div>`;
   const W=Math.min(420,PHW()||420),H=150,L=44,Rr=78,T=12,B=34,ser=ok.map(r=>pjSer(r,M.k)),all=ser.flat();
