@@ -1014,6 +1014,7 @@ span.trk.t-ord{background:#2e2610;color:#e9c46a;border:1px solid #8a6d2e;cursor:
 .rc-out{display:block;margin-top:4px;font:600 12px "Segoe UI",system-ui,sans-serif!important;letter-spacing:.02em!important;text-transform:none!important;color:#c8bf9f}.rc-rhead .rc-rbig .rc-out b,.rc-out b{font:700 15px "Segoe UI",system-ui,sans-serif!important;line-height:1.2!important;color:#9fd2e0}.rc-out em{font-style:normal;color:#8fd16a}.rc-out em.neg{color:#e9a091}
 .rc-rhead .rc-rbig{flex-wrap:wrap}.rc-rhead .rc-rbig .rc-out{flex:1 1 100%;margin-top:2px}
 span.trk.t-idle{background:#3a2a0c;color:#ffd27a;border:1px solid #c9a227;cursor:pointer}
+.cnint{margin-top:5px;padding:4px 8px;border-left:3px solid #b0453a;background:#f7ece4;font-size:12px}.cnint b{color:#8a1f15;margin-right:4px}
 .ordidle{border:1px solid #c9a227;border-left:4px solid #b8860b;background:#fbf3dc;border-radius:4px;padding:8px 10px;margin:6px 0 10px}.oih{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}.oih b{color:#7a5410}.oih span{flex:1;font-size:12.5px;color:#5a4e38}
 /* less on screen */
 body.xpoff .xp:not(.xpshow){display:none!important}
@@ -4050,6 +4051,9 @@ function cnOrd(P){const t=cnTaken(),left=CN_RUNGS.map((r,i)=>i).filter(i=>!t.inc
 /* the Asian ally you lean on most (the most signed deals), which Beijing squeezes when it climbs */
 function cnLean(){if(S.fac!=='US'||(S.rival||'pac')!=='pac')return null;let best=null,n=0;for(const m of ['jp','kr','tw']){const x=Object.keys(S.ally?.[m]?.deals||{}).length;if(x>n){n=x;best=m}}return best?{k:best,n,nm:ALLY_MEM.pac.find(x=>x.k===best).n}:null}
 const CN_LEAN=.1,CN_LEAN_W=26;
+/* intelligence on Beijing's next step: how much of what it would cut China supplies you today */
+function cnIntel(nx){const P=S._R?.P;if(!nx||!P||S.fac!=='US')return '';const xs=cnNodes(nx).map(([id])=>[id,cnShr(id,P)]).filter(x=>x[1]>=.05).sort((a,b)=>b[1]-a[1]).slice(0,2);
+  return xs.length?`<div class="cnint"><b>Intelligence</b> China supplies ${xs.map(([id,s])=>`${pct(s)} of your ${lc(ND[id].n)}`).join(' and ')}${nx.over!=null?`, which is why this step moved ahead of ${CN_RUNGS[nx.over].s.toLowerCase()}`:''}.</div>`:''}
 // how close Beijing is to its next step, and what hedges exist for what it would cut
 function cnNext(){const c=cnS(),nx=cnOrd()[c.rung];if(!nx)return null;const r=cnRate(),yrsTo=r>0?(nx.th-c.heat)/r:Infinity,mine=cnDrivers().find(x=>x[0].startsWith('Your plants'));return {nx,heat:c.heat,r,yrsTo,mine:mine?mine[1]:0}}
 function cnWarnTick(){if(S.histMode||S.fac!=='US'||S.truce)return;const n=cnNext();if(!n||n.yrsTo>1||n.yrsTo<0)return;const c=cnS();if(c.warned===n.nx.id)return;c.warned=n.nx.id;
@@ -4103,7 +4107,7 @@ function cnPanel(){const c=cnS(),rt=cnRate(),dr=cnDrivers(),ord=cnOrd(),nx=ord[c
   return `<div class="cnp"><div class="cnph"><b>${FLAGS.cn} Beijing’s export controls</b><span>the ladder, what moves it, and how to hedge</span>
     <button class="btn sm" data-a="cntalk" ${c.talkTo>S.w||S.pc<CN_TALK?'disabled':''} data-tip="${tipQ(c.talkTo>S.w?`Talks run to ${fmtDate(c.talkTo)}.`:`Open a year of talks on export licenses: pressure −8 now and −10 a year while they run.`)}">${c.talkTo>S.w?'Talks under way':`Open talks · ${CN_TALK} PC`}</button></div>
    ${ladBar(ord,c,tip,S.truce?{v:55,l:'truce at risk',tip:'Above 55 Beijing may end the truce early and restore its December 2024 bans.'}:null)}
-   <div class="cnrow"><div class="mini"><span class="xph" data-tip="${tipQ(`${S.truce?'While the truce holds, Beijing’s December 2024 bans stay suspended and it takes no new steps, but pressure still builds. ':''}At each quarterly review Beijing may climb one step once pressure is past its line, likelier the further past; each step it takes releases 8 points.`)}">${S.truce?'<b>Truce in force:</b> no new steps. ':''}${nx?`Next: <b>${nx.n}</b>, past ${nx.th}.`:'Beijing has nothing left to escalate.'}</span>${took?`<div class="cnhs">${took}</div>`:''}${cnHedge()}</div>
+   <div class="cnrow"><div class="mini"><span class="xph" data-tip="${tipQ(`${S.truce?'While the truce holds, Beijing’s December 2024 bans stay suspended and it takes no new steps, but pressure still builds. ':''}At each quarterly review Beijing may climb one step once pressure is past its line, likelier the further past; each step it takes releases 8 points.`)}">${S.truce?'<b>Truce in force:</b> no new steps. ':''}${nx?`Next: <b>${nx.n}</b>, past ${nx.th}.`:'Beijing has nothing left to escalate.'}</span>${cnIntel(nx)}${took?`<div class="cnhs">${took}</div>`:''}${cnHedge()}</div>
     ${drvHTML(cnDrvAll(),rt,c,ord,'Beijing',S.truce?'While the truce holds, it takes none.':'')}</div></div>`}
 function doCeasefire(){const E=S.enemy.eu;E.war=false;E.pm*=.85;S.ceasefire=true} // output keeps flowing — into depots
 
@@ -10656,6 +10660,9 @@ function ruTick(){if(!ruOn())return;const c=ruS();c.heat=clamp(c.heat+ruRate()/5
   if(c.heat>=r.th&&rand('r53')<clamp(.2+(c.heat-r.th)/30,0,.8)){S._ruR=c.rung;queueEvent('ruRung');moment({k:`${fmtDate(S.w)} · Russia’s campaign against Europe’s arms makers, step ${c.rung+1} of ${RU_RUNGS.length}`,t:'Moscow escalates',v:r.n,tone:'bad',x:(r.d.match(/^.*?[.!?](\s|$)/)||[r.d])[0].trim()})}}}
 /* Moscow's arson goes after the line your newest German deal feeds, the way it went after Ukraine's supplier[c:papperger] */
 function ruLean(){const ids=Object.keys(S.ally?.de?.deals||{}).filter(id=>ADD[id]?.c);return ids.length?ADD[ids.sort((a,b)=>S.ally.de.deals[b].w0-S.ally.de.deals[a].w0)[0]].c:null}
+/* intelligence on Moscow's next step: whose output it would hit */
+function ruIntel(nx){if(!nx)return '';const h=ruHits(nx),nm=m=>m==='*'?'every European ally':ALLY_MEM.eu.find(x=>x.k===m).n;
+  return `<div class="cnint"><b>Intelligence</b> It would hit ${h.map(([m,c,mm,wk])=>`${nm(m)}, ${c==='*'?'all lines':lc(LINES[c].n)} −${pct(1-mm)} for ${wk} weeks`).join('; ')}${nx.id==='fire'&&ruLean()?', the plant behind your newest German deal':''}.</div>`}
 function ruHits(r){const L=r.id==='fire'&&ruLean();return L?r.hits.map(h=>h[0]==='de'?['de',L,h[2],h[3]]:h):r.hits}
 function ruApply(k,f,how){const r=RU_RUNGS[k],c=ruS();for(const [m,cc,mm,wk] of ruHits(r)){const keys=m==='*'?ALLY_MEM.eu.map(x=>x.k):[m];for(const kk of keys)alHit(kk,cc,1-(1-mm)*f,wk,r.s.toLowerCase())}
   c.rung=Math.max(c.rung,k+1);c.heat=Math.max(0,c.heat-8);c.hist.push({w:S.w,k,f,how})}
@@ -10666,7 +10673,7 @@ function ruPanel(){const c=ruS(),rt=ruRate(),nx=RU_RUNGS[c.rung],T=x=>`${Math.ma
   return `<div class="cnp"><div class="cnph"><b>${FLAGS.ru} Moscow’s campaign against Europe’s arms makers</b><span>Step ${c.rung} of ${RU_RUNGS.length} · pressure ${Math.round(c.heat)}/100, ${rt>=0?'rising':'falling'} ${fmt(Math.abs(rt),0)} a year · next review ${fmtDate(c.next)}</span>
     <button class="btn sm" data-a="ruguard" ${c.guardTo>S.w||S.pc<RU_GUARD?'disabled':''} data-tip="${tipQ(c.guardTo>S.w?`Runs to ${fmtDate(c.guardTo)}.`:'A year of joint counter-sabotage with European security services: pressure −6 now and −8 a year while it runs.')}">${c.guardTo>S.w?'Counter-sabotage under way':`Counter-sabotage · ${RU_GUARD} PC`}</button></div>
    ${ladBar(RU_RUNGS,c,tip)}
-   <div class="cnrow"><div class="mini">Each step hits European allies’ output for months, so less of their production counts toward your requirement. ${nx?`Next: <b>${nx.n}</b>, possible once pressure passes ${nx.th}.`:'Moscow has nothing left to escalate.'}${took?`<div class="cnhs">${took}</div>`:''}</div>
+   <div class="cnrow"><div class="mini">Each step hits European allies’ output for months, so less of their production counts toward your requirement. ${nx?`Next: <b>${nx.n}</b>, possible once pressure passes ${nx.th}.`:'Moscow has nothing left to escalate.'}${ruIntel(nx)}${took?`<div class="cnhs">${took}</div>`:''}</div>
     ${drvHTML(ruDrvAll(),rt,c,RU_RUNGS,'Moscow')}</div></div>`}
 
 /* ---------- the Allies view ---------- */
