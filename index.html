@@ -4216,16 +4216,28 @@ function cpCached(alt){const k=cpKey(alt),g=cpSig();if(!alt)return cpOk(S._cpj,g
 function cpStale(alt){const k=cpKey(alt),c=!alt?S._cpj:(S._cpjX?.m[k]||S._cpjXo?.m[k]);if(!c||c.g2==null)return null;
   return c.w<S.w&&S.w-c.w<=13&&c.n===S.projects.length&&c.u===uidN&&c.g2===cpSig2()?c:null}
 function cpQ(alt){const k=cpKey(alt);if(!CPQ.some(x=>x.k===k))CPQ.push({k,alt});if(!CPQ_T)CPQ_T=setTimeout(cpWork,30)}
-function cpWork(){CPQ_T=0;if(!S||S.sim||S.histMode||S.replay){CPQ.length=0;return}const x=CPQ.shift();if(x&&!cpCached(x.alt))try{ceilProj(x.alt)}catch(e){console.error(e)}
-  if(CPQ.length){CPQ_T=setTimeout(cpWork,30);return}S._vdirty=true;render()}
+// the queued projections run a piece at a time (about 10 ms each) so the page keeps responding; a game swapped out from under one drops it
+let CPJ=null;
+function cpWork(){CPQ_T=0;if(!S||S.sim||S.histMode||S.replay){CPQ.length=0;CPJ=null;return}
+  if(CPJ&&CPJ.S!==S)CPJ=null;
+  if(!CPJ){const x=CPQ.shift();if(x&&!cpCached(x.alt))CPJ={S,g:ceilProjG(x.alt)}}
+  if(CPJ){try{const t0=performance.now();let r;do{r=CPJ.g.next()}while(!r.done&&performance.now()-t0<10);if(r.done)CPJ=null}catch(e){console.error(e);CPJ=null}
+    if(CPJ||CPQ.length){CPQ_T=setTimeout(cpWork,CPJ?8:30);return}}
+  else if(CPQ.length){CPQ_T=setTimeout(cpWork,30);return}
+  S._vdirty=true;render()}
 // the forecast for drawing the screen: the fresh one if it is ready, else last week's (and the fresh one is queued)
-function cpSoft(alt){if(!CP_SOFT||S.sim||S.histMode||S.replay)return ceilProj(alt);const f=cpCached(alt);if(f)return f;const o=cpStale(alt);if(o){cpQ(alt);return o}return ceilProj(alt)}
+function cpSoft(alt){if(!CP_SOFT||S.sim||S.histMode||S.replay)return ceilProj(alt);const f=cpCached(alt);if(f)return f;const o=cpStale(alt);if(o){cpQ(alt);return o}
+  // while the clock runs, a program that just started or finished does not stall the frame: show the last projection for a moment and queue a fresh one
+  if(S.speed>0){const k=cpKey(alt),c=!alt?S._cpj:(S._cpjX?.m[k]||S._cpjXo?.m[k]);if(c&&c.w<=S.w&&S.w-c.w<=13){cpQ(alt);return c}}
+  return ceilProj(alt)}
 function ceilProj(alt){const g=ceilProjG(alt);let r;while(!(r=g.next()).done);return r.value}
 // the same projection, able to stop between its check-points: each stop puts the caller’s game back, so a background job can run it a piece at a time
 function* ceilProjG(alt){const key=cpKey(alt);
   const g=cpSig(),ok=c=>cpOk(c,g);
   if(!alt&&ok(S._cpj))return S._cpj;if(alt){if(!ok(S._cpjX)){if(S._cpjX&&S._cpjX.w<S.w)S._cpjXo=S._cpjX;S._cpjX={w:S.w,n:S.projects.length,u:uidN,g,m:{}}}if(S._cpjX.m[key])return S._cpjX.m[key]}
   const bt={},save=S,u=uidN,snap=JSON.stringify(S,(k,v)=>SAVE_SKIP.has(k)||k==='ceil'?undefined:v),out={};
+  // stamped with the game as it was when the projection started, so a run done in pieces is never labeled newer than it is
+  const st0={w:S.w,n:S.projects.length,u:uidN,g2:cpSig2(),box:alt?S._cpjX:null};
   let evs=S.projects.filter(p=>!alt||((alt.drop==null||p.uid!==alt.drop)&&!alt.dropAll?.includes(p.uid))).map(p=>({uid:p.uid,w:S.w+remW(p)+Math.round(alt?.shift?.[p.uid]||0)}));
   if(alt&&alt.def)evs.push({fake:{def:alt.def.id,gm:1,adv:0,uid:-1},w:alt.w});
   evs=evs.filter(x=>x.w<=END_W).sort((a,b)=>a.w-b.w);
@@ -4243,7 +4255,7 @@ function* ceilProjG(alt){const key=cpKey(alt);
         for(const k of ORDER){const p=R.P[k];if(!(p.domRem>1e-6&&p.usedDom<p.dom-1e-6)||!ND[k].in.length)continue;const i=ND[k].in.reduce((a,i)=>{const q=R.P[i],v=q.extRem+q.domRem+q.stockRem;return !a||v<a[1]?[i,v]:a},null);if(i&&i[1]<1e-6)(bt['n:'+k]=bt['n:'+k]||[]).push([t,i[0]])}
       simU=uidN;S=save;uidN=u;yield;S=sim;uidN=simU}}
   catch(err){console.error(err)}finally{S=save;uidN=u}
-  const res={w:S.w,n:S.projects.length,u:uidN,g,g2:cpSig2(),out,bt};if(alt)S._cpjX.m[key]=res;else S._cpj=res;return res}
+  const res={w:st0.w,n:st0.n,u:st0.u,g,g2:st0.g2,out,bt};if(alt)st0.box.m[key]=res;else if(!(S._cpj&&S._cpj.w>res.w))S._cpj=res;return res}
 // what a program does against the status quo: this item’s supply over time, and each end item’s output
 // why a program adds nothing by 2035: the item’s own lowest ceiling, or what limits its end items first
 // why an option adds nothing by 2035, read from the projection at January 2035: too late, already covered, or which ceiling binds
@@ -6717,7 +6729,9 @@ const CIV_WHO={auto:'automakers',ev:'EV and battery makers',aero:'airlines and a
 // strain a year from one item's diversion, as homeTick counts it
 const divStrain=(id,P)=>{const p=P[id];return p&&p.div>1e-9?p.div/Math.max(p.civFull,1e-9)*(ND[id].civ||0)*cdT(id)*DIV_STRAIN*52:0};
 // what waiving (or restoring) priority on one item would change: your lines' output and the share of the requirement; once a week
-function prioCost(id){const C=S._prC&&S._prC.w===S.w?S._prC:(S._prC={w:S.w,v:{}});if(C.v[id])return C.v[id];
+// while the clock runs, these what-if figures are reused for up to four weeks (they move slowly); paused, they are this week's
+const playStale=w=>w!=null&&(w===S.w||(S.speed>0&&S.w>w&&S.w-w<4));
+function prioCost(id){const C=S._prC&&playStale(S._prC.w)?S._prC:(S._prC={w:S.w,v:{}});if(C.v[id])return C.v[id];
   const R=S._R||production(false),had=S.noPrio?.[id];S.noPrio=S.noPrio||{};if(prioOff(id))delete S.noPrio[id];else S.noPrio[id]=S.w+52;
   let R2;try{R2=production(false)}finally{if(had!=null)S.noPrio[id]=had;else delete S.noPrio[id]}
   const pt=(raceIdx(R2.out)-raceIdx(R.out))*100,ls=Object.keys(LINES).map(c=>[c,R2.out[c].yr-R.out[c].yr]).filter(([c,d])=>Math.abs(d)>R.out[c].yr*.002+1e-9).sort((a,b)=>Math.abs(b[1])/Math.max(R.out[b[0]].yr,1e-9)-Math.abs(a[1])/Math.max(R.out[a[0]].yr,1e-9));
@@ -9615,7 +9629,7 @@ function evStep(q){const J=PJJ.get(q);if(!J||J.done)return;if(S!==J.live||S.w!==
   PJJ.delete(q);if(S.queue[0]===q)pjRedraw(q._pj)}
 // redraw only the chart box, not the page: a full render can take half a second
 function pjRedraw(pj){const box=document.querySelector('#ov .pjbox');if(!box||!pj)return;const t=document.createElement('div');t.innerHTML=pjChart(pj);if(t.firstElementChild)box.replaceWith(t.firstElementChild)}
-const pjWaitHTML=q=>`<div class="pjbox" style="min-height:330px"><p class="pjflat" style="margin:0">Working out what each choice would do over the next year, to chart them side by side… <b id="pjprog">${(J=>J?Math.round(evProg(J)*100):0)(PJJ.get(q))}%</b></p></div>`;
+const pjWaitHTML=q=>`<div class="pjbox" style="min-height:330px"><p class="pjflat" style="margin:0">Charting each choice… <b id="pjprog">${(J=>J?Math.round(evProg(J)*100):0)(PJJ.get(q))}%</b></p></div>`;
 // the rest of the run to 2035, played in the background a few weeks at a time so the pop-up stays live; kept off the save
 const PJL=new WeakMap();
 function pjLongStart(pj,sims,seed,q){if(!sims.some(Boolean))return;PJL.set(pj,{live:S,q,sims,seed,w0:pj.w,k:0,res:sims.map(()=>({pts:[],ser:{pc:[],st:[],cr:[],b:[]}})),done:false});setTimeout(()=>pjLongStep(pj),40)}
@@ -10186,7 +10200,7 @@ function tbMoves(all){if(!S||S.histMode||S.replay||S.over||S.w<PLAY0||S.fac!=='U
   const early=S.w<PLAY0+52,qk=early?mv.filter(x=>x.quick):[],pts=mv.filter(x=>x.pt!=null&&!x.urgent&&!qk.includes(x)).sort((a,b)=>b.pt-a.pt);
   return [...mv.filter(x=>x.urgent),...qk,...pts,...mv.filter(x=>!x.urgent&&x.pt==null)].filter(x=>all||!hid(x.k)).map(x=>({...x,hid:hid(x.k)})).slice(0,all?99:3)}
 // every move the brief can see this turn, kept until something changes
-function tbAll(){const k=[S.w,(S.acts||[]).length,S.projects.length,JSON.stringify(S.briefNo||{}),Math.floor(S.pc),Math.floor(S.budget*10)].join('|');if(S._tbA&&S._tbA.k===k&&S._tbA.r===S._R)return S._tbA.v;const v=tbMoves(true);S._tbA={k,v,r:S._R};return v}
+function tbAll(){const k=[S.w,(S.acts||[]).length,S.projects.length,JSON.stringify(S.briefNo||{}),Math.floor(S.pc),Math.floor(S.budget*10)].join('|'),k2=k.split('|').slice(1,4).join('|');if(S._tbA&&((S._tbA.k===k&&S._tbA.r===S._R)||(S._tbA.k2===k2&&playStale(S._tbA.w))))return S._tbA.v;const v=tbMoves(true);S._tbA={k,k2,w:S.w,v,r:S._R};return v}
 // the line the scenario's test hangs on while it is failing
 function testWeakFail(){const sc=S.scen&&SCD[S.scen];if(!sc)return null;if(sc.test.cut){const d=cutDet();return d&&d.score<.8?d.weak:null}
   const o=S._sc?.[sc.test.t]?.est;return !o||o.score>=CRISIS_WIN?null:testDet(sc.test.t,o)?.weak||null}
@@ -11032,7 +11046,7 @@ function renderGame(){
   const dp=decisionsPending(),rtab=S.rtab||'prog';
   const rt=`<div class="rtabs">${[['prog','🏗 Development Pipeline'],['fac','🏭 Factories'],['home','🏛 Home Front']].map(([k,l])=>`<button class="vbtn ${rtab===k?'on':''}" data-a="rtab" data-t="${k}">${ttl(l)}</button>`).join('')}</div>`+(rtab==='home'?home:rtab==='fac'?fc:pr);
   const nd=`${cmMast(R,`<span class="rc-pick">${S.scen&&!(SCD[S.scen].open&&S.w===PLAY0)?`<span class="btn sm on rc-fixed" data-tip="${tipQ(SCD[S.scen].open?'Chosen at the start of the open race; it holds to 2035.':`Set by <b>${SCD[S.scen].n}</b>. The open race lets you choose.`)}">${RV().f} ${RV().n}</span>`:Object.entries(RIVALS).map(([t,v])=>`<button class="btn sm ${(S.rival||'pac')===t?'on':''}" data-a="rival" data-t="${t}">${v.f} ${v.n}</button>`).join('')}</span>`)}${homeMap()}${raceHTML(R)}`;
-  const lg=`<div id="log"><h2><button class="logt" data-a="logt" data-tip="${UIP.log?'Fold the timeline to one line':'Open the timeline'}">${UIP.log?'▾':'▸'} Timeline</button>${!UIP.log&&S.log[0]?`<span class="loglast">${fmtDate(S.log[0].w)} · ${(t=>t.length<=150?t:t.slice(0,150).replace(/\s+\S*$/,'').replace(/[,;:·\s]+$/,'')+'…')(S.log[0].m.replace(/<[^>]+>/g,'').replace(/\[c:[^\]]+\]/g,''))}</span>`:''}</h2>${S.log.slice(0,60).map(l=>`<div class="${l.cls}"><span class="d">${fmtDate(l.w)}</span>${linkify(l.m)}</div>`).join('')}</div>`;
+  const lg=()=>`<div id="log"><h2><button class="logt" data-a="logt" data-tip="${UIP.log?'Fold the timeline to one line':'Open the timeline'}">${UIP.log?'▾':'▸'} Timeline</button>${!UIP.log&&S.log[0]?`<span class="loglast">${fmtDate(S.log[0].w)} · ${(t=>t.length<=150?t:t.slice(0,150).replace(/\s+\S*$/,'').replace(/[,;:·\s]+$/,'')+'…')(S.log[0].m.replace(/<[^>]+>/g,'').replace(/\[c:[^\]]+\]/g,''))}</span>`:''}</h2>${UIP.log?S.log.slice(0,60).map(l=>`<div class="${l.cls}"><span class="d">${fmtDate(l.w)}</span>${linkify(l.m)}</div>`).join(''):''}</div>`;
   const sc=['supply','needs','right'].map(id=>document.getElementById(id)?.scrollTop);
   const vs=viewEl&&viewEl.isConnected?viewEl.scrollTop:null;
   // phones scroll the whole page: a redraw empties it for a moment, so the place on the same tab is put back after
@@ -11044,7 +11058,8 @@ function renderGame(){
   if(S._rtTop){const el=document.getElementById('right');if(el)el.scrollTop=0;S._rtTop=false}
   if(S.view&&S.view!=='cmd'){mountView(vs);if(S.view==='map')mzApply('view')}else{viewKey='';if(BODY_KEEP!=null)document.body.scrollTop=BODY_KEEP}BODY_KEEP=null;
   applyFlashes();applyTrace();markOff(app);
-  {const v=document.getElementById('views'),on=v?.querySelector('.vbtn.on');if(on&&v.scrollWidth>v.clientWidth)v.scrollLeft=on.offsetLeft-(v.clientWidth-on.offsetWidth)/2}
+  // centre the active tab once the frame is laid out: measuring here would force a second full layout mid-render
+  requestAnimationFrame(()=>{const v=document.getElementById('views'),on=v?.querySelector('.vbtn.on');if(on&&v.scrollWidth>v.clientWidth)v.scrollLeft=on.offsetLeft-(v.clientWidth-on.offsetWidth)/2})
   if(S._rcJump&&S.view==='cmd'){const el=document.getElementById('rc-'+S._rcJump);if(el){el.scrollIntoView({block:'center'});el.classList.remove('jumpto');void el.offsetWidth;el.classList.add('jumpto')}S._rcJump=null}
   if(S._jump){const el=document.querySelector('#ag-'+S._jump)||document.getElementById('ag-'+S._jump);if(el)el.scrollIntoView({block:'center'});S._jump=null}
 }
@@ -11054,10 +11069,20 @@ let logKey='';
 function railHTML(){const dp=decisionsPending(),n=S.projects.filter(p=>!p.inh||p.stage<STAGES.length).length,f=S.plants.length,tr=S.plants.filter(p=>p.issue).length;
   const b=(t,ic,l,c,warn)=>`<button class="railb" data-a="rail" data-t="${t}" data-tip="${tipQ('<b>'+l+'</b><br>Open the side panel.')}"><span class="ri">${ic}</span><span class="rl">${l}</span>${c!=null?`<span class="rc${warn?' warn':''}">${c}</span>`:''}</button>`;
   return `<div class="rail">${b('prog','🏗','Pipeline',n)}${b('fac','🏭','Factories',f,tr)}${b('home','🏛','Home Front',null)}${dp?`<button class="railb" data-a="view" data-v="cmd" data-tip="Decisions waiting on Command"><span class="ri">⚠</span><span class="rl">Decide</span><span class="rc warn">${dp}</span></button>`:''}</div>`}
-function mountLog(html){const box=document.getElementById('logbox'),sel=window.getSelection();
-  if(sel&&!sel.isCollapsed&&box.contains(sel.anchorNode))return;
-  const k=(UIP.log?'o':'c')+S.log.length+'|'+(S.log[0]?.w)+(S.log[0]?.m)+'|'+(S.projects.length+S.done.length+S.gone.length)+'|'+html.includes('data-a="watch"');
-  if(k===logKey&&box.firstChild)return;const lg=box.querySelector('#log'),st=lg?lg.scrollTop:0;box.innerHTML=cz(html);logKey=k;const n=box.querySelector('#log');if(n)n.scrollTop=st}
+const LOGM={pk:'',top:null};
+// whether text is selected in the timeline, kept up to date by the browser's own event: reading the selection mid-render forces a full layout (~20 ms)
+let LOG_SEL=false;document.addEventListener('selectionchange',()=>{const s=window.getSelection(),b=document.getElementById('logbox');LOG_SEL=!!(s&&!s.isCollapsed&&b&&b.contains(s.anchorNode))});
+function mountLog(html){const box=document.getElementById('logbox');
+  if(LOG_SEL)return;
+  // the timeline is built only when it changed, and folded it is just its header line
+  const k=(UIP.log?'o':'c')+S.log.length+'|'+(S.log[0]?.w)+(S.log[0]?.m)+'|'+(S.projects.length+S.done.length+S.gone.length);
+  if(k===logKey&&box.firstChild)return;
+  // open and only new entries on top: add those, drop the oldest past 60, and leave the rest in place
+  {const lg0=box.querySelector('#log'),pk=(UIP.log?'o':'c')+'|'+(S.projects.length+S.done.length+S.gone.length),d=LOGM.top?S.log.indexOf(LOGM.top):-1;
+   if(UIP.log&&lg0&&LOGM.pk===pk&&d>0&&d<=60){const h=lg0.querySelector('h2');h.insertAdjacentHTML('afterend',cz(S.log.slice(0,d).map(l=>`<div class="${l.cls}"><span class="d">${fmtDate(l.w)}</span>${linkify(l.m)}</div>`).join('')));
+     const rows=lg0.querySelectorAll(':scope>div');for(let i=60;i<rows.length;i++)rows[i].remove();LOGM.top=S.log[0];logKey=k;return}
+   LOGM.pk=pk;LOGM.top=S.log[0]}
+  if(typeof html==='function')html=html();/* reading scrollTop forces a layout of the whole page mid-render: only when the open timeline is scrolled */const lg=UIP.log?box.querySelector('#log'):null,st=lg?lg.scrollTop:0;box.innerHTML=cz(html);logKey=k;if(st){const n=box.querySelector('#log');if(n)n.scrollTop=st}}
 function reelHTML(){const now=performance.now();
   if(S.replay)return `<div id="reel" class="rl2">${S._reel?`<div class="head" data-a="rlnext" data-tip="Click to move on"><small>${fmtDate(S._reel.w)}</small>${S._reel.t}</div>`:''}<div class="bar2"><div class="rlt"><b>2025–26, before you take office</b><span>Played on your board. You take over in January 2027.</span></div><span class="d">${fmtDate(S.w)}</span><span class="rp"><i style="width:${S.w/PLAY0*100}%"></i></span><button class="rlb" data-a="rlplay" data-tip="${S.speed?'Pause':'Play'} (Space)">${S.speed?'❚❚':'▶'}</button>${[[1,'1×'],[2,'2×'],[3,'4×']].map(([v,l])=>`<button class="rlb rls ${S.speed===v?'on':''}" data-a="speed" data-s="${v}">${l}</button>`).join('')}<button class="rlgo" data-a="skip">Take over now ▸</button></div></div>`;
   if(S._handT0&&now-S._handT0<3600)return `<div id="handover"><div style="animation-delay:${Math.round(S._handT0-now)}ms"><small>${fmtDate(S.w)}</small>YOUR WATCH</div></div>`;
