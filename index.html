@@ -3666,6 +3666,7 @@ const DFARS_NODES=['ndpr','hree','magnets','tungsten','wha','tantalum','tantcap'
 
 /* ---------- EVENTS ---------- */
 const cutAll=(ids,v)=>{for(const id of ids)S.cut[id]=Math.min(S.cut[id],v)};
+const clBuild=()=>S.projects.filter(p=>STAGES[p.stage]==='build'&&!PD[p.def].ally);
 const EVENTS=[
  {id:'ordidle',fac:['US'],once:false,ic:'🏭',when:()=>{if(S.w<PLAY0+1||S.w%4||S.queue.some(q=>q.ev==='ordidle')||S.sandbox)return false;const m=ordIdle(),ask=S.ordAsk=S.ordAsk||{};
    const c=Object.keys(m).filter(c=>!ask[c]||S.w-ask[c].w>=26&&m[c].gain>ask[c].gain*1.2).sort((a,b)=>m[b].gain*UC[b]-m[a].gain*UC[a])[0];if(!c)return false;ask[c]={w:S.w,gain:m[c].gain};S._ordC=c;S._ordX=m[c];return true},
@@ -3730,15 +3731,14 @@ const EVENTS=[
  {id:'pcbDisrupt',pre:"August 2022: PLA drills around Taiwan forced ships to reroute, adding up to three days to voyages.[c:tw22]",p:.004,once:false,cond:()=>!S.tmods.some(m=>m.id==='pcb'),ic:'▦',t:'Strait tensions delay board shipments',
   body:"PLA exercises around Taiwan close sea lanes and reroute shipping. Chinese and Taiwanese board deliveries fall 30% for six weeks.",
   fx:()=>{tmod('prc','pcb',.7,6,'Strait tensions');tmod('ally','pcb',.7,6,'Strait tensions');S.pc+=4},o:[{l:'Hope it passes.'}]},
- {id:'allyPriority',pre:"March 2024: the EU’s defence industrial strategy set a goal of buying half of members’ equipment from European industry by 2030.[c:edis] Since 2016 the Pentagon has signed non-binding Security of Supply Arrangements with allies including the UK, Australia, Sweden and Singapore.[c:sosa]",p:.003,once:false,cond:()=>S._apAt==null&&!S.tmods.some(m=>m.label==='Allies prioritize own needs'),ic:'🤝',t:'Allies will put their own rearmament first',
-  // announced three months ahead, it hits only defense-only items, and invoking the Security of Supply Arrangements softens it
-  fx:()=>{S._apAt=S.w+13;S._apM=null},
-  body:()=>`Your allies are rearming too. Their defense ministries announce that from ${fmtDate(S._apAt??S.w+13)} their makers of explosives, propellants, shell bodies, seekers and other defense-only parts serve their own forces first. For a year after that, allied supply of those items falls by a quarter; commercial materials are not affected. The Security of Supply Arrangements the Pentagon has signed ask each side to try to put the other’s defense orders first. They are not binding, but invoking them helps.`,
-  o:[{l:'Invoke the Security of Supply Arrangements (−10 PC; allied defense-only items fall 10%, not 25%)',pc:10,fx:()=>{S._apM=.9}},{dflt:1,l:'Accept it (allied defense-only items −25% for a year)',fx:()=>{S._apM=.75}}]},
- {id:'tariffSpat',pre:"June 2018: Section 232 tariffs hit Canadian aluminum, and Canada retaliated on C$16.6 billion of US goods from 1 July.[c:ca232]",fac:['US'],p:.003,once:false,cond:()=>!passed('tariffExempt')&&!S.tmods.some(m=>m.label==='Tariff retaliation'),ic:'💱',t:'Tariff spat with an ally',
-  body:"Section 232 tariffs on allied metal provoke retaliation. Canadian smelters redirect output to Europe. Allied aluminum falls 40% for six months.",
-  fx:()=>{tmod('ally','al_primary',.6,26,'Tariff retaliation')},
-  o:[{l:'Quietly exempt the ally (−10 PC, ends the spat)',pc:10,fx:()=>{S.tmods=S.tmods.filter(m=>m.label!=='Tariff retaliation')}},{l:'Hold firm (+3 PC from domestic producers)',fx:()=>{S.pc+=3}}]},
+ {id:'allyPriority',pre:()=>"March 2024: the EU’s defence industrial strategy set a goal of buying half of members’ equipment from European industry by 2030.[c:edis] Since 2016 the Pentagon has signed non-binding Security of Supply Arrangements with allies including the UK, Australia, Sweden and Singapore.[c:sosa]"+(S._apT?" June 2018: Section 232 tariffs hit Canadian aluminum, and Canada retaliated on C$16.6 billion of US goods.[c:ca232]":''),p:.0035,once:false,cond:()=>S._apAt==null&&!S.tmods.some(m=>m.label==='Allies prioritize own needs'),ic:'🤝',t:()=>S._apT?'Allies push back':'Allies will put their own rearmament first',
+  // announced three months ahead, it hits only defense-only items, and invoking the Security of Supply Arrangements softens it; merges the old tariff-spat pop-up: while metal tariffs stand, allies retaliate too
+  fx:()=>{S._apAt=S.w+13;S._apM=null;S._apT=S.fac==='US'&&!passed('tariffExempt')&&!S.tmods.some(m=>m.label==='Tariff retaliation');if(S._apT)tmod('ally','al_primary',.6,26,'Tariff retaliation')},
+  body:()=>`Your allies are rearming too. Their defense ministries announce that from ${fmtDate(S._apAt??S.w+13)} their makers of explosives, propellants, shell bodies, seekers and other defense-only parts serve their own forces first. For a year after that, allied supply of those items falls by a quarter; commercial materials are not affected.${S._apT?' Canada also answers the Section 232 metal tariffs: its smelters redirect output to Europe, and allied aluminum falls 40% for six months.':''} The Security of Supply Arrangements the Pentagon has signed ask each side to try to put the other’s defense orders first. They are not binding, but invoking them helps.`,
+  o:()=>{const endT=()=>{S.tmods=S.tmods.filter(m=>m.label!=='Tariff retaliation')};
+   return [...(S._apT?[{l:'Invoke the arrangements and exempt allies from the metal tariffs (−20 PC; defense-only items fall 10%, not 25%; the aluminum cut ends)',pc:20,fx:()=>{S._apM=.9;endT()}}]:[]),
+    {l:'Invoke the Security of Supply Arrangements (−10 PC; allied defense-only items fall 10%, not 25%)',pc:10,fx:()=>{S._apM=.9}},
+    {dflt:1,l:S._apT?'Accept it and hold firm on tariffs (defense-only items −25% for a year; +3 PC from domestic producers)':'Accept it (allied defense-only items −25% for a year)',fx:()=>{S._apM=.75;if(S._apT)S.pc+=3}}]}},
  
  // single points of failure
  {id:'ampac',pre:"May 1988: the PEPCON explosion in Henderson, Nevada destroyed one of the two US ammonium perchlorate plants.[c:pepcon]",fac:['US'],p:.002,once:false,cond:()=>!S.tmods.some(m=>m.id==='ap'&&m.kind==='cap'),ic:'💥',t:'Explosion at the nation’s only AP plant',
@@ -3752,9 +3752,15 @@ const EVENTS=[
   fx:()=>{S.pc+=6},o:[{l:'Full investigation (RDX −60% for 20 weeks)',fx:()=>tmod('cap','rdx',.4,20,'Safety stand-down')},{l:'Emergency restart waiver (−12 PC; RDX −60% for 8 weeks)',pc:12,fx:()=>{tmod('cap','rdx',.4,8,'Partial restart');S.waivers++}}]},
 
  
- {id:'contingency',pre:"Spring 2026: the Iran campaign drew down most of America’s long-range missiles.[c:jassm]",p:.003,once:false,ic:'🔥',t:'Middle East contingency',
-  body:"A regional war draws down your munitions. In 2026 the first 96 hours of the Iran campaign consumed more than 5,000 munitions, including ~1,100 JASSMs. Interceptor and strike stocks fall.",
-  o:[{l:'Fight it (interceptors −10%, strike −8%; +17 PC)',fx:()=>{S.inv.interceptors*=.9;S.inv.strike*=.92;S.pc+=17}},{dflt:1,l:'Stay out (−10 PC; allies irritated)',pc:10,fx:()=>{S.allied.pac*=.97}}]},
+ {id:'contingency',pre:()=>"Spring 2026: the Iran campaign drew down most of America’s long-range missiles.[c:jassm]"+(S.ceasefire?'':" 2022–24: the United States sent Ukraine more than 70 drawdown packages from its own stocks.[c:pda24]"),p:.004,once:false,ic:'🔥',t:()=>S.ceasefire?'Middle East contingency':'Other wars draw on your stocks',
+  // merges the old Ukraine-transfer pop-up into this one: both ask how much of your stocks other wars get
+  body:()=>'A regional war draws down your munitions. In 2026 the first 96 hours of the Iran campaign consumed more than 5,000 munitions, including ~1,100 JASSMs.'+(S.ceasefire?' Interceptor and strike stocks fall.':' At the same time Kyiv asks for an emergency drawdown from your stocks. Every round fired there is one Russia can’t fire later, and one not in your own magazines.'),
+  o:()=>{const war=()=>{S.inv.interceptors*=.9;S.inv.strike*=.92},kyiv=()=>{S.inv.shells=Math.max(0,S.inv.shells-2e5);S.inv.interceptors=Math.max(0,S.inv.interceptors-300);S.enemy.eu.inv.shells*=.88},irk=()=>{S.allied.pac*=.97};
+   if(S.ceasefire)return [{l:'Fight it (interceptors −10%, strike −8%; +17 PC)',fx:()=>{war();S.pc+=17}},{dflt:1,l:'Stay out (−10 PC; allies irritated)',pc:10,fx:irk}];
+   return [{l:'Supply both (interceptors −10% and −300, strike −8%, shells −200k; Russia −12% shells; +22 PC)',fx:()=>{war();kyiv();S.pc+=22}},
+    {l:'Fight it, decline Kyiv (interceptors −10%, strike −8%; +11 PC)',fx:()=>{war();S.pc+=11}},
+    {l:'Supply Kyiv, stay out of the fight (−200k shells, −300 interceptors; Russia −12% shells; −5 PC; allies irritated)',pc:10,fx:()=>{kyiv();S.pc+=5;irk()}},
+    {dflt:1,l:'Keep your stocks (−16 PC; allies irritated)',pc:16,fx:irk}]}},
  {id:'prcPlants',p:.004,once:false,ic:FLAGS.cn,t:'PRC missile plants expand',
   body:"Satellite imagery shows more Chinese missile and rocket-force plants expanding — on top of the 21M+ sq ft added between 2020 and 2025 (CNN analysis)[c:cnn]. PRC interceptor and strike production +8%.",
   fx:()=>{S.enemy.pac.prod.strike*=1.08;S.enemy.pac.prod.interceptors*=1.08;S.pc+=5},o:[{l:'Alarming.'}]},
@@ -3772,10 +3778,12 @@ const EVENTS=[
  {id:'rayonBack',fac:['US'],once:true,ic:'🧵',when:()=>rayonReady()&&rand('r54')<(passed('multiyear')?.05:.025),t:'A US firm restarts aerospace rayon',
   body:()=>{const g=lineName('interceptors')/Math.max(S.lines.interceptors.base,1e-9)-1,n=rayonBase();return `${g>.005?`Interceptor lines are ${pct(g)} bigger than in 2027`:'Interceptor demand is steady'}${n?`, and ${n} new US plant${n===1?'':'s'} and upgrade${n===1?' has':'s have'} been delivered`:''}. A US specialty-chemicals firm decides missile-grade rayon is worth making again, with its own money, at a chemical site it already runs. It still needs an air permit for the carbon disulfide, a year of building, and a year or more of nozzle qualification.`},
   fx:()=>rayonRestart(),o:[{l:'Welcome it and watch it'},{l:'Back it with a DPA Title III grant (−$0.3B: a bigger line)',$:.3,fx:()=>{const p=S.projects.find(x=>x.uid===S._rayP);if(p)p.gm*=1.6}}]},
- {id:'cruisers',pre:"March 2024: the Navy’s FY2025 plan proposed decommissioning 19 ships, 10 of them early. Congress has blocked most such requests.[c:navy25]",fac:['US'],at:[26,70],chance:.8,ic:'⚓',t:'Navy proposes early ship retirements',body:"To free money for new construction, the Navy proposes decommissioning 10 ships before the end of their service lives. Congress can block it — and pay to keep them running.",
-  o:[{l:'Approve the retirements (−10 ships, +$1.5B)',fx:()=>{S.inv.surface-=10;gainB(1.5,'Retirements')}},{l:'Block it in the NDAA (−10 PC, −$0.5B)',pc:10,fx:()=>{spendB(.5,'Events')}}]},
- {id:'divest',pre:"March 2023: the Air Force’s FY2024 request proposed divesting 310 aircraft.[c:af310]",at:[80,120],chance:.75,ic:'✈',t:{US:'Air Force proposes divesting old aircraft'},body:"Retire about 300 old airframes to fund modernization. They are expensive to maintain — and, in a war, would still be airframes.",
-  o:[{l:'Approve (−300 aircraft, +$2B)',fx:()=>{S.inv.aircraft-=300;gainB(2,'Retirements')}},{l:'Block it (−8 PC)',pc:8}]},
+ {id:'divest',pre:"March 2024: the Navy’s FY2025 plan proposed decommissioning 19 ships, 10 of them early; Congress has blocked most such requests.[c:navy25] March 2023: the Air Force’s FY2024 request proposed divesting 310 aircraft.[c:af310]",fac:['US'],at:[26,70],chance:.8,ic:'⚓',t:'The services propose divestments',
+  // merges the old ship-retirement and aircraft-divestment pop-ups, which come in the same budget request
+  body:"To free money for new construction, the Navy proposes decommissioning 10 ships before the end of their service lives and the Air Force about 300 old airframes. They are expensive to keep, and in a war they would still be ships and airframes. Congress can block either and pay to keep them running.",
+  o:[{dflt:1,l:'Approve both (−10 ships, −300 aircraft; +$3.5B)',fx:()=>{S.inv.surface-=10;S.inv.aircraft-=300;gainB(3.5,'Retirements')}},
+   {l:'Keep the ships, retire the aircraft (−10 PC, −$0.5B; −300 aircraft, +$2B)',pc:10,$:.5,fx:()=>{S.inv.aircraft-=300;gainB(2,'Retirements')}},
+   {l:'Block both in the NDAA (−18 PC, −$0.5B)',pc:18,$:.5}]},
  {id:'ceasefire',pre:"Talks have failed repeatedly; as of October 2026 only local ceasefires hold.[c:uaceasefire]",p:.006,once:false,cond:()=>!S.ceasefire,ic:'🕊',t:'Ceasefire talks in Ukraine',
   fx:()=>{S._cf=rand('r12')<.6;if(S._cf)doCeasefire()},
   body:()=>S._cf?"The guns fall silent along the front. Russian factories keep running at war tempo — but the output now goes into depots instead of the front. Russia’s in-service stocks begin to climb.":"Talks collapse. The war of attrition grinds on, consuming Russian output nearly as fast as it is produced.",o:[{l:'Watch the depots.',fx:()=>{if(S._cf)S.pc+=8}}]},
@@ -3791,8 +3799,6 @@ const EVENTS=[
  {id:'gao',p:.005,once:false,ic:'📑',t:{US:'GAO: industrial base “fragile”'},
   body:{US:"GAO finds the munitions base fragile and single-sourced. A DoD review found 98% of second- and third-tier munitions suppliers were single or sole source.[c:dn2018] Little has changed."},
   o:[{l:'Wave it at the legislature (+14 PC)',fx:()=>{S.pc+=14}}]},
- {id:'ukraine',pre:"2022–24: the United States sent Ukraine more than 70 drawdown packages from its own stocks.[c:pda24]",p:.004,once:false,cond:()=>!S.ceasefire,ic:'🇺🇦',t:'Ukraine requests emergency transfers',body:"Kyiv asks for an emergency drawdown from your stocks. Every round fired there is one Russia can’t fire later — and one not in your own magazines.",
-  o:[{l:'Send them (−200k shells, −300 interceptors; Russia −12% shells; +5 PC)',fx:()=>{S.inv.shells=Math.max(0,S.inv.shells-2e5);S.inv.interceptors=Math.max(0,S.inv.interceptors-300);S.enemy.eu.inv.shells*=.88;S.pc+=5}},{dflt:1,l:'Decline (−6 PC)',pc:6}]},
  // home front
  {id:'diversion',manual:true,once:false,ic:'🏭',t:'Civilian shortages from defense priority',
   body:()=>`${CIV[ND[S._div]?.cv||'general']} Rated defense orders for ${lc(ND[S._div]?.n)} are filled first, and civilian buyers are getting what is left.`,
@@ -3847,10 +3853,15 @@ EVENTS.push(
   o:()=>[{l:'Let bargaining run (line −70% for 8 weeks)',fx:()=>tmod('line',S._ln,.3,8,'Strike')},
    {l:'Underwrite a settlement (−0.4B; −70% for 3 weeks; prime leverage +3)',$:.4,fx:()=>{tmod('line',S._ln,.3,3,'Strike');S.lev+=3}},
    S.fac==='US'?{l:'Seek a Taft-Hartley injunction (−20 PC, Civilian Strain +8; 2 weeks)',pc:20,fx:()=>{tmod('line',S._ln,.3,2,'Strike');S.strain+=8}}:{l:'Government-brokered mediation (−12 PC; 4 weeks)',pc:12,fx:()=>tmod('line',S._ln,.3,4,'Strike')}]},
- {id:'grid',pre:"February 2021: during Winter Storm Uri, Texas ordered industrial users to curtail, and dozens of chemical plants shut.[c:uri]",p:.004,once:false,cond:()=>!S.tmods.some(m=>m.label==='Grid emergency'),ic:'⚡',t:'Grid emergency: industrial curtailment',
-  body:"A winter storm or heat dome pushes the grid into an energy emergency. With reserve margins already thinned by data-center load growth, the operator orders large industrial loads to curtail. Smelters, sponge plants, and magnesium cells are the biggest interruptible loads you have.",
-  o:[{l:'Curtail as ordered (power-intensive nodes −60% for 6 weeks; a potline may freeze)',fx:()=>{for(const id of POWER_NODES)if(!(S.nflags[id]||{}).power)tmod('node',id,.4,6,'Grid emergency');if(rand('r16')<.5)freezeOne()}},
-     {l:{US:'DOE 202(c) emergency order keeping defense loads online (−12 PC; −25% for 2 weeks)'},pc:12,fx:()=>{for(const id of POWER_NODES)tmod('node',id,.75,2,'Grid emergency')}}]},
+ {id:'weather',pre:"February 2021: during Winter Storm Uri, Texas ordered industrial users to curtail, and dozens of chemical plants shut.[c:uri] August 2005: Katrina flooded Ingalls, and the Navy expected its programs there to slip about six months.[c:katrina]",p:.004,once:false,cond:()=>!S.tmods.some(m=>m.label==='Grid emergency'),ic:'⚡',
+  t:()=>S._wx==='hur'?'Hurricane hits the Gulf Coast':'Extreme weather: the grid buckles',
+  // merges the old hurricane and grid-emergency pop-ups: the storm damages plants on arrival, and the choice covers both the curtailment and the rebuilding
+  fx:()=>{const m=dateOf(S.w).getMonth();S._wx=m>=7&&m<=9?'hur':'win';if(S.fac==='US'){if(S._wx==='hur')tmod('node','shipyard',.4,10,'Storm damage');tmod('node','chem',.7,6,'Storm damage')}else{tmod('node','chem',.6,8,'Flood damage');tmod('node','nc',.7,8,'Flood damage')}S.pc+=3},
+  body:()=>(S._wx==='hur'?(S.fac==='US'?'A major hurricane floods a Gulf Coast shipyard and shuts in petrochemical and acid plants, as Katrina did to Pascagoula in 2005. ':'Floods shut chemical and nitrocellulose plants. '):'A winter storm or heat dome shuts chemical plants, as Uri did in Texas in 2021. ')+'The grid falls into an energy emergency, and with reserve margins thinned by data-center load, the operator orders large industrial loads to curtail: smelters, sponge plants and magnesium cells first.',
+  o:()=>{const cur=(m,w)=>{for(const id of POWER_NODES)if(!(S.nflags[id]||{}).power)tmod('node',id,m,w,'Grid emergency')},fast=()=>{for(const m of S.tmods)if(/Storm|Flood/.test(m.label))m.left=Math.ceil(m.left/2)},ord=S.fac==='US'?'A DOE 202(c) order':'An emergency order';
+   return [{dflt:1,l:'Curtail as ordered and rebuild (power-hungry plants −60% for 6 weeks; a potline may freeze)',fx:()=>{cur(.4,6);if(rand('r16')<.5)freezeOne()}},
+    {l:ord+' keeping defense loads online (−12 PC; −25% for 2 weeks)',pc:12,fx:()=>cur(.75,2)},
+    {l:ord+' and emergency reconstruction money (−12 PC, −$0.4B; −25% for 2 weeks, storm damage clears twice as fast)',pc:12,$:.4,fx:()=>{cur(.75,2);fast()}}]}},
  {id:'enforce',pre:"September 2024: an EPA compliance order on consent covered air violations at the Radford plant.[c:raapepa]",p:.003,once:false,ic:'🏛',t:{US:'EPA consent decree at an operating plant'},
   fx:()=>{const c=domNodes(['rdx','nc','ap','tnt','primers','chem','al_primary','magnesium','gallium','ndpr','graphite','ti_sponge']);S._en=c.length?pick(c):'chem'},
   body:()=>S.fac==='US'?`EPA and the state find emissions and hazardous-waste violations at the ${lc(ND[S._en].n)} plant. A consent decree requires curtailed output until new controls are installed. The plant is government-owned; so, technically, is the violation.`:`The regional authority finds an emissions exceedance at a ${lc(ND[S._en].n)} plant and suspends part of its operating permit pending new controls.`,
@@ -3861,10 +3872,6 @@ EVENTS.push(
   fx:()=>{S._cy=pick(['micro','fuzes','thermal_bat','imu','castings','pcb','actuators','composites','blades'])},
   body:()=>`Ransomware encrypts the ERP system and machine controllers at a sub-tier supplier of ${lc(ND[S._cy].n)} — the only qualified source for several programs.`,
   o:[{l:'Rebuild from clean backups (−80% for 6 weeks)',fx:()=>tmod('node',S._cy,.2,6,'Cyberattack')},{l:'Bring in government incident-response teams (−6 PC; 3 weeks)',pc:6,fx:()=>tmod('node',S._cy,.2,3,'Cyberattack')}]},
- {id:'storm',pre:"August 2005: Katrina flooded Ingalls, and the Navy expected its programs there to slip about six months.[c:katrina]",p:.0025,once:false,cond:()=>{const m=dateOf(S.w).getMonth();return m>=7&&m<=9},ic:'🌀',t:'Hurricane hits the Gulf Coast',
-  body:{US:"A major hurricane floods a Gulf Coast shipyard and shuts in petrochemical and acid plants — as Katrina did to Pascagoula in 2005."},
-  fx:()=>{if(S.fac==='US'){tmod('node','shipyard',.4,10,'Storm damage');tmod('node','chem',.7,6,'Storm damage')}else{tmod('node','chem',.6,8,'Flood damage');tmod('node','nc',.7,8,'Flood damage')}S.pc+=3},
-  o:[{l:'Rebuild'},{l:'Emergency reconstruction funding (−0.4B; damage clears twice as fast)',$:.4,fx:()=>{for(const m of S.tmods)if(/Storm|Flood/.test(m.label))m.left=Math.ceil(m.left/2)}}]},
  {id:'insolvency',pre:"2016: gearbox suppliers’ bankruptcies put the Apache, V-22 and CH-53K at risk, the Pentagon’s industrial base report found.[c:gearbox]",p:.003,once:false,ic:'📉',t:'Sole-source supplier files for bankruptcy',
   fx:()=>{S._in=pick(['fuzes','thermal_bat','castings','sub_parts','propulsion','primers','composites','blades','fpa','ir_optics'])},
   body:()=>`A small supplier of ${lc(ND[S._in].n)} files for bankruptcy after a decade of low-rate, stop-start orders. A DoD review found 98% of second- and third-tier munitions suppliers were single or sole source.[c:dn2018]`,
@@ -3883,9 +3890,14 @@ EVENTS.push(
  {id:'transformers',pre:"2024: large power transformers took about 120 weeks to deliver, up from about 50 in 2021.[c:xfmr]",p:.0035,once:false,cond:()=>!gmodOn('Transformer backlog'),ic:'🔌',t:'Transformer & switchgear backlog',
   body:"Large power transformers now quote lead times measured in years; switchgear, 18 months or more. Every plant under construction needs both — and so does every utility, data center, and chip fab.",
   o:[{l:'Accept it (domestic construction −50% for 26 weeks)',fx:()=>gmod(.5,26,'Transformer backlog',['build'],'GRID')},{l:'Pay expediting premiums (−0.6B; −20% instead)',$:.6,fx:()=>gmod(.8,26,'Transformer backlog',['build'],'GRID')},{l:'DPA priority on grid equipment (−10 PC, Civilian Strain +6; −15%)',pc:10,fx:()=>{gmod(.85,26,'Transformer backlog',['build'],'GRID');S.strain+=6}}]},
- {id:'constLabor',pre:"2025: data-center builders were flying in electricians and paying large premiums to get them.[c:dclabor]",p:.0035,once:false,cond:()=>!gmodOn('Construction labor crunch'),ic:'👷',t:'Construction labor crunch',
-  body:"Data centers, chip fabs, and LNG terminals are hiring every electrician and pipefitter within 300 miles of your sites, at wages your contracts don’t cover.",
-  o:()=>[{l:`Accept it (domestic construction −${carveOn('cvHire')?20:40}% for 39 weeks)`,fx:()=>gmod(carveOn('cvHire')?.8:.6,39,'Construction labor crunch')},{l:'Fund wage premiums (−0.4B; −15%)',$:.4,fx:()=>gmod(.85,39,'Construction labor crunch')},{l:'Defer civilian megaprojects under DPA (−12 PC, Civilian Strain +10; no slowdown)',pc:12,fx:()=>{S.strain+=10}}]},
+ {id:'constLabor',pre:()=>"2025: data-center builders were flying in electricians and paying large premiums to get them.[c:dclabor]"+(clBuild().length?" 2022: GAO found the Navy’s first three shipyard dry-dock projects had grown by more than $4 billion.[c:siop]":''),p:.0035,once:false,cond:()=>!gmodOn('Construction labor crunch'),ic:'👷',t:()=>clBuild().length?'Construction crunch: labor and costs':'Construction labor crunch',
+  // merges the old cost-shock pop-up: the same hiring war pushes up what your plants under construction cost
+  body:()=>{const ps=clBuild();return `Data centers, chip fabs, and LNG terminals are hiring every electrician and pipefitter within 300 miles of your sites, at wages your contracts don’t cover.${ps.length?` Steel, equipment and labor push estimates at completion up 25–40% on the ${ps.length} plant${ps.length===1?'':'s'} you are building (${ps.slice(0,4).map(projName).join(', ')}${ps.length>4?` and ${ps.length-4} more`:''}): each needs more money, or less plant.`:''}`},
+  o:()=>{const ps=clBuild(),n=ps.length,c=+(.4*n).toFixed(1),acc=`domestic construction −${carveOn('cvHire')?20:40}% for 39 weeks`,slow=()=>gmod(carveOn('cvHire')?.8:.6,39,'Construction labor crunch'),pay=n?`; ${money(c)} for the overruns`:'';
+   return [{dflt:1,l:`Accept it (${acc}${pay})`,$:c||undefined,fx:slow},
+    {l:`Fund wage premiums (−$0.4B${pay}; −15%)`,$:+(.4+c).toFixed(1),fx:()=>gmod(.85,39,'Construction labor crunch')},
+    {l:`Defer civilian megaprojects under DPA (−12 PC, Civilian Strain +10${pay}; no slowdown)`,pc:12,$:c||undefined,fx:()=>{S.strain+=10}},
+    ...(n?[{l:`Accept it and descope every plant (${acc}; each plant makes 80% of plan, no extra money)`,fx:()=>{slow();for(const p of ps)p.gm=(p.gm||1)*.8}}]:[])]}},
  {id:'inflation',pre:"2022: consumer prices rose 9.1% in the year to June, the most in four decades, and the Pentagon told contracting officers that fixed-price contractors carry inflation unless the contract has a price adjustment clause.[c:bls22][c:dpcinfl]",p:.0025,once:true,cond:()=>S.w>=PLAY0&&!pxSurge(),ic:'📈',t:'Inflation surge',
   body:()=>{const x=pxExp(),nm=a=>a.slice(0,3).map(projName).join(', ')+(a.length>3?` and ${a.length-3} more`:'');return `Prices jump. For the next year plant prices rise about ${pc1(PX.base+PX.surge)} instead of ${pc1(PX.base)}, so everything you start costs more.${x.cp.length?` Programs on cost-plus or with a price adjustment clause bill you ${money(x.cpC)} now (${nm(x.cp)}).`:''}${x.fp.length?` Fixed-price builders without the clause carry about ${money(x.fpC)} themselves (${nm(x.fp)}), and want relief.`:' No fixed-price builder is exposed.'}`},
   o:()=>{const x=pxExp();return x.fp.length?[{dflt:1,l:`Grant price relief (${money(x.fpC)} from your budget; their commitment holds)`,$:x.fpC,fx:()=>pxStart(1)},{l:'Hold them to their prices (each fixed-price builder’s commitment −15)',fx:()=>pxStart(0)}]:[{dflt:1,l:'Noted',fx:()=>pxStart(1)}]}},
@@ -3903,12 +3915,6 @@ EVENTS.push(
  {id:'gulfInt',pre:"April 2026: the 39-day Iran war may have spent more than half of US stocks of several key munitions, and interceptor lead times passed 36 months.[c:csislast]",p:.0025,once:false,cond:()=>S.w>=PLAY0&&S.fac==='US',ic:'🛡',t:'Gulf buyers reorder interceptors',
   body:"Middle East partners place large new orders for Patriot and other interceptors after another round of missile attacks. Foreign orders on the interceptor line jump about 40%, and on air-to-air missiles about 15%.",
   o:[{l:'Noted',fx:()=>{fdS('interceptors').d*=1.4;fdS('a2a').d*=1.15}}]},
- {id:'overrun',pre:"2022: GAO found the Navy’s first three shipyard dry-dock projects had grown by more than $4 billion.[c:siop]",p:.003,once:false,cond:()=>S.projects.some(p=>STAGES[p.stage]==='build'&&!PD[p.def].ally),ic:'💰',t:'Construction cost shock',
-  body:()=>{const ps=S.projects.filter(p=>STAGES[p.stage]==='build'&&!PD[p.def].ally);return `Steel, equipment, and labor inflation push estimates at completion up 25–40% across your construction portfolio: ${ps.length} plant${ps.length===1?'':'s'} still being built (${ps.slice(0,4).map(projName).join(', ')}${ps.length>4?` and ${ps.length-4} more`:''}). Each needs more money, or less plant.`},
-  o:()=>{const ps=S.projects.filter(p=>STAGES[p.stage]==='build'&&!PD[p.def].ally),n=ps.length,c=+(.4*n).toFixed(1);
-   return [{dflt:1,l:`Pay the overruns (${money(c)} for all ${n})`,$:c,fx:()=>{}},
-    {l:'Descope every plant (each makes 80% of plan)',fx:()=>{for(const p of S.projects)if(STAGES[p.stage]==='build'&&!PD[p.def].ally)p.gm=(p.gm||1)*.8}},
-    {l:'Wait for a reprogramming (every plant pauses about 20 weeks)',fx:()=>{for(const p of S.projects)if(STAGES[p.stage]==='build'&&!PD[p.def].ally&&!p.obs.some(i=>i.id==='costOverrun')){const od=OD.costOverrun,w=Math.round(20*waitMult(od,PD[p.def]));p.obs.push({id:'costOverrun',wait:w,total:w,label:'Waiting for a reprogramming'});pmark(p,{ob:'costOverrun'})}}}]}},
  {id:'vacatur',pre:"April 2020: a federal court in Montana vacated Nationwide Permit 12.[c:nwp12]",p:.0025,once:false,cond:()=>S.projects.some(p=>STAGES[p.stage]==='permit'&&vacOk(p)),ic:'⚖',t:{US:'Court vacates a nationwide permit'},
   body:()=>`A federal court vacates a general permit that industrial projects relied on, as a court did to a nationwide pipeline-crossing permit in 2020. Every project still in permitting must re-apply individually.${S?.reforms?.baaja==='passed'?' Programs started under BAAJA are spared: the law has courts send their permits back to the agency instead of vacating them.':''}`,
   fx:()=>{spawnWhere(p=>STAGES[p.stage]==='permit'&&vacOk(p),'reapply');if(carveOn('cvPermit')&&rand('r17')<.5)endCarve('cvPermit','struck down');},o:[{l:'Re-file everything.'}]},
