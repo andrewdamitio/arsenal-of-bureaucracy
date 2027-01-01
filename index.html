@@ -4220,14 +4220,16 @@ function cpWork(){CPQ_T=0;if(!S||S.sim||S.histMode||S.replay){CPQ.length=0;retur
   if(CPQ.length){CPQ_T=setTimeout(cpWork,30);return}S._vdirty=true;render()}
 // the forecast for drawing the screen: the fresh one if it is ready, else last week's (and the fresh one is queued)
 function cpSoft(alt){if(!CP_SOFT||S.sim||S.histMode||S.replay)return ceilProj(alt);const f=cpCached(alt);if(f)return f;const o=cpStale(alt);if(o){cpQ(alt);return o}return ceilProj(alt)}
-function ceilProj(alt){const key=cpKey(alt);
+function ceilProj(alt){const g=ceilProjG(alt);let r;while(!(r=g.next()).done);return r.value}
+// the same projection, able to stop between its check-points: each stop puts the caller’s game back, so a background job can run it a piece at a time
+function* ceilProjG(alt){const key=cpKey(alt);
   const g=cpSig(),ok=c=>cpOk(c,g);
   if(!alt&&ok(S._cpj))return S._cpj;if(alt){if(!ok(S._cpjX)){if(S._cpjX&&S._cpjX.w<S.w)S._cpjXo=S._cpjX;S._cpjX={w:S.w,n:S.projects.length,u:uidN,g,m:{}}}if(S._cpjX.m[key])return S._cpjX.m[key]}
   const bt={},save=S,u=uidN,snap=JSON.stringify(S,(k,v)=>SAVE_SKIP.has(k)||k==='ceil'?undefined:v),out={};
   let evs=S.projects.filter(p=>!alt||((alt.drop==null||p.uid!==alt.drop)&&!alt.dropAll?.includes(p.uid))).map(p=>({uid:p.uid,w:S.w+remW(p)+Math.round(alt?.shift?.[p.uid]||0)}));
   if(alt&&alt.def)evs.push({fake:{def:alt.def.id,gm:1,adv:0,uid:-1},w:alt.w});
   evs=evs.filter(x=>x.w<=END_W).sort((a,b)=>a.w-b.w);
-  try{S=JSON.parse(snap);S.sim=1;S.queue=[];const added=[],of0=alt&&alt.ordFull&&S.ord?Object.fromEntries(Object.keys(LINES).map(c=>[c,{o:S.ord[c],cap:lineCap(c)}])):null;
+  let sim,simU;try{S=sim=JSON.parse(snap);S.sim=1;S.queue=[];const added=[],of0=alt&&alt.ordFull&&S.ord?Object.fromEntries(Object.keys(LINES).map(c=>[c,{o:S.ord[c],cap:lineCap(c)}])):null;
     for(const pl of S.plants)if(!pl.full&&pl.yield<1)added.push({pl,y0:pl.yield,w:save.w,rw:Math.max(8,rampWeeks(S.know[pl.target]??40,pl.yield,pl.rampM||1))});
     const step=alt?26:13,pts=new Set();for(let t=save.w;t<=END_W;t+=step)pts.add(t);for(const e of evs)pts.add(e.w);pts.add(END_W);
     let w=save.w,i=0;
@@ -4238,7 +4240,8 @@ function ceilProj(alt){const key=cpKey(alt);
       // new capacity is assumed ordered; existing lines keep today’s orders
       if(of0)for(const c in of0)if(of0[c].o!=null)S.ord[c]=of0[c].o+Math.max(0,(lineCap(c)-of0[c].cap)*LINES[c].k);
       const R=production(false);for(const k of labKeys())(out[k]=out[k]||[]).push(ceilRow(t,ceilVals(R,k)));for(const c in LINES){const o=R.out[c];(bt[c]=bt[c]||[]).push([t,o.bott?o.chain.at(-1)||o.bott:o.ordLim?'ord':o.labF<.98?'lab':null])}
-        for(const k of ORDER){const p=R.P[k];if(!(p.domRem>1e-6&&p.usedDom<p.dom-1e-6)||!ND[k].in.length)continue;const i=ND[k].in.reduce((a,i)=>{const q=R.P[i],v=q.extRem+q.domRem+q.stockRem;return !a||v<a[1]?[i,v]:a},null);if(i&&i[1]<1e-6)(bt['n:'+k]=bt['n:'+k]||[]).push([t,i[0]])}}}
+        for(const k of ORDER){const p=R.P[k];if(!(p.domRem>1e-6&&p.usedDom<p.dom-1e-6)||!ND[k].in.length)continue;const i=ND[k].in.reduce((a,i)=>{const q=R.P[i],v=q.extRem+q.domRem+q.stockRem;return !a||v<a[1]?[i,v]:a},null);if(i&&i[1]<1e-6)(bt['n:'+k]=bt['n:'+k]||[]).push([t,i[0]])}
+      simU=uidN;S=save;uidN=u;yield;S=sim;uidN=simU}}
   catch(err){console.error(err)}finally{S=save;uidN=u}
   const res={w:S.w,n:S.projects.length,u:uidN,g,g2:cpSig2(),out,bt};if(alt)S._cpjX.m[key]=res;else S._cpj=res;return res}
 // what a program does against the status quo: this item’s supply over time, and each end item’s output
@@ -9582,25 +9585,43 @@ const PJ_WK=52,PJ_STEP=4,PJ_COL=['#2f62a0','#c0762a','#2e8a74','#7a5fb0','#4a5a6
 function mulb(a){return ()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 // in a projection, every other decision takes its default, as an unattended game would
 function pjResolve(){for(const x of S.queue){if(!x.ev||x.read)continue;const e2=ED[x.ev];if(!e2)continue;if(!x.fxDone&&e2.fx){e2.fx();x.fxDone=1}const os=V(e2.o)||[],o2=os.find(o=>o.dflt&&(!o.pc||o.pc<=S.pc)&&(!o.$||o.$<=S.budget))||os.find(o=>!o.pc&&!o.$)||os[0];if(o2){if(o2.pc)S.pc-=o2.pc;if(o2.$)S.budget-=o2.$;o2.fx?.();S.pc=Math.max(0,S.pc)}}S.queue=[];S.inbox=[]}
-function evProject(q){if(q._pj&&q._pj.w===S.w)return q._pj;const e=ED[q.ev],opts=V(e.o)||[];if(!opts.length||S.histMode||S.replay)return null;
-  const save=S,u=uidN,R0=RNG,snap=JSON.stringify(S,(k,v)=>SAVE_SKIP.has(k)?undefined:v),seed=(S.w*7919+String(q.ev).length*104729)|0,res=[],sims=[];
-  const qi=save.queue.indexOf(q);
-  try{for(let k=0;k<opts.length;k++){const o=opts[k];S=JSON.parse(snap);S.sim=1;S.speed=0;if(qi>=0)S.queue.splice(qi,1);S.modal=null;uidN=u;RNG=mulb(seed);PJC.clear();
-      if((o.pc>0&&o.pc>S.pc)||(o.$>0&&o.$>S.budget)){res.push(null);sims.push(null);continue}
-      if(o.pc)S.pc-=o.pc;if(o.$)S.budget-=o.$;o.fx?.();S.pc=Math.max(0,S.pc);pjResolve();
-      const pts=[raceIdx(production(false).out)],acc={},ser={pc:[S.pc],st:[S.strain],cr:[credOf()],b:[S.budget]};let ex=0;
-      for(let i=1;i<=PJ_WK&&S.w<END_W;i++){RNG=mulb(seed+S.w*7919);tick();pjResolve();if(i%PJ_STEP===0){const R=production(false);pts.push(raceIdx(R.out));ser.pc.push(S.pc);ser.st.push(S.strain);ser.cr.push(credOf());ser.b.push(S.budget);ex=R.exposure;for(const c in R.out)acc[c]=(acc[c]||0)+R.out[c].yr}}
-      res.push({pts,ex,end:pts[pts.length-1],avg:pts.reduce((a,b)=>a+b,0)/pts.length,acc,pc:S.pc,st:S.strain,ser});sims.push(S.w<END_W&&!S.over?{S,u:uidN}:null)}}
-  catch(err){console.error(err);res.length=0;sims.length=0}
-  finally{S=save;uidN=u;RNG=R0;PJC.clear()}
+// the year ahead for each choice, played in the background one step at a time so opening a decision never freezes the page;
+// the pop-up shows a progress line until it is done, then the chart, and the run carries on to 2035
+const PJJ=new WeakMap();
+function evProject(q){if(q._pj&&q._pj.w===S.w)return q._pj;const e=ED[q.ev],opts=V(e.o)||[];if(!opts.length||S.histMode||S.replay||S.sim)return null;
+  const J=PJJ.get(q);if(!J||J.live!==S||J.w!==S.w){PJJ.set(q,{q,live:S,w:S.w,opts,seed:(S.w*7919+String(q.ev).length*104729)|0,ph:'snap',k:0,res:[],sims:[]});setTimeout(()=>evStep(q),20)}return null}
+function evProg(J){const n=J.opts.length;if(J.ph==='snap')return 0;if(J.ph==='setup')return J.k/n*.1;return .1+.9*J.sims.reduce((a,s,k)=>a+(s?Math.min(PJ_WK,s.i)/PJ_WK:1),0)/n}
+function evStep(q){const J=PJJ.get(q);if(!J||J.done)return;if(S!==J.live||S.w!==J.w||!S.queue.includes(q)){PJJ.delete(q);return}
+  const live=S,u0=uidN,R0=RNG;let fin=false;
+  try{if(J.ph==='snap'){J.snap=JSON.stringify(S,(k,v)=>SAVE_SKIP.has(k)?undefined:v);J.qi=S.queue.indexOf(q);J.u=uidN;J.ph='setup';J.k=0}
+    else if(J.ph==='setup'){const k=J.k,o=J.opts[k];S=JSON.parse(J.snap);S.sim=1;S.speed=0;if(J.qi>=0)S.queue.splice(J.qi,1);S.modal=null;uidN=J.u;RNG=mulb(J.seed);PJC.clear();
+      if((o.pc>0&&o.pc>S.pc)||(o.$>0&&o.$>S.budget)){J.res[k]=null;J.sims[k]=null}
+      else{if(o.pc)S.pc-=o.pc;if(o.$)S.budget-=o.$;o.fx?.();S.pc=Math.max(0,S.pc);pjResolve();
+        J.sims[k]={S,u:uidN,i:0,pts:[raceIdx(production(false).out)],acc:{},ex:0,ser:{pc:[S.pc],st:[S.strain],cr:[credOf()],b:[S.budget]}}}
+      if(++J.k>=J.opts.length){J.ph='run';J.k=0}}
+    else{while(J.k<J.opts.length&&(!J.sims[J.k]||J.sims[J.k].i>=PJ_WK||J.sims[J.k].S.w>=END_W||J.sims[J.k].S.over))J.k++;
+      if(J.k>=J.opts.length)fin=true;
+      else{const sm=J.sims[J.k];S=sm.S;uidN=sm.u;PJC.clear();RNG=mulb(J.seed+S.w*7919);tick();pjResolve();sm.i++;
+        if(sm.i%PJ_STEP===0){const R=production(false);sm.pts.push(raceIdx(R.out));sm.ser.pc.push(S.pc);sm.ser.st.push(S.strain);sm.ser.cr.push(credOf());sm.ser.b.push(S.budget);sm.ex=R.exposure;for(const c in R.out)sm.acc[c]=(sm.acc[c]||0)+R.out[c].yr}
+        sm.u=uidN}}}
+  catch(err){console.error(err);J.done=true;PJJ.delete(q)}
+  finally{S=live;uidN=u0;RNG=R0;PJC.clear()}
+  if(J.done)return;
+  if(!fin){const el=document.getElementById('pjprog');if(el)el.textContent=Math.round(evProg(J)*100)+'%';setTimeout(()=>evStep(q),4);return}
+  J.done=true;const res=J.sims.map(sm=>sm&&{pts:sm.pts,ex:sm.ex,end:sm.pts.at(-1),avg:sm.pts.reduce((a,b)=>a+b,0)/sm.pts.length,acc:sm.acc,pc:sm.S.pc,st:sm.S.strain,ser:sm.ser});
   {const ok=res.filter(Boolean);for(const r of ok){let worst=null,wv=0;for(const c in r.acc){const best=Math.max(...ok.map(x=>x.acc[c]||0));if(best>1e-9){const d=(best-r.acc[c])/best;if(d>wv){wv=d;worst=c}}}r.worst=wv>=.005?{c:worst,d:wv}:null}}
-  const R1=S._R||production(false);q._pj={w:S.w,now:raceIdx(R1.out),ex0:R1.exposure,res,labs:opts.map(o=>optSplit(V(o.l))[0]),dflt:(i=>i<0?null:i)(opts.findIndex(o=>o.dflt))};if(res.filter(Boolean).length>1)pjLongStart(q._pj,sims,seed,q);return q._pj}
+  const R1=S._R||production(false),opts=J.opts;q._pj={w:S.w,now:raceIdx(R1.out),ex0:R1.exposure,res,labs:opts.map(o=>optSplit(V(o.l))[0]),dflt:(i=>i<0?null:i)(opts.findIndex(o=>o.dflt))};
+  if(res.filter(Boolean).length>1)pjLongStart(q._pj,J.sims.map(sm=>sm&&sm.S.w<END_W&&!sm.S.over?{S:sm.S,u:sm.u}:null),J.seed,q);
+  PJJ.delete(q);if(S.queue[0]===q)pjRedraw(q._pj)}
+// redraw only the chart box, not the page: a full render can take half a second
+function pjRedraw(pj){const box=document.querySelector('#ov .pjbox');if(!box||!pj)return;const t=document.createElement('div');t.innerHTML=pjChart(pj);if(t.firstElementChild)box.replaceWith(t.firstElementChild)}
+const pjWaitHTML=q=>`<div class="pjbox" style="min-height:330px"><p class="pjflat" style="margin:0">Playing each choice a year ahead on a copy of your game… <b id="pjprog">${(J=>J?Math.round(evProg(J)*100):0)(PJJ.get(q))}%</b></p></div>`;
 // the rest of the run to 2035, played in the background a few weeks at a time so the pop-up stays live; kept off the save
 const PJL=new WeakMap();
 function pjLongStart(pj,sims,seed,q){if(!sims.some(Boolean))return;PJL.set(pj,{live:S,q,sims,seed,w0:pj.w,k:0,res:sims.map(()=>({pts:[],ser:{pc:[],st:[],cr:[],b:[]}})),done:false});setTimeout(()=>pjLongStep(pj),40)}
 function pjLongStep(pj){const L=PJL.get(pj);if(!L||L.done)return;if(S!==L.live||!S.queue.includes(L.q)){PJL.delete(pj);return}
   while(L.k<L.sims.length&&!L.sims[L.k])L.k++;
-  if(L.k>=L.sims.length){L.done=true;if(document.querySelector('.pjbox'))render();return}
+  if(L.k>=L.sims.length){L.done=true;if(S.queue[0]===L.q)pjRedraw(pj);return}
   const live=S,u0=uidN,R0=RNG,k=L.k,sm=L.sims[k];
   try{S=sm.S;uidN=sm.u;PJC.clear();/* one week per slice: a week can take up to ~40 ms, so more would stall hovers */for(let i=0;i<1&&S.w<END_W&&!S.over;i++){RNG=mulb(L.seed+S.w*7919);tick();pjResolve();S.modal=null;
       if((S.w-L.w0)%PJ_STEP===0){const R=production(false),r=L.res[k];r.pts.push(raceIdx(R.out));r.ser.pc.push(S.pc);r.ser.st.push(S.strain);r.ser.cr.push(credOf());r.ser.b.push(S.budget)}}
@@ -11307,17 +11328,19 @@ function uid0Of(G){if(G.uid0!=null)return G.uid0;const xs=[...(G.projects||[]),.
 function baseKey(){return S?(S.seed+'|'+(S.scen||'open')+'|'+S.fac+(S.scen==='open'?'|'+(S.rival||'pac'):'')+'|v5'):null}
 function baseTick(){if(!S||S.sim||S.histMode||S.replay||CFQ||S.w<PLAY0||(!S.scen&&!S.scenSkip)||S.modal==='scenPick')return;
   const k=baseKey();if(S.base&&S.base.k===k&&S.base.done)return;
-  if(BASEQ.k!==k){BASEQ.k=k;BASEQ.sim=null;BASEQ.rec=[];BASEQ.res={}}
+  if(BASEQ.k!==k){BASEQ.k=k;BASEQ.sim=null;BASEQ.rec=[];BASEQ.res={};BASEQ.pg=null}
   const save=S,u0=uidN,R0=RNG;CF_RUN=true;
   try{if(!BASEQ.sim){NEXT_SEED=save.seed;uidN=uid0Of(save);newGame('US');NEXT_SEED=null;S.modal=null;if(save.scen)chooseScen(save.scen);else S.scenSkip=true;if(save.scen==='open'&&save.rival&&save.rival!==S.rival){S.rival=save.rival;setTheater(S.rival)}S.modal=null;S.queue=[];S.sim=1;S.sandbox=save.sandbox;BASEQ.sim=S;BASEQ.u=uidN}
     else{S=BASEQ.sim;uidN=BASEQ.u}
     const cs=Object.keys(LINES),rec=pj=>{const R=production(false);S._R=R;const l=BASEQ.rec.at(-1);if(!BASEQ.rec.length)BASEQ.rs=0;else if(l[0]>=PLAY0)BASEQ.rs+=l[1]*(S.w-l[0]);
-      BASEQ.rec.push([S.w,raceIdx(susR().out),Object.fromEntries(cs.map(c=>[c,R.out[c].yr+allyOut(c)])),pj&&S.w>=PLAY0?+((BASEQ.rs+projInt(ceilProj({ordFull:1})))/SCW()).toFixed(5):null])};
+      BASEQ.rec.push([S.w,raceIdx(susR().out),Object.fromEntries(cs.map(c=>[c,R.out[c].yr+allyOut(c)])),null]);if(pj&&S.w>=PLAY0)BASEQ.pg={g:ceilProjG({ordFull:1}),ix:BASEQ.rec.length-1,rs:BASEQ.rs}};
     if(!BASEQ.rec.length)rec(true);
     // one projection per pass, so the page stays responsive
-    {const t0=performance.now();for(let i=0;i<26&&S.w<END_W&&!S.over&&(i===0||performance.now()-t0<12);i++){tick();pjResolve();S.queue=[];S.modal=null;if(S.w%4===0||S.w>=END_W){rec(true);if(S.w>=PLAY0)break}}}
+    // the outlook projection for the last record runs a piece at a time; the weeks go on once it is done
+    if(BASEQ.pg){PJC.clear();const t0=performance.now();let r;do{r=BASEQ.pg.g.next()}while(!r.done&&performance.now()-t0<10);if(r.done){BASEQ.rec[BASEQ.pg.ix][3]=+((BASEQ.pg.rs+projInt(r.value))/SCW()).toFixed(5);BASEQ.pg=null}}
+    else {const t0=performance.now();for(let i=0;i<26&&S.w<END_W&&!S.over&&(i===0||performance.now()-t0<12);i++){tick();pjResolve();S.queue=[];S.modal=null;if(S.w%4===0||S.w>=END_W){rec(true);if(S.w>=PLAY0)break}}}
     {const tk=x=>x&&{verdict:x.verdict,v:x.test?.v??0,ok:!!x.test?.ok,met:x.met,floors:x.floors,of:x.of??x.ms?.length};if(S.scenMid)BASEQ.res.mid=tk(S.scenMid);if(S.scenRes)BASEQ.res.end=tk(S.scenRes)}
-    BASEQ.sim=S;BASEQ.u=uidN;var fin=S.w>=END_W||S.over}
+    BASEQ.sim=S;BASEQ.u=uidN;var fin=(S.w>=END_W||S.over)&&!BASEQ.pg}
   catch(e){console.error(e);var fin=true}finally{S=save;uidN=u0;RNG=R0;PJC.clear();CF_RUN=false;S._R=null}
   if(fin){S.base={k,done:true,pts:BASEQ.rec,res:BASEQ.res};BASEQ.sim=null;S._vdirty=true;render()}else setTimeout(baseTick,8)}
 // doing nothing at a week (the nearest record at or before it)
@@ -11693,7 +11716,7 @@ function renderModal(){
     else{const e=ED[q.ev];if(!q.fxDone&&e.fx){e.fx();q.fxDone=1}
       const opts=q.read?[{l:'Close'}]:V(e.o)||[{l:'OK'}],b=V(e.body);
       const nq=S.queue.filter(x=>x.ev&&!x.read).length;
-      html=`<div class="paper evp"><div class="hd"><span class="ic">${e.ic||'📰'}</span>${ttlH(V(e.t))}${nq>1?`<span class="evq">${fmtDate(S.w)} · 1 of ${nq}</span>`:''}</div><div class="bd">${b.startsWith('<')?b:`<p>${b}</p>`}${e.pre?`<p class="evpre"><b>Real precedent</b> ${V(e.pre)}</p>`:''}${!q.read&&opts.some(o=>/know-how/i.test(String(V(o.l))))?`<p class="evkh"><b>Know-how</b> is how practiced US industry is at making an item, from 0 to 100: its skilled workers, tooling and process knowledge. The higher it is, the more a new plant for that item makes on its first day, the faster it reaches full rate, and the less often its operating permits are contested at renewal. Each item’s page shows it next to the item’s name; <span class="linkn" data-a="view" data-v="stats">how the numbers work →</span></p>`:''}${q.read||opts.length<2?'':pjChart(evProject(q))}</div><div class="ft">${(()=>{const un=o=>(o.pc>0&&o.pc>S.pc)||(o.$>0&&o.$>S.budget)||(o.req&&!passed(o.req));const dk=opts.findIndex(o=>o.dflt),cheap=opts.map((o,k)=>[o,k]).sort((x,y)=>((x[0].pc||0)+(x[0].$||0)*40)-((y[0].pc||0)+(y[0].$||0)*40))[0][1];q._force=opts.length&&opts.every(un)?(dk>=0?dk:cheap):-1;return q._force>=0?`<p class="evnote">You cannot afford any of these. ‹${optSplit(V(opts[q._force].l))[0]}› is taken with the Political Capital and money you have.</p>`:''})()}${q.read?`<button class="pbtn primary evcont" data-a="evopt" data-k="0">Close</button>`:opts.map((o,k)=>{const [t0,d]=optSplit(V(o.l)),t=t0.charAt(0).toUpperCase()+t0.slice(1);return `<button class="pbtn evo" data-a="evopt" data-k="${k}" ${k!==q._force&&((o.pc>0&&o.pc>S.pc)||(o.$>0&&o.$>S.budget))?'disabled':''}><b>${opts.length>1&&!q.read?`<i class="evk" style="background:${PJ_COL[k%PJ_COL.length]}">${String.fromCharCode(65+k)}</i>`:''}${t}</b>${d?`<span>${d}</span>`:''}</button>`}).join('')}${q.read?'':`<p class="evnote">The clock is stopped until you decide.</p>`}</div></div>`}
+      html=`<div class="paper evp"><div class="hd"><span class="ic">${e.ic||'📰'}</span>${ttlH(V(e.t))}${nq>1?`<span class="evq">${fmtDate(S.w)} · 1 of ${nq}</span>`:''}</div><div class="bd">${b.startsWith('<')?b:`<p>${b}</p>`}${e.pre?`<p class="evpre"><b>Real precedent</b> ${V(e.pre)}</p>`:''}${!q.read&&opts.some(o=>/know-how/i.test(String(V(o.l))))?`<p class="evkh"><b>Know-how</b> is how practiced US industry is at making an item, from 0 to 100: its skilled workers, tooling and process knowledge. The higher it is, the more a new plant for that item makes on its first day, the faster it reaches full rate, and the less often its operating permits are contested at renewal. Each item’s page shows it next to the item’s name; <span class="linkn" data-a="view" data-v="stats">how the numbers work →</span></p>`:''}${q.read||opts.length<2?'':(evProject(q)?pjChart(q._pj):pjWaitHTML(q))}</div><div class="ft">${(()=>{const un=o=>(o.pc>0&&o.pc>S.pc)||(o.$>0&&o.$>S.budget)||(o.req&&!passed(o.req));const dk=opts.findIndex(o=>o.dflt),cheap=opts.map((o,k)=>[o,k]).sort((x,y)=>((x[0].pc||0)+(x[0].$||0)*40)-((y[0].pc||0)+(y[0].$||0)*40))[0][1];q._force=opts.length&&opts.every(un)?(dk>=0?dk:cheap):-1;return q._force>=0?`<p class="evnote">You cannot afford any of these. ‹${optSplit(V(opts[q._force].l))[0]}› is taken with the Political Capital and money you have.</p>`:''})()}${q.read?`<button class="pbtn primary evcont" data-a="evopt" data-k="0">Close</button>`:opts.map((o,k)=>{const [t0,d]=optSplit(V(o.l)),t=t0.charAt(0).toUpperCase()+t0.slice(1);return `<button class="pbtn evo" data-a="evopt" data-k="${k}" ${k!==q._force&&((o.pc>0&&o.pc>S.pc)||(o.$>0&&o.$>S.budget))?'disabled':''}><b>${opts.length>1&&!q.read?`<i class="evk" style="background:${PJ_COL[k%PJ_COL.length]}">${String.fromCharCode(65+k)}</i>`:''}${t}</b>${d?`<span>${d}</span>`:''}</button>`}).join('')}${q.read?'':`<p class="evnote">The clock is stopped until you decide.</p>`}</div></div>`}
   } else if(S.modal==='site'&&S.siteSel!=null){html=siteHTML(S.siteSel);
   } else if(S.modal==='tball'){html=tbAllHTML();
   } else if(S.modal==='pv'&&S.pvId){
@@ -11965,7 +11988,7 @@ if(a==='tguide'&&!S){TGUIDE=b.dataset.m==='on';renderTitle();return}
     case 'bnow':billAct('now',b.dataset.u);S._vdirty=true;break;
     case 'pcan':S._canU=+b.dataset.u;break;
     case 'pcanno':S._canU=null;break;
-    case 'pjspan':S.pjSpan=b.dataset.v;break;
+    case 'pjspan':S.pjSpan=b.dataset.v;S._vdirty=false;{const q=S.queue[0];if(q?._pj&&document.querySelector('#ov .pjbox')){pjRedraw(q._pj);return}}break;
     case 'pcanok':cancelMine(b.dataset.u);S._vdirty=true;break;
     case 'aotog':S.aoOpen=!S.aoOpen;break;
     case 'facg':(S.facG=S.facG||{})[b.dataset.g]=!(S.facG||{})[b.dataset.g];S._vdirty=true;break;
