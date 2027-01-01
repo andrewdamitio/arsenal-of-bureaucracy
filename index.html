@@ -9602,13 +9602,13 @@ function pjLongStep(pj){const L=PJL.get(pj);if(!L||L.done)return;if(S!==L.live||
   while(L.k<L.sims.length&&!L.sims[L.k])L.k++;
   if(L.k>=L.sims.length){L.done=true;if(document.querySelector('.pjbox'))render();return}
   const live=S,u0=uidN,R0=RNG,k=L.k,sm=L.sims[k];
-  try{S=sm.S;uidN=sm.u;PJC.clear();for(let i=0;i<8&&S.w<END_W&&!S.over;i++){RNG=mulb(L.seed+S.w*7919);tick();pjResolve();S.modal=null;
+  try{S=sm.S;uidN=sm.u;PJC.clear();/* one week per slice: a week can take up to ~40 ms, so more would stall hovers */for(let i=0;i<1&&S.w<END_W&&!S.over;i++){RNG=mulb(L.seed+S.w*7919);tick();pjResolve();S.modal=null;
       if((S.w-L.w0)%PJ_STEP===0){const R=production(false),r=L.res[k];r.pts.push(raceIdx(R.out));r.ser.pc.push(S.pc);r.ser.st.push(S.strain);r.ser.cr.push(credOf());r.ser.b.push(S.budget)}}
     sm.u=uidN;if(S.w>=END_W||S.over){L.sims[k]=null;L.k++}}
   catch(e){console.error(e);L.sims[k]=null;L.res[k]=null;L.k++}
   finally{S=live;uidN=u0;RNG=R0;PJC.clear()}
   const tot=L.sims.length,wk=Math.max(1,END_W-L.w0-PJ_WK),f=Math.min(1,(L.k+(L.sims[L.k]?Math.max(0,L.sims[L.k].S.w-L.w0-PJ_WK)/wk:0))/tot),btn=document.querySelector('[data-a="pjspan"][data-v="long"]');if(btn)btn.textContent=`To 2035 · ${Math.round(f*100)}%`;
-  setTimeout(()=>pjLongStep(pj),15)}
+  setTimeout(()=>pjLongStep(pj),4)}
 // the series a chart or table reads: the next year alone, or joined to the run to 2035
 function pjView(pj,span){const L=span==='long'?PJL.get(pj):null;if(!L?.done)return pj.res;
   return pj.res.map((r,k)=>r&&L.res[k]?{...r,pts:[...r.pts,...L.res[k].pts],ser:Object.fromEntries(Object.keys(L.res[k].ser).map(m=>[m,[...(pjSer(r,m)||[]),...L.res[k].ser[m]]]))}:null)}
@@ -9648,7 +9648,7 @@ function pjChart(pj,pick){if(!pj||!pj.res.some(Boolean))return '';const L=PJL.ge
   const tog=ok.length>=2?`<span class="pjspan"><button class="${span==='yr'?'on':''}" data-a="pjspan" data-v="yr">Next year</button><button class="${span==='long'?'on':''}" data-a="pjspan" data-v="long" ${L?.done?'':'disabled'}>${L?.done?'To 2035':L?'To 2035 · 0%':'To 2035'}</button></span>`:'';
   if(same)return `<div class="pjbox"><div class="pjh">${tog}</div><p class="pjflat"><b>About the same either way ${span==='long'?'through 2035':'over the next year'}</b> on output, capital, strain, standing and money. The choices differ in what each one says it does.</p>${table}</div>`;
   // the chart: each choice's gap from the base choice, which is the zero line
-  const W=Math.min(420,PHW()||420),H=150,Lf=48,Rr=84,T=12,B=34,n=Math.min(...ok.map(r=>pjSer(r,M.k).length)),base=pjSer(res[b],M.k);
+  const W=Math.min(420,PHW()||420),H=150,Lf=58,Rr=84,T=12,B=34,n=Math.min(...ok.map(r=>pjSer(r,M.k).length)),base=pjSer(res[b],M.k);
   const dif=res.map(r=>r?pjSer(r,M.k).slice(0,n).map((v,i)=>v-base[i]):null),all=[0,...dif.filter(Boolean).flat()];
   let lo=Math.min(...all),hi=Math.max(...all);const pad=Math.max(M.sig*.5,(hi-lo)*.15);lo-=pad;hi+=pad;
   const stp=M.st.find(v=>(hi-lo)/v<=4.0001)||M.st.at(-1);lo=Math.floor(lo/stp+1e-9)*stp;hi=Math.ceil(hi/stp-1e-9)*stp;if(hi-lo<stp)hi=lo+stp;const nT=Math.round((hi-lo)/stp);
@@ -9659,6 +9659,7 @@ function pjChart(pj,pick){if(!pj||!pj.res.some(Boolean))return '';const L=PJL.ge
   if(span==='yr')[0,13,26,39,52].forEach((wk,i)=>{const xx=xw(wk);g+=`<line x1="${xx}" x2="${xx}" y1="${bY}" y2="${bY+4}" stroke="#9c8a5c"/><text x="${xx}" y="${bY+14}" text-anchor="${i===0?'start':'middle'}">${i===0?'Today':(i*3)+' mo'}</text>`});
   else{const y0=dateOf(pj.w).getFullYear();for(let Y=y0+1;Y<=END_Y;Y++){const wk=weekOf(Y,0,1)-pj.w;if(wk<0||wk>wks)continue;const xx=xw(wk);g+=`<line x1="${xx}" x2="${xx}" y1="${bY}" y2="${bY+4}" stroke="#9c8a5c"/><text x="${xx}" y="${bY+14}" text-anchor="middle">${(END_Y-y0>5&&Y%2)?'':Y}</text>`}}
   g+=`<text class="ax" x="${(Lf+W-Rr)/2}" y="${H-3}" text-anchor="middle">${span==='yr'?'Months from today':'Year'}</text>`;
+  {const yl={pts:'Points',pc:'PC',st:'Strain',cr:'Standing',b:'Budget'}[M.k]+' vs '+bL,cy=(T+bY)/2;g+=`<text class="ax" transform="translate(11 ${cy}) rotate(-90)" text-anchor="middle">${yl}</text>`}
   {const ends=dif.map((d,k)=>d?{k,v:d.at(-1),yy:y(d.at(-1))}:null).filter(Boolean).sort((a,b)=>a.yy-b.yy);let prev=-99;for(const e of ends){if(e.yy<prev+12)e.yy=prev+12;prev=e.yy}
    for(const e of ends)g+=`<text class="pjend" x="${W-Rr+6}" y="${e.yy+3.5}" fill="${PJ_COL[e.k%PJ_COL.length]}">${String.fromCharCode(65+e.k)} · ${e.k===b?'base':M.d(e.v)}</text>`;
    g+=`<text class="ax" x="${W-Rr+6}" y="${T-2}">${span==='yr'?'In 12 months':'In 2035'}</text>`}
@@ -11314,11 +11315,11 @@ function baseTick(){if(!S||S.sim||S.histMode||S.replay||CFQ||S.w<PLAY0||(!S.scen
       BASEQ.rec.push([S.w,raceIdx(susR().out),Object.fromEntries(cs.map(c=>[c,R.out[c].yr+allyOut(c)])),pj&&S.w>=PLAY0?+((BASEQ.rs+projInt(ceilProj({ordFull:1})))/SCW()).toFixed(5):null])};
     if(!BASEQ.rec.length)rec(true);
     // one projection per pass, so the page stays responsive
-    for(let i=0;i<26&&S.w<END_W&&!S.over;i++){tick();pjResolve();S.queue=[];S.modal=null;if(S.w%4===0||S.w>=END_W){rec(true);if(S.w>=PLAY0)break}}
+    {const t0=performance.now();for(let i=0;i<26&&S.w<END_W&&!S.over&&(i===0||performance.now()-t0<12);i++){tick();pjResolve();S.queue=[];S.modal=null;if(S.w%4===0||S.w>=END_W){rec(true);if(S.w>=PLAY0)break}}}
     {const tk=x=>x&&{verdict:x.verdict,v:x.test?.v??0,ok:!!x.test?.ok,met:x.met,floors:x.floors,of:x.of??x.ms?.length};if(S.scenMid)BASEQ.res.mid=tk(S.scenMid);if(S.scenRes)BASEQ.res.end=tk(S.scenRes)}
     BASEQ.sim=S;BASEQ.u=uidN;var fin=S.w>=END_W||S.over}
   catch(e){console.error(e);var fin=true}finally{S=save;uidN=u0;RNG=R0;PJC.clear();CF_RUN=false;S._R=null}
-  if(fin){S.base={k,done:true,pts:BASEQ.rec,res:BASEQ.res};BASEQ.sim=null;S._vdirty=true;render()}else setTimeout(baseTick,40)}
+  if(fin){S.base={k,done:true,pts:BASEQ.rec,res:BASEQ.res};BASEQ.sim=null;S._vdirty=true;render()}else setTimeout(baseTick,8)}
 // doing nothing at a week (the nearest record at or before it)
 function baseAt(w=S.w){const b=S.base;if(!b||!b.done)return null;let r=b.pts[0];for(const p of b.pts){if(p[0]<=w)r=p;else break}return r}
 // the score over the years: the share of the requirement averaged over every week from January 2027 to January 2035,
