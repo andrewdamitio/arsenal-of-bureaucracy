@@ -9615,7 +9615,7 @@ function evStep(q){const J=PJJ.get(q);if(!J||J.done)return;if(S!==J.live||S.w!==
   PJJ.delete(q);if(S.queue[0]===q)pjRedraw(q._pj)}
 // redraw only the chart box, not the page: a full render can take half a second
 function pjRedraw(pj){const box=document.querySelector('#ov .pjbox');if(!box||!pj)return;const t=document.createElement('div');t.innerHTML=pjChart(pj);if(t.firstElementChild)box.replaceWith(t.firstElementChild)}
-const pjWaitHTML=q=>`<div class="pjbox" style="min-height:330px"><p class="pjflat" style="margin:0">Playing each choice a year ahead on a copy of your game… <b id="pjprog">${(J=>J?Math.round(evProg(J)*100):0)(PJJ.get(q))}%</b></p></div>`;
+const pjWaitHTML=q=>`<div class="pjbox" style="min-height:330px"><p class="pjflat" style="margin:0">Working out what each choice would do over the next year, to chart them side by side… <b id="pjprog">${(J=>J?Math.round(evProg(J)*100):0)(PJJ.get(q))}%</b></p></div>`;
 // the rest of the run to 2035, played in the background a few weeks at a time so the pop-up stays live; kept off the save
 const PJL=new WeakMap();
 function pjLongStart(pj,sims,seed,q){if(!sims.some(Boolean))return;PJL.set(pj,{live:S,q,sims,seed,w0:pj.w,k:0,res:sims.map(()=>({pts:[],ser:{pc:[],st:[],cr:[],b:[]}})),done:false});setTimeout(()=>pjLongStep(pj),40)}
@@ -11245,18 +11245,27 @@ function dlNote(p,od,w){if(S.sim||S.histMode||S.replay||CF_RUN||!dlMine(p))retur
   if(v<.005?S.dl0:pt<.005)return;if(v<.005)S.dl0=1;
   toast(`<b>Delay: ${projName(p)}, ${w} weeks</b> (${mclean(V(od.n))})<br>${v<.005?`No cost to your score yet: ${dlWhy0(p)}, so it adds nothing by 2035. Later delays that cost nothing won’t get a notice`:`About <b>${scTxt(-pt)}</b> off your score, ${pct(Math.min(1,pt/v))} of what this program adds`}.${T.wk>=1?`<br><span class="dim">Delays so far: ${wkN(T.wk)} on your programs${T.t>=.005?`, ${scTxt(-T.t)}`:''}${top?`; most in ${lc(dlDN(top[0]))}`:''}.</span>`:''}`,'',{a:'why',k:'base'},6500)}
 // ---- value for money: points of the 2035 outlook per $1B, worked out in the background for the options on screen
-const VFM={k:'',m:{},x:{},q:[],busy:false};
+const VFM={k:'',m:{},x:{},q:[],busy:false,job:null};
 function vfmKey(){return S.w+'|'+uidN+'|'+S.projects.length+'|'+JSON.stringify(S.ord||{})}
 function vfmOf(d){const k=vfmKey();if(VFM.k!==k){VFM.k=k;VFM.m={};VFM.x={};VFM.q=[]}if(VFM.m[d.id]!=null)return VFM.m[d.id];if(!VFM.q.includes(d.id))VFM.q.push(d.id);if(!VFM.busy){VFM.busy=true;setTimeout(vfmWork,120)}return null}
 const outlookOfPJ=pj=>{const cs=Object.keys(LINES);return cs.reduce((a,c)=>{const r=(pj.out['L:'+c]||[]).slice(-1)[0];return a+(r&&r[4]!=null?shareAt(c,r[4],END_W):0)},0)/cs.length};
-function vfmWork(){if(!S||S.over||S.speed>0||CFQ){VFM.busy=false;return}const id=VFM.q.shift();if(!id){VFM.busy=false;S._vdirty=true;render();return}
-  const d=PD[id];try{const bP=ceilProj({ordFull:1}),w=S.w+planDur(d).reduce((a,b)=>a+b,0),aP=ceilProj({def:d,w,ordFull:1}),base=outlookOfPJ(bP),alt=outlookOfPJ(aP);
+// each program's two projections (without it, with it) run a piece at a time, about 10 ms each, so hovers never stall;
+// a job is dropped if the game changes under it, and the program goes back in the queue
+function vfmWork(){if(!S||S.over||S.speed>0||CFQ){VFM.busy=false;VFM.job=null;return}
+  let J=VFM.job;if(J&&(J.S!==S||J.key!==vfmKey()||J.sig!==cpSig())){if(J.S===S&&VFM.k===vfmKey()&&!VFM.q.includes(J.id))VFM.q.unshift(J.id);J=VFM.job=null}
+  if(!J){const id=VFM.q.shift();if(!id){VFM.busy=false;S._vdirty=true;render();return}const d=PD[id];
+    J=VFM.job={id,d,w:S.w+planDur(d).reduce((a,b)=>a+b,0),st:0,g:ceilProjG({ordFull:1}),key:vfmKey(),sig:cpSig(),S}}
+  const id=J.id,d=J.d,w=J.w;
+  try{const t0=performance.now();let r;do{r=J.g.next()}while(!r.done&&performance.now()-t0<10);
+    if(!r.done){setTimeout(vfmWork,8);return}
+    if(J.st===0){J.bP=r.value;J.st=1;J.g=ceilProjG({def:d,w,ordFull:1});setTimeout(vfmWork,8);return}
+    VFM.job=null;const bP=J.bP,aP=r.value,base=outlookOfPJ(bP),alt=outlookOfPJ(aP);
     // each line's January 2035 output with and without it, for the warning when it takes scarce inputs from another line
     const end=(P,c)=>{const r=(P.out['L:'+c]||[]).slice(-1)[0];return r&&r[4]!=null?r[4]:null};const cov=(P,k)=>{const r=(P.out[k]||[]).slice(-1)[0];return r&&r[5]>1e-9&&r[8]!=null?Math.min(1,r[8]/r[5]):1},worse=k=>{const a=cov(aP,k);return a<.98&&a<cov(bP,k)-.05};
     // the items that would run short because of it, where the shortage starts (none of their own inputs ran short too)
     const sh=ORDER.filter(k=>worse(k)&&!ND[k].in.some(worse)).sort((a,b)=>(cov(aP,a)-cov(bP,a))-(cov(aP,b)-cov(bP,b)));
     const sa=ORDER.filter(k=>cov(aP,k)<.98).sort((a,b)=>cov(aP,a)-cov(aP,b));
-    const avg=(projInt(aP)-projInt(bP))/SCW()*100;VFM.x[id]={net:(alt-base)*100,avg,sh,sa,ls:Object.fromEntries(Object.keys(LINES).map(c=>[c,[end(bP,c),end(aP,c)]]))};VFM.m[id]=w>END_W?'late':Math.abs(avg)<.005&&Math.abs(alt-base)<1e-6?'zero':avg/Math.max(projCost(d),.01)}catch(e){VFM.m[id]='zero'}
+    const avg=(projInt(aP)-projInt(bP))/SCW()*100;VFM.x[id]={net:(alt-base)*100,avg,sh,sa,ls:Object.fromEntries(Object.keys(LINES).map(c=>[c,[end(bP,c),end(aP,c)]]))};VFM.m[id]=w>END_W?'late':Math.abs(avg)<.005&&Math.abs(alt-base)<1e-6?'zero':avg/Math.max(projCost(d),.01)}catch(e){VFM.job=null;VFM.m[id]='zero'}
   if(VFM.q.length%4===0){S._vdirty=true;render()}setTimeout(vfmWork,20)}
 // lines a program would cost by 2035: those that lose at least 2% of their output, worst first (null while still being worked out)
 function crowdOf(d){const x=VFM.k===vfmKey()?VFM.x[d.id]:null;if(!x)return null;const r0=S.rec0?.out||{};
